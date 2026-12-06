@@ -143,8 +143,14 @@ create table if not exists public.checkin_submissions (
 
 -- Indexes for performance
 create index if not exists idx_units_status_district on public.units (status, district);
+create unique index if not exists idx_units_one_active_creator
+  on public.units (created_by)
+  where status in ('pending', 'approved', 'suspended');
 create index if not exists idx_unit_members_unit_status on public.unit_members (unit_id, status);
 create index if not exists idx_unit_members_user on public.unit_members (user_id);
+create unique index if not exists idx_unit_members_one_active_per_user
+  on public.unit_members (user_id)
+  where status in ('pending', 'approved');
 create index if not exists idx_programs_unit_date on public.programs (unit_id, date desc);
 create index if not exists idx_program_rsvps_program_status on public.program_rsvps (program_id, status);
 create index if not exists idx_circulars_unit_published on public.circulars (unit_id, published_at desc);
@@ -212,6 +218,25 @@ as $$
     where unit_id = check_unit
       and user_id = check_user
       and status = 'approved'
+  );
+$$;
+
+create or replace function public.user_has_unit(check_user uuid default auth.uid())
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.unit_members
+    where user_id = check_user
+      and status in ('pending', 'approved')
+  )
+  or exists (
+    select 1 from public.units
+    where created_by = check_user
+      and status in ('pending', 'approved', 'suspended')
   );
 $$;
 
@@ -808,6 +833,7 @@ create policy "units_insert_authenticated" on public.units
   for insert with check (
     auth.uid() = created_by
     and status in ('approved', 'pending')
+    and not public.user_has_unit(auth.uid())
   );
 
 create policy "units_update_unit_admin_or_platform_admin" on public.units
@@ -825,6 +851,7 @@ create policy "units_update_unit_admin_or_platform_admin" on public.units
     or (
       created_by = auth.uid()
       and status = 'pending'
+      and not public.user_has_unit(auth.uid())
     )
   );
 
@@ -841,6 +868,7 @@ create policy "unit_members_insert_self_request" on public.unit_members
     auth.uid() = user_id
     and role = 'member'
     and status = 'pending'
+    and not public.user_has_unit(auth.uid())
   );
 
 create policy "unit_members_update_unit_admin_only" on public.unit_members

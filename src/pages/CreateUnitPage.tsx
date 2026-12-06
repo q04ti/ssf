@@ -8,7 +8,7 @@ import { ui } from '../lib/ui';
 import { KERALA_DISTRICTS, THEME_COLOURS, type Unit } from '../types';
 
 export function CreateUnitPage() {
-  const { createdUnits, refreshAuth } = useAuth();
+  const { createdUnits, activeUnit, hasUnit, refreshAuth } = useAuth();
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
@@ -115,7 +115,27 @@ export function CreateUnitPage() {
           </div>
         )}
 
-        {submittedUnit ? (
+        {hasUnit && !submittedUnit && !editingRejected && activeUnit ? (
+          <div className="mt-6 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-6">
+            <h2 className="font-display text-lg font-bold text-[#111A14]">
+              You already belong to {activeUnit.name}
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#4E5D53]">
+              One person can only be a member or admin of one SSF unit. You cannot create or join another unit while
+              your membership in <strong className="text-[#111A14]">{activeUnit.name}</strong> is active or pending.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link to="/dashboard" className={ui.btnPrimary}>
+                Go to My Dashboard
+              </Link>
+              {activeUnit.status === 'approved' && (
+                <Link to={`/u/${activeUnit.slug}`} className={ui.btnSecondary}>
+                  Open {activeUnit.name}
+                </Link>
+              )}
+            </div>
+          </div>
+        ) : submittedUnit ? (
           <div className="mt-6 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-6 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-[#1B4D3E]" aria-hidden="true" />
             {submittedUnit.status === 'approved' ? (

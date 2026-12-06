@@ -22,13 +22,14 @@ interface UnitShellProps {
 }
 
 export function UnitShell({ unit, children }: UnitShellProps) {
-  const { user, isUnitAdmin, getMembershipForUnit, refreshAuth } = useAuth();
+  const { user, activeUnit, hasUnit, isUnitAdmin, getMembershipForUnit, refreshAuth } = useAuth();
   const navigate = useNavigate();
   const [joining, setJoining] = useState(false);
   const [joinMsg, setJoinMsg] = useState<string | null>(null);
 
   const membership = getMembershipForUnit(unit.id);
   const admin = isUnitAdmin(unit.id);
+  const inAnotherUnit = Boolean(user && hasUnit && activeUnit && activeUnit.id !== unit.id);
 
   const handleJoin = async () => {
     if (!user) {
@@ -103,7 +104,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {!membership && (
+              {!membership && !inAnotherUnit && (
                 <button
                   type="button"
                   onClick={handleJoin}
@@ -113,6 +114,14 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                   <UserPlus className="h-4 w-4" aria-hidden="true" />
                   {joining ? 'Sending...' : 'Join Unit'}
                 </button>
+              )}
+              {inAnotherUnit && activeUnit && (
+                <Link
+                  to="/dashboard"
+                  className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] px-4 py-2 text-xs font-semibold text-[#4E5D53] hover:text-[#111A14]"
+                >
+                  Member of {activeUnit.name}
+                </Link>
               )}
               {membership?.status === 'pending' && (
                 <span className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#DEC88D] bg-[#FBF7EB] px-4 py-2 text-xs font-semibold text-[#705412]">

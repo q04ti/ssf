@@ -18,7 +18,7 @@ import {
 } from '../types';
 
 export function HomePage() {
-  const { user } = useAuth();
+  const { user, hasUnit, activeUnit } = useAuth();
   const [units, setUnits] = useState<UnitSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -132,7 +132,21 @@ export function HomePage() {
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
-                  {featuredUnit ? (
+                  {hasUnit && activeUnit ? (
+                    <>
+                      <Link to="/dashboard" className={ui.btnPrimary}>
+                        Go to My Dashboard
+                      </Link>
+                      {activeUnit.status === 'approved' && (
+                        <Link to={`/u/${activeUnit.slug}`} className={ui.btnSecondary}>
+                          Open {activeUnit.name}
+                        </Link>
+                      )}
+                      <a href="#units-directory" className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-[#1B4D3E] hover:underline">
+                        Browse Units
+                      </a>
+                    </>
+                  ) : featuredUnit ? (
                     <>
                       <Link to={`/u/${featuredUnit.slug}`} className={ui.btnPrimary}>
                         Open {featuredUnit.name}
@@ -639,8 +653,8 @@ export function HomePage() {
           )}
         </section>
 
-        {/* Unit Registration Invitation when units exist */}
-        {units.length > 0 && (
+        {/* Unit Registration Invitation when units exist and visitor/member has no unit */}
+        {units.length > 0 && !hasUnit && (
           <footer className="rounded-[12px] bg-[#1B4D3E] px-6 py-8 text-white sm:flex sm:items-center sm:justify-between sm:px-10">
             <div>
               <h2 className="font-display text-2xl font-extrabold text-white">

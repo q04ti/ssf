@@ -62,7 +62,10 @@ export function UnitAdminPage() {
   const [pTitle, setPTitle] = useState('');
   const [pDesc, setPDesc] = useState('');
   const [pCat, setPCat] = useState('Study Circle');
-  const [pDate, setPDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [pDate, setPDate] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  });
   const [pStart, setPStart] = useState('18:30');
   const [pEnd, setPEnd] = useState('20:00');
   const [pVenue, setPVenue] = useState('');
@@ -1215,6 +1218,21 @@ export function UnitAdminPage() {
               Save Settings
             </button>
           </form>
+        )}
+
+        {tab === 'settings' && (
+          <div className={`max-w-2xl space-y-3 p-6 ${ui.panel}`}>
+            <h3 className="font-display text-base font-bold text-[#111A14]">SSF Hub Directory</h3>
+            <p className="text-sm text-[#4E5D53]">
+              Need to check other autonomous SSF units across Kerala? Browse the public unit directory without changing
+              your home dashboard.
+            </p>
+            <div>
+              <Link to="/units" className={ui.btnSecondary}>
+                Browse all SSF units
+              </Link>
+            </div>
+          </div>
         )}
       </div>
     </UnitShell>

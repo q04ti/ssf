@@ -1,32 +1,20 @@
-import { Award, FileBadge, Plus, Settings, Trophy } from 'lucide-react';
+import { Award, Calendar, Compass, FileBadge, FileText, MapPin, Megaphone, Plus, Settings, Trophy } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../components/LevelBadge';
 import { EmptyState, ErrorNotice, PageSkeleton } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../lib/api';
-import { formatDate, formatTime } from '../lib/levels';
+import { api, type MyDashboardData } from '../lib/api';
+import { formatDate, formatTime, isPastProgram } from '../lib/levels';
 import { ui } from '../lib/ui';
-import type { Badge, MemberLevel, PointLogEntry, Program, Unit, UnitMember } from '../types';
-
-interface DashboardData {
-  memberships: Array<
-    UnitMember & {
-      unit: Unit;
-      total_points: number;
-      level: MemberLevel;
-      badges: Badge[];
-    }
-  >;
-  createdUnits: Unit[];
-  rsvps: Array<{ rsvp: unknown; program?: Program; unit?: Unit }>;
-  pointsHistory: Array<PointLogEntry & { unit_name?: string }>;
-  attendanceHistory: Array<{ attendance: { id: string; marked_at: string }; program?: Program; unit?: Unit }>;
-}
+import type { Circular, Program, UnitUpdate } from '../types';
 
 export function DashboardPage() {
-  const { user } = useAuth();
-  const [data, setData] = useState<DashboardData | null>(null);
+  const { user, activeUnit, hasUnit } = useAuth();
+  const [data, setData] = useState<MyDashboardData | null>(null);
+  const [unitPrograms, setUnitPrograms] = useState<Program[]>([]);
+  const [unitCirculars, setUnitCirculars] = useState<Circular[]>([]);
+  const [unitUpdates, setUnitUpdates] = useState<UnitUpdate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,7 +23,27 @@ export function DashboardPage() {
     setError(null);
     try {
       const res = await api.getMyDashboardData();
-      setData(res as unknown as DashboardData);
+      setData(res);
+
+      const primaryApproved =
+        res.memberships.find((m) => m.status === 'approved')?.unit ||
+        res.createdUnits.find((u) => u.status === 'approved') ||
+        null;
+
+      if (primaryApproved) {
+        const [progs, circs, upds] = await Promise.all([
+          api.getProgramsForUnit(primaryApproved.id),
+          api.getCircularsForUnit(primaryApproved.id),
+          api.getUpdatesForUnit(primaryApproved.id),
+        ]);
+        setUnitPrograms(progs.filter((p) => !isPastProgram(p)).slice(0, 4));
+        setUnitCirculars(circs.slice(0, 3));
+        setUnitUpdates(upds.slice(0, 3));
+      } else {
+        setUnitPrograms([]);
+        setUnitCirculars([]);
+        setUnitUpdates([]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load dashboard.');
     } finally {
@@ -58,6 +66,10 @@ export function DashboardPage() {
     );
   }
 
+  const approvedMembership = data.memberships.find((m) => m.status === 'approved') || null;
+  const pendingMembership = data.memberships.find((m) => m.status === 'pending') || null;
+  const primaryUnit = approvedMembership?.unit || data.createdUnits.find((u) => u.status !== 'rejected') || activeUnit;
+
   return (
     <main className="mx-auto max-w-6xl space-y-12 px-4 py-10">
       <div className={`flex flex-wrap items-center justify-between gap-4 ${ui.sectionHeader} pb-6`}>
@@ -66,143 +78,281 @@ export function DashboardPage() {
             Welcome, {user?.full_name}
           </h1>
           <p className="mt-1 text-[15px] text-[#4E5D53]">
-            Track your units, upcoming RSVPs, verified points, badges, and certificates.
+            {primaryUnit
+              ? `${primaryUnit.name} updates, programs, verified points, and certificates.`
+              : 'Track your unit, upcoming RSVPs, verified points, badges, and certificates.'}
           </p>
         </div>
-        <Link to="/create-unit" className={ui.btnPrimary}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Create a Unit
-        </Link>
+
+        <div className="flex flex-wrap gap-2.5">
+          {!hasUnit && (
+            <Link to="/create-unit" className={ui.btnPrimary}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Create a Unit
+            </Link>
+          )}
+          {primaryUnit && primaryUnit.status === 'approved' && (
+            <Link to={`/u/${primaryUnit.slug}`} className={ui.btnSecondary}>
+              Open {primaryUnit.name}
+            </Link>
+          )}
+          {approvedMembership?.role === 'admin' && (
+            <Link to={`/u/${approvedMembership.unit.slug}/admin`} className={ui.btnPrimary}>
+              <Settings className="h-4 w-4" aria-hidden="true" />
+              Committee Panel
+            </Link>
+          )}
+        </div>
       </div>
 
-      {/* Created Units Status */}
-      {data.createdUnits.length > 0 && (
+      {/* Submitted Units Status (pending / rejected only; approved appears in My Unit below) */}
+      {data.createdUnits.some((u) => u.status !== 'approved') && (
         <section>
-          <h2 className="font-display text-xl font-extrabold text-[#111A14]">Units You Submitted</h2>
+          <h2 className="font-display text-xl font-extrabold text-[#111A14]">Unit Submissions</h2>
           <div className={`mt-3 ${ui.dividerList} border-y border-[#E7ECE8]`}>
-            {data.createdUnits.map((u) => (
-              <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                <div>
-                  <p className="font-bold text-[#111A14]">{u.name}</p>
-                  <p className="text-xs text-[#4E5D53]">
-                    /u/{u.slug}, {u.district}
-                  </p>
-                  {u.status === 'rejected' && u.rejection_reason && (
-                    <p className="mt-1 text-xs font-medium text-[#992B2B]">Reason: {u.rejection_reason}</p>
-                  )}
+            {data.createdUnits
+              .filter((u) => u.status !== 'approved')
+              .map((u) => (
+                <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <div>
+                    <p className="font-bold text-[#111A14]">{u.name}</p>
+                    <p className="text-xs text-[#4E5D53]">
+                      /u/{u.slug}, {u.district}
+                    </p>
+                    {u.status === 'rejected' && u.rejection_reason && (
+                      <p className="mt-1 text-xs font-medium text-[#992B2B]">Reason: {u.rejection_reason}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <span className="rounded-full border border-[#DEC88D] bg-[#FBF7EB] px-3 py-1 text-xs font-bold uppercase text-[#705412]">
+                      {u.status}
+                    </span>
+                    {u.status === 'rejected' && !hasUnit && (
+                      <Link to="/create-unit" className="text-xs font-semibold text-[#1B4D3E] hover:underline">
+                        Edit and Resubmit
+                      </Link>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className={`rounded-full border px-3 py-1 text-xs font-bold uppercase ${
-                      u.status === 'approved'
-                        ? 'border-[#B6C7BC] bg-[#F7F9F7] text-[#1B4D3E]'
-                        : 'border-[#DEC88D] bg-[#FBF7EB] text-[#705412]'
-                    }`}
-                  >
-                    {u.status}
-                  </span>
-                  {u.status === 'rejected' && (
-                    <Link to="/create-unit" className="text-xs font-semibold text-[#1B4D3E] hover:underline">
-                      Edit and Resubmit
-                    </Link>
-                  )}
-                  {u.status === 'approved' && (
-                    <Link to={`/u/${u.slug}/admin`} className={ui.btnPrimary}>
-                      Manage Unit
-                    </Link>
-                  )}
-                </div>
-              </div>
-            ))}
+              ))}
           </div>
         </section>
       )}
 
-      {/* My Units, Points & Badges */}
-      <section>
-        <h2 className="font-display text-[26px] font-extrabold text-[#111A14]">My Units and Points</h2>
-        {data.memberships.length === 0 ? (
+      {/* Pending Join Request Banner */}
+      {!approvedMembership && pendingMembership && (
+        <section className="rounded-[12px] border border-[#DEC88D] bg-[#FBF7EB] p-6">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#705412]">Join Request Pending</p>
+          <h2 className="font-display mt-1 text-xl font-extrabold text-[#111A14]">
+            Waiting for approval from {pendingMembership.unit.name}
+          </h2>
+          <p className="mt-1.5 text-sm text-[#4E5D53]">
+            Your request to join <strong className="text-[#111A14]">{pendingMembership.unit.name}</strong> has been sent
+            to its Unit Admin. Once approved, your unit updates, programs, and points will appear here.
+          </p>
           <div className="mt-4">
-            <EmptyState
-              title="You have not joined a unit yet"
-              description="Browse active units in Kerala and send a membership request to earn attendance points and badges."
-              action={
-                <Link to="/" className={ui.btnPrimary}>
-                  Browse units
-                </Link>
-              }
-            />
+            <Link to={`/u/${pendingMembership.unit.slug}`} className={ui.btnSecondary}>
+              View {pendingMembership.unit.name}
+            </Link>
           </div>
-        ) : (
-          <div className="mt-5 grid gap-6 md:grid-cols-2">
-            {data.memberships.map((m) => {
-              const eligibleCert = m.level === 'Silver' || m.level === 'Gold';
-              return (
-                <div key={m.id} className={`${ui.panel} p-6`}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
+        </section>
+      )}
+
+      {/* My Unit Summary */}
+      {approvedMembership ? (
+        <section>
+          <h2 className="font-display text-[26px] font-extrabold text-[#111A14]">My Unit and Points</h2>
+          <div className="mt-5 grid gap-8 lg:grid-cols-12">
+            {/* Unit Card */}
+            <div className={`${ui.panel} p-6 lg:col-span-5`}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <Link
+                    to={`/u/${approvedMembership.unit.slug}`}
+                    className="font-display text-xl font-extrabold text-[#111A14] hover:text-[#1B4D3E]"
+                  >
+                    {approvedMembership.unit.name}
+                  </Link>
+                  <p className="mt-0.5 text-xs text-[#4E5D53]">
+                    {approvedMembership.unit.district},{' '}
+                    <span className="capitalize">{approvedMembership.role}</span>
+                  </p>
+                </div>
+                <LevelBadge level={approvedMembership.level} />
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-y border-[#E7ECE8] py-4">
+                <div>
+                  <p className="font-display text-3xl font-extrabold tabular-nums text-[#1B4D3E]">
+                    {approvedMembership.total_points}
+                  </p>
+                  <p className="text-xs font-medium text-[#4E5D53]">Verified Points</p>
+                </div>
+                <Trophy className="h-7 w-7 text-[#1B4D3E]" aria-hidden="true" />
+              </div>
+
+              <div className="mt-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#4E5D53]">My Badges</p>
+                {approvedMembership.badges.length === 0 ? (
+                  <p className="mt-1.5 text-xs text-[#4E5D53]">Attend your first program to earn a badge.</p>
+                ) : (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {approvedMembership.badges.map((b) => (
+                      <AchievementBadge key={b.id} name={b.badge_name} />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#E7ECE8] pt-4">
+                <Link to={`/u/${approvedMembership.unit.slug}`} className={ui.btnSecondary}>
+                  Unit Hub
+                </Link>
+                {approvedMembership.role === 'admin' && (
+                  <Link to={`/u/${approvedMembership.unit.slug}/admin`} className={ui.btnPrimary}>
+                    <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                    Unit Admin
+                  </Link>
+                )}
+                {(approvedMembership.level === 'Silver' || approvedMembership.level === 'Gold') && (
+                  <Link
+                    to={`/certificate/${approvedMembership.unit.slug}`}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[#DEC88D] bg-[#FBF7EB] px-4 py-2 text-xs font-semibold text-[#705412] hover:border-[#705412]"
+                  >
+                    <FileBadge className="h-3.5 w-3.5" aria-hidden="true" />
+                    Download {approvedMembership.level} Certificate
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            {/* Unit Updates, Upcoming Programs & Circulars */}
+            <div className="space-y-8 lg:col-span-7">
+              <div>
+                <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
+                  <h3 className="font-display text-lg font-extrabold text-[#111A14]">
+                    Upcoming at {approvedMembership.unit.name}
+                  </h3>
+                  <Link
+                    to={`/u/${approvedMembership.unit.slug}/programs`}
+                    className="text-xs font-semibold text-[#1B4D3E] hover:underline"
+                  >
+                    All programs
+                  </Link>
+                </div>
+                {unitPrograms.length === 0 ? (
+                  <p className="mt-3 text-sm text-[#4E5D53]">No upcoming programs posted yet.</p>
+                ) : (
+                  <div className={ui.dividerList}>
+                    {unitPrograms.map((p) => (
                       <Link
-                        to={`/u/${m.unit.slug}`}
-                        className="font-display text-xl font-extrabold text-[#111A14] hover:text-[#1B4D3E]"
+                        key={p.id}
+                        to={`/u/${approvedMembership.unit.slug}/programs/${p.id}`}
+                        className="flex items-center justify-between gap-3 py-3.5 transition-colors hover:bg-[#F7F9F7] sm:px-2"
                       >
-                        {m.unit.name}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-[#111A14]">{p.title}</p>
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4E5D53]">
+                            <span className="inline-flex items-center gap-1">
+                              <Calendar className="h-3 w-3 text-[#1B4D3E]" aria-hidden="true" />
+                              {formatDate(p.date)}, {formatTime(p.start_time)}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin className="h-3 w-3 text-[#1B4D3E]" aria-hidden="true" />
+                              {p.venue}
+                            </span>
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-xs font-bold text-[#1B4D3E]">
+                          {p.user_rsvp_status === 'going' ? 'Going' : 'RSVP'}
+                        </span>
                       </Link>
-                      <p className="mt-0.5 text-xs text-[#4E5D53]">
-                        {m.unit.district}, <span className="capitalize">{m.role}</span> ({m.status})
-                      </p>
-                    </div>
-                    <LevelBadge level={m.level} />
+                    ))}
                   </div>
+                )}
+              </div>
 
-                  <div className="mt-5 flex items-center justify-between border-y border-[#E7ECE8] py-4">
-                    <div>
-                      <p className="font-display text-3xl font-extrabold tabular-nums text-[#1B4D3E]">
-                        {m.total_points}
-                      </p>
-                      <p className="text-xs font-medium text-[#4E5D53]">Verified Points</p>
-                    </div>
-                    <Trophy className="h-7 w-7 text-[#1B4D3E]" aria-hidden="true" />
-                  </div>
-
-                  <div className="mt-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#4E5D53]">My Badges</p>
-                    {m.badges.length === 0 ? (
-                      <p className="mt-1.5 text-xs text-[#4E5D53]">Attend your first program to earn a badge.</p>
+              {(unitUpdates.length > 0 || unitCirculars.length > 0) && (
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <div>
+                    <h3 className={`font-display text-base font-extrabold text-[#111A14] ${ui.sectionHeader}`}>
+                      Unit Updates
+                    </h3>
+                    {unitUpdates.length === 0 ? (
+                      <p className="mt-3 text-xs text-[#4E5D53]">No updates posted yet.</p>
                     ) : (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {m.badges.map((b) => (
-                          <AchievementBadge key={b.id} name={b.badge_name} />
+                      <div className={ui.dividerList}>
+                        {unitUpdates.map((u) => (
+                          <div key={u.id} className="py-3">
+                            <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
+                              <Megaphone className="h-3 w-3" aria-hidden="true" />
+                              {u.update_type}
+                            </p>
+                            <p className="mt-0.5 text-sm font-bold text-[#111A14]">{u.title}</p>
+                            <p className="mt-0.5 line-clamp-2 text-xs text-[#4E5D53]">{u.body}</p>
+                          </div>
                         ))}
                       </div>
                     )}
                   </div>
 
-                  <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#E7ECE8] pt-4">
-                    <Link to={`/u/${m.unit.slug}`} className={ui.btnSecondary}>
-                      Unit Hub
-                    </Link>
-                    {m.role === 'admin' && m.status === 'approved' && (
-                      <Link to={`/u/${m.unit.slug}/admin`} className={ui.btnPrimary}>
-                        <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-                        Unit Admin
-                      </Link>
-                    )}
-                    {eligibleCert && (
+                  <div>
+                    <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
+                      <h3 className="font-display text-base font-extrabold text-[#111A14]">Latest Circulars</h3>
                       <Link
-                        to={`/certificate/${m.unit.slug}`}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[#DEC88D] bg-[#FBF7EB] px-4 py-2 text-xs font-semibold text-[#705412] hover:border-[#705412]"
+                        to={`/u/${approvedMembership.unit.slug}/circulars`}
+                        className="text-xs font-semibold text-[#1B4D3E] hover:underline"
                       >
-                        <FileBadge className="h-3.5 w-3.5" aria-hidden="true" />
-                        Download {m.level} Certificate
+                        All circulars
                       </Link>
+                    </div>
+                    {unitCirculars.length === 0 ? (
+                      <p className="mt-3 text-xs text-[#4E5D53]">No circulars published yet.</p>
+                    ) : (
+                      <div className={ui.dividerList}>
+                        {unitCirculars.map((c) => (
+                          <Link
+                            key={c.id}
+                            to={`/u/${approvedMembership.unit.slug}/circulars`}
+                            className="block py-3 hover:bg-[#F7F9F7]"
+                          >
+                            <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
+                              <FileText className="h-3 w-3" aria-hidden="true" />
+                              {c.category}
+                            </p>
+                            <p className="mt-0.5 text-sm font-bold text-[#111A14]">{c.title}</p>
+                            <p className="mt-0.5 text-[11px] text-[#4E5D53]">{formatDate(c.published_at)}</p>
+                          </Link>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </div>
-              );
-            })}
+              )}
+            </div>
           </div>
-        )}
-      </section>
+        </section>
+      ) : !pendingMembership ? (
+        <section>
+          <h2 className="font-display text-[26px] font-extrabold text-[#111A14]">My Unit and Points</h2>
+          <div className="mt-4">
+            <EmptyState
+              title="You have not joined a unit yet"
+              description="Browse SSF units across Kerala to send a join request, or create a hub for your own unit."
+              action={
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Link to="/units" className={ui.btnSecondary}>
+                    Browse all units
+                  </Link>
+                  <Link to="/create-unit" className={ui.btnPrimary}>
+                    Create a Unit
+                  </Link>
+                </div>
+              }
+            />
+          </div>
+        </section>
+      ) : null}
 
       {/* Open Two-Column Split for RSVPs & Attendance */}
       <div className="grid gap-10 border-t border-[#E7ECE8] pt-10 lg:grid-cols-2">
@@ -296,15 +446,21 @@ export function DashboardPage() {
         )}
       </section>
 
-      <section className="border-t border-[#E7ECE8] pt-6 text-xs text-[#4E5D53]">
-        <div className="flex items-center gap-2 font-bold text-[#111A14]">
-          <Award className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
-          Rewards coming soon
+      {/* Account & Hub Directory Settings */}
+      <section className="flex flex-col justify-between gap-4 border-t border-[#E7ECE8] pt-8 sm:flex-row sm:items-center">
+        <div>
+          <div className="flex items-center gap-2 text-sm font-bold text-[#111A14]">
+            <Award className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
+            Account &amp; SSF Hub Directory
+          </div>
+          <p className="mt-1 text-xs text-[#4E5D53]">
+            One person can belong to one SSF unit. Need to look up another unit&apos;s public page in Kerala?
+          </p>
         </div>
-        <p className="mt-1">
-          Silver (150+ pts) and Gold (300+ pts) members unlock downloadable certificates, Gold Priority seats on
-          limited-seat programs, and unit feed shoutouts.
-        </p>
+        <Link to="/units" className={`${ui.btnSecondary} shrink-0 text-xs`}>
+          <Compass className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
+          Browse all SSF units
+        </Link>
       </section>
     </main>
   );

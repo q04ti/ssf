@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { ui } from '../lib/ui';
 
 export function Navbar() {
-  const { user, memberships, signOut } = useAuth();
+  const { user, memberships, activeUnit, hasUnit, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [committeeMenuOpen, setCommitteeMenuOpen] = useState(false);
@@ -53,10 +53,13 @@ export function Navbar() {
         : 'border-transparent font-medium text-[#4E5D53] hover:text-[#111A14]'
     }`;
 
+  const inUnitMemberMode = Boolean(user && hasUnit && activeUnit);
+  const brandHref = inUnitMemberMode ? '/dashboard' : '/';
+
   return (
     <header className="no-print sticky top-0 z-40 border-b border-[#E7ECE8] bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link to="/" className="flex items-center gap-3 text-[#111A14]">
+        <Link to={brandHref} className="flex items-center gap-3 text-[#111A14]">
           <span className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#1B4D3E] text-xs font-extrabold tracking-wide text-white">
             SSF
           </span>
@@ -72,17 +75,27 @@ export function Navbar() {
 
         {/* Desktop navigation */}
         <nav aria-label="Main navigation" className="hidden items-center gap-5 md:flex">
-          <NavLink to="/" end className={navLinkClass}>
-            Find Units
-          </NavLink>
-          <NavLink to="/create-unit" className={navLinkClass}>
-            Create a Unit
-          </NavLink>
+          {!inUnitMemberMode && (
+            <>
+              <NavLink to="/" end className={navLinkClass}>
+                Find Units
+              </NavLink>
+              <NavLink to="/create-unit" className={navLinkClass}>
+                Create a Unit
+              </NavLink>
+            </>
+          )}
           {user ? (
             <>
               <NavLink to="/dashboard" className={navLinkClass}>
                 My Dashboard
               </NavLink>
+
+              {inUnitMemberMode && activeUnit && activeUnit.status === 'approved' && (
+                <NavLink to={`/u/${activeUnit.slug}`} className={navLinkClass}>
+                  {activeUnit.name}
+                </NavLink>
+              )}
 
               {adminUnits.length === 1 && (
                 <Link
@@ -173,20 +186,24 @@ export function Navbar() {
       {open && (
         <nav aria-label="Mobile navigation" className="border-t border-[#E7ECE8] bg-white px-4 py-4 md:hidden">
           <div className="flex flex-col gap-2">
-            <Link
-              to="/"
-              onClick={() => setOpen(false)}
-              className="flex min-h-[44px] items-center rounded-[10px] px-3 py-2 text-sm font-medium text-[#111A14] hover:bg-[#F7F9F7]"
-            >
-              Find Units
-            </Link>
-            <Link
-              to="/create-unit"
-              onClick={() => setOpen(false)}
-              className="flex min-h-[44px] items-center rounded-[10px] border border-[#DCE3DD] bg-white px-3 py-2 text-sm font-semibold text-[#1B4D3E]"
-            >
-              Create a Unit
-            </Link>
+            {!inUnitMemberMode && (
+              <>
+                <Link
+                  to="/"
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-[10px] px-3 py-2 text-sm font-medium text-[#111A14] hover:bg-[#F7F9F7]"
+                >
+                  Find Units
+                </Link>
+                <Link
+                  to="/create-unit"
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-[10px] border border-[#DCE3DD] bg-white px-3 py-2 text-sm font-semibold text-[#1B4D3E]"
+                >
+                  Create a Unit
+                </Link>
+              </>
+            )}
             {user ? (
               <>
                 <Link
@@ -197,6 +214,16 @@ export function Navbar() {
                   <User className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
                   My Dashboard ({user.full_name.split(' ')[0]})
                 </Link>
+
+                {inUnitMemberMode && activeUnit && activeUnit.status === 'approved' && (
+                  <Link
+                    to={`/u/${activeUnit.slug}`}
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-[44px] items-center rounded-[10px] px-3 py-2 text-sm font-medium text-[#111A14] hover:bg-[#F7F9F7]"
+                  >
+                    {activeUnit.name}
+                  </Link>
+                )}
 
                 {adminUnits.length === 1 && (
                   <Link

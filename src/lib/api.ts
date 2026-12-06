@@ -63,6 +63,42 @@ async function getCurrentUid(): Promise<string | null> {
   return data.user?.id ?? null;
 }
 
+async function assertUserHasNoUnit(client: NonNullable<typeof supabase>, uid: string): Promise<void> {
+  const [memRes, unitRes] = await Promise.all([
+    client
+      .from('unit_members')
+      .select('id, status')
+      .eq('user_id', uid)
+      .in('status', ['pending', 'approved'])
+      .limit(1),
+    client
+      .from('units')
+      .select('id, status')
+      .eq('created_by', uid)
+      .in('status', ['pending', 'approved', 'suspended'])
+      .limit(1),
+  ]);
+
+  if ((memRes.data && memRes.data.length > 0) || (unitRes.data && unitRes.data.length > 0)) {
+    throw new Error('You already belong to a unit. One person can only be a member or admin of one unit.');
+  }
+}
+
+function mapUnitLimitError(err: { code?: string; message: string }, fallback: string): string {
+  const msg = err.message.toLowerCase();
+  if (msg.includes('units_slug_key')) {
+    return 'A unit with this URL slug already exists. Choose another slug.';
+  }
+  if (
+    msg.includes('idx_unit_members_one_active_per_user') ||
+    msg.includes('idx_units_one_active_creator') ||
+    msg.includes('row-level security')
+  ) {
+    return 'You already belong to a unit. One person can only be a member or admin of one unit.';
+  }
+  return err.message || fallback;
+}
+
 export const api = {
   isConfigured: isSupabaseConfigured,
 
@@ -187,6 +223,8 @@ export const api = {
     const uid = await getCurrentUid();
     if (!uid) throw new Error('Please log in to create a unit.');
 
+    await assertUserHasNoUnit(client, uid);
+
     const { data, error } = await client
       .from('units')
       .insert({ ...input, created_by: uid, status: 'approved' })
@@ -200,11 +238,11 @@ export const api = {
         .insert({ ...input, created_by: uid, status: 'pending' })
         .select()
         .single();
-      if (retry.error) throw new Error(retry.error.message);
+      if (retry.error) throw new Error(mapUnitLimitError(retry.error, 'Could not create unit.'));
       return retry.data as Unit;
     }
 
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(mapUnitLimitError(error, 'Could not create unit.'));
     return data as Unit;
   },
 
@@ -215,13 +253,16 @@ export const api = {
     >
   ): Promise<Unit> {
     const client = requireClient();
+    const uid = await getCurrentUid();
+    if (!uid) throw new Error('Please log in to resubmit your unit.');
+    await assertUserHasNoUnit(client, uid);
     const { data, error } = await client
       .from('units')
       .update({ ...patch, status: 'pending', rejection_reason: null })
       .eq('id', unitId)
       .select()
       .single();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(mapUnitLimitError(error, 'Could not resubmit unit.'));
     return data as Unit;
   },
 
@@ -256,12 +297,13 @@ export const api = {
     const client = requireClient();
     const uid = await getCurrentUid();
     if (!uid) throw new Error('Please log in to request membership.');
+    await assertUserHasNoUnit(client, uid);
     const { data, error } = await client
       .from('unit_members')
       .insert({ unit_id: unitId, user_id: uid, role: 'member', status: 'pending' })
       .select()
       .single();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(mapUnitLimitError(error, 'Could not send join request.'));
     return data as UnitMember;
   },
 

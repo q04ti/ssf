@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Profile, Unit, UnitMember } from '../types';
@@ -8,6 +8,9 @@ interface AuthContextValue {
   loading: boolean;
   memberships: Array<UnitMember & { unit: Unit }>;
   createdUnits: Unit[];
+  activeMembership: (UnitMember & { unit: Unit }) | null;
+  activeUnit: Unit | null;
+  hasUnit: boolean;
   refreshAuth: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<Profile>;
   signUp: (
@@ -88,6 +91,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [memberships]
   );
 
+  const activeMembership = useMemo(
+    () =>
+      memberships.find((m) => m.status === 'approved') ||
+      memberships.find((m) => m.status === 'pending') ||
+      null,
+    [memberships]
+  );
+
+  const activeUnit = useMemo(
+    () => activeMembership?.unit || createdUnits.find((u) => u.status !== 'rejected') || null,
+    [activeMembership, createdUnits]
+  );
+
+  const hasUnit = Boolean(activeUnit);
+
   return (
     <AuthContext.Provider
       value={{
@@ -95,6 +113,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         memberships,
         createdUnits,
+        activeMembership,
+        activeUnit,
+        hasUnit,
         refreshAuth,
         signIn,
         signUp,

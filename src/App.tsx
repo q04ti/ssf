@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
 import { OfflineBanner, PageSkeleton } from './components/StateViews';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { useUnit } from './hooks/useUnit';
 import { getSubdomainUnitSlug } from './lib/subdomain';
 import { CertificatePage } from './pages/CertificatePage';
@@ -38,10 +38,17 @@ function SubdomainVerifiedRedirect({ slug }: { slug: string }) {
 
 function RootRoute() {
   const subdomainSlug = getSubdomainUnitSlug();
-  if (!subdomainSlug) {
-    return <HomePage />;
+  const { user, hasUnit, loading } = useAuth();
+  if (subdomainSlug) {
+    return <SubdomainVerifiedRedirect slug={subdomainSlug} />;
   }
-  return <SubdomainVerifiedRedirect slug={subdomainSlug} />;
+  if (loading) {
+    return <PageSkeleton rows={3} />;
+  }
+  if (user && hasUnit) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <HomePage />;
 }
 
 export function App() {
@@ -61,6 +68,7 @@ export function App() {
           <div id="main-content" tabIndex={-1}>
             <Routes>
               <Route path="/" element={<RootRoute />} />
+              <Route path="/units" element={<HomePage />} />
               <Route path="/auth/login" element={<LoginPage />} />
               <Route path="/auth/signup" element={<SignupPage />} />
               <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
