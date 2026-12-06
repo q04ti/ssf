@@ -2,7 +2,6 @@ import { ChevronDown, Menu, Settings, Shield, User, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../lib/api';
 import { LogoMotif } from './AbstractArt';
 
 export function Navbar() {
@@ -46,11 +45,6 @@ export function Navbar() {
 
   return (
     <header className="no-print sticky top-0 z-40 bg-white/95 shadow-[0_1px_3px_rgba(20,40,25,0.06),0_4px_12px_rgba(20,40,25,0.04)] backdrop-blur">
-      {api.isDemoMode && (
-        <div className="bg-[#245330] px-3 py-1.5 text-center text-xs font-medium text-white">
-          Local Demo Mode active (pre-seeded with Karimbam Unit). Add Supabase keys in <code>.env</code> for live cloud DB.
-        </div>
-      )}
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to="/" className="flex items-center gap-3 text-[#14261B]">
           <LogoMotif className="h-9 w-9 shrink-0" />
@@ -58,7 +52,7 @@ export function Navbar() {
             <span className="font-display block text-lg font-extrabold tracking-tight text-[#14261B]">
               SSF Unit Hub
             </span>
-            <span className="block text-[11px] font-medium text-[#465F4C]">Kerala Units Platform</span>
+            <span className="block text-[11px] font-medium text-[#465F4C]">Sunni Students Federation, Kerala</span>
           </div>
         </Link>
 
