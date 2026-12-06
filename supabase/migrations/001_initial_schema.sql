@@ -240,6 +240,40 @@ as $$
   );
 $$;
 
+create or replace function public.get_unit_status(target_unit_id uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select status from public.units where id = target_unit_id;
+$$;
+
+create or replace function public.user_has_other_unit(
+  exclude_unit_id uuid,
+  check_user uuid default auth.uid()
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.unit_members
+    where user_id = check_user
+      and (exclude_unit_id is null or unit_id <> exclude_unit_id)
+      and status in ('pending', 'approved')
+  )
+  or exists (
+    select 1 from public.units
+    where created_by = check_user
+      and (exclude_unit_id is null or id <> exclude_unit_id)
+      and status in ('pending', 'approved', 'suspended')
+  );
+$$;
+
 -- ============================================================================
 -- 3. AUTOMATIC TRIGGERS (Profile creation, Unit approval -> Admin, Points & Badges)
 -- ============================================================================
@@ -309,13 +343,12 @@ begin
   where id = new.program_id;
 
   if v_unit_id is null then
-    return new;
+    raise exception 'Program not found';
   end if;
 
-  -- Ensure member row exists if they attended
-  insert into public.unit_members (unit_id, user_id, role, status)
-  values (v_unit_id, new.user_id, 'member', 'approved')
-  on conflict (unit_id, user_id) do nothing;
+  if not public.is_unit_member(v_unit_id, new.user_id) then
+    raise exception 'Only approved members of this unit can receive attendance or points';
+  end if;
 
   select exists (
     select 1 from public.program_rsvps
@@ -670,6 +703,10 @@ begin
     raise exception 'Program not found';
   end if;
 
+  if not public.is_unit_member(v_prog.unit_id, v_uid) then
+    raise exception 'Only approved members of this unit can RSVP';
+  end if;
+
   select status into v_existing
   from public.program_rsvps
   where program_id = target_program_id and user_id = v_uid;
@@ -734,6 +771,10 @@ begin
     raise exception 'Program not found';
   end if;
 
+  if not public.is_unit_member(v_unit_id, v_uid) then
+    raise exception 'Only approved members of this unit can check in';
+  end if;
+
   select exists (
     select 1 from public.checkin_codes cc
     where cc.program_id = target_program_id
@@ -777,6 +818,10 @@ begin
   v_unit_id := v_sub.unit_id;
   if not public.is_unit_admin(v_unit_id, auth.uid()) then
     raise exception 'Only Unit Admins can confirm attendance';
+  end if;
+
+  if not public.is_unit_member(v_unit_id, v_sub.user_id) then
+    raise exception 'Only approved members of this unit can receive attendance';
   end if;
 
   update public.checkin_submissions
@@ -846,12 +891,12 @@ create policy "units_update_unit_admin_or_platform_admin" on public.units
     public.is_platform_admin()
     or (
       public.is_unit_admin(id)
-      and status = (select u.status from public.units u where u.id = units.id)
+      and status = public.get_unit_status(units.id)
     )
     or (
       created_by = auth.uid()
       and status = 'pending'
-      and not public.user_has_unit(auth.uid())
+      and not public.user_has_other_unit(units.id, auth.uid())
     )
   );
 
@@ -909,11 +954,25 @@ create policy "rsvps_select_own_or_unit_admin" on public.program_rsvps
   );
 
 create policy "rsvps_insert_own" on public.program_rsvps
-  for insert with check (auth.uid() = user_id);
+  for insert with check (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.programs p
+      where p.id = program_rsvps.program_id
+        and public.is_unit_member(p.unit_id, auth.uid())
+    )
+  );
 
 create policy "rsvps_update_own" on public.program_rsvps
   for update using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  with check (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.programs p
+      where p.id = program_rsvps.program_id
+        and public.is_unit_member(p.unit_id, auth.uid())
+    )
+  );
 
 -- CIRCULARS
 create policy "circulars_select_public" on public.circulars
@@ -966,7 +1025,9 @@ create policy "attendances_insert_unit_admin_only" on public.attendances
     marked_by = auth.uid()
     and exists (
       select 1 from public.programs p
-      where p.id = attendances.program_id and public.is_unit_admin(p.unit_id)
+      where p.id = attendances.program_id
+        and public.is_unit_admin(p.unit_id)
+        and public.is_unit_member(p.unit_id, attendances.user_id)
     )
   );
 
@@ -986,6 +1047,7 @@ create policy "points_log_insert_unit_admin_only" on public.points_log
   for insert with check (
     awarded_by = auth.uid()
     and public.is_unit_admin(unit_id)
+    and public.is_unit_member(unit_id, points_log.user_id)
   );
 
 -- BADGES
@@ -1055,3 +1117,127 @@ create policy "unit_assets_authenticated_upload" on storage.objects
 
 create policy "unit_assets_authenticated_update" on storage.objects
   for update using (bucket_id = 'unit-assets' and auth.uid() = owner);
+
+-- ============================================================================
+-- 7. MEMBERSHIP LIFECYCLE RPCs (Leave Unit & Remove Member)
+-- ============================================================================
+
+create or replace function public.leave_unit(target_unit_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_mem record;
+  v_other_admins integer := 0;
+  v_other_members integer := 0;
+  v_next_owner uuid;
+begin
+  if v_uid is null then
+    raise exception 'Authentication required';
+  end if;
+
+  select * into v_mem
+  from public.unit_members
+  where unit_id = target_unit_id and user_id = v_uid;
+
+  if v_mem.id is null then
+    raise exception 'Membership not found';
+  end if;
+
+  if v_mem.status in ('pending', 'rejected') then
+    delete from public.unit_members where id = v_mem.id;
+    return;
+  end if;
+
+  if v_mem.role = 'admin' then
+    select count(*)::integer into v_other_admins
+    from public.unit_members
+    where unit_id = target_unit_id
+      and role = 'admin'
+      and status = 'approved'
+      and user_id <> v_uid;
+
+    select count(*)::integer into v_other_members
+    from public.unit_members
+    where unit_id = target_unit_id
+      and status = 'approved'
+      and user_id <> v_uid;
+
+    if v_other_admins = 0 and v_other_members > 0 then
+      raise exception 'Promote another member to Unit Admin before leaving this unit.';
+    end if;
+
+    if v_other_admins > 0 then
+      select user_id into v_next_owner
+      from public.unit_members
+      where unit_id = target_unit_id
+        and role = 'admin'
+        and status = 'approved'
+        and user_id <> v_uid
+      limit 1;
+
+      update public.units
+      set created_by = v_next_owner
+      where id = target_unit_id and created_by = v_uid;
+    end if;
+  end if;
+
+  delete from public.program_rsvps r
+  using public.programs p
+  where r.program_id = p.id
+    and p.unit_id = target_unit_id
+    and r.user_id = v_uid;
+
+  delete from public.unit_members where id = v_mem.id;
+
+  if v_mem.role = 'admin' and v_other_admins = 0 and v_other_members = 0 then
+    delete from public.units where id = target_unit_id;
+  end if;
+end;
+$$;
+
+create or replace function public.remove_unit_member(
+  target_unit_id uuid,
+  target_member_id uuid
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_target record;
+begin
+  if v_uid is null or not public.is_unit_admin(target_unit_id, v_uid) then
+    raise exception 'Only Unit Admins can remove members';
+  end if;
+
+  select * into v_target
+  from public.unit_members
+  where id = target_member_id and unit_id = target_unit_id;
+
+  if v_target.id is null then
+    raise exception 'Member not found in this unit';
+  end if;
+
+  if v_target.user_id = v_uid then
+    raise exception 'Use Leave Unit to leave your own membership';
+  end if;
+
+  update public.units
+  set created_by = v_uid
+  where id = target_unit_id and created_by = v_target.user_id;
+
+  delete from public.program_rsvps r
+  using public.programs p
+  where r.program_id = p.id
+    and p.unit_id = target_unit_id
+    and r.user_id = v_target.user_id;
+
+  delete from public.unit_members where id = v_target.id;
+end;
+$$;

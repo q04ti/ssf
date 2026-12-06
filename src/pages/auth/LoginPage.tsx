@@ -2,6 +2,7 @@ import { KeyRound, Mail } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
 
 export function LoginPage() {
@@ -14,11 +15,14 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [resendMsg, setResendMsg] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setResendMsg(null);
     setSubmitting(true);
     try {
       await signIn(email, password);
@@ -27,6 +31,24 @@ export function LoginPage() {
       setError(err instanceof Error ? err.message : 'Login failed. Check your email and password and try again.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    setError(null);
+    setResendMsg(null);
+    if (!email.trim()) {
+      setError('Enter your email address above first, then click Resend confirmation email.');
+      return;
+    }
+    setResending(true);
+    try {
+      await api.resendConfirmationEmail(email.trim());
+      setResendMsg(`Confirmation link resent to ${email.trim()}. Check your inbox.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not resend confirmation email.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -41,6 +63,12 @@ export function LoginPage() {
         {error && (
           <div role="alert" className="mt-4 rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]">
             {error}
+          </div>
+        )}
+
+        {resendMsg && (
+          <div role="status" className="mt-4 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] px-4 py-3 text-sm text-[#1B4D3E]">
+            {resendMsg}
           </div>
         )}
 
@@ -91,12 +119,24 @@ export function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-5 text-center text-sm text-[#4E5D53]">
-          New here?{' '}
-          <Link to="/auth/signup" className="font-semibold text-[#1B4D3E] hover:underline">
-            Create an account
-          </Link>
-        </p>
+        <div className="mt-5 space-y-2 border-t border-[#E7ECE8] pt-4 text-center text-sm text-[#4E5D53]">
+          <p>
+            New here?{' '}
+            <Link to="/auth/signup" className="font-semibold text-[#1B4D3E] hover:underline">
+              Create an account
+            </Link>
+          </p>
+          <p>
+            <button
+              type="button"
+              onClick={handleResendConfirmation}
+              disabled={resending}
+              className="text-xs font-semibold text-[#1B4D3E] hover:underline disabled:opacity-50"
+            >
+              {resending ? 'Sending confirmation link...' : 'Need a new confirmation link? Resend email'}
+            </button>
+          </p>
+        </div>
       </div>
     </main>
   );

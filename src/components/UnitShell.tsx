@@ -49,6 +49,20 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     }
   };
 
+  const handleLeave = async () => {
+    setJoining(true);
+    setJoinMsg(null);
+    try {
+      await api.leaveUnit(unit.id);
+      await refreshAuth();
+      setJoinMsg(membership?.status === 'pending' ? 'Join request cancelled.' : `You left ${unit.name}.`);
+    } catch (err) {
+      setJoinMsg(err instanceof Error ? err.message : 'Could not update unit membership.');
+    } finally {
+      setJoining(false);
+    }
+  };
+
   const navItems = [
     { to: `/u/${unit.slug}`, label: 'Home', icon: Home, end: true },
     { to: `/u/${unit.slug}/programs`, label: 'Programs', icon: Calendar, end: false },
@@ -124,9 +138,35 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                 </Link>
               )}
               {membership?.status === 'pending' && (
-                <span className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#DEC88D] bg-[#FBF7EB] px-4 py-2 text-xs font-semibold text-[#705412]">
-                  Join Request Pending
-                </span>
+                <>
+                  <span className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#DEC88D] bg-[#FBF7EB] px-4 py-2 text-xs font-semibold text-[#705412]">
+                    Join Request Pending
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleLeave}
+                    disabled={joining}
+                    className={`${ui.btnSecondary} text-xs`}
+                  >
+                    {joining ? 'Cancelling...' : 'Cancel Request'}
+                  </button>
+                </>
+              )}
+              {membership?.status === 'rejected' && !inAnotherUnit && (
+                <>
+                  <span className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-2 text-xs font-semibold text-[#992B2B]">
+                    Request Declined
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleJoin}
+                    disabled={joining}
+                    className={ui.btnPrimary}
+                  >
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                    {joining ? 'Sending...' : 'Request to Join Again'}
+                  </button>
+                </>
               )}
               {membership?.status === 'approved' && (
                 <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] px-4 py-2 text-xs font-semibold text-[#1B4D3E]">

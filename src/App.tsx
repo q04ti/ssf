@@ -13,6 +13,7 @@ import { HomePage } from './pages/HomePage';
 import { PlatformAdminPage } from './pages/PlatformAdminPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { LoginPage } from './pages/auth/LoginPage';
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 import { SignupPage } from './pages/auth/SignupPage';
 import { UnitAdminPage } from './pages/unit/UnitAdminPage';
 import { UnitCalendarPage } from './pages/unit/UnitCalendarPage';
@@ -82,6 +83,7 @@ export function App() {
               <Route path="/auth/login" element={<LoginPage />} />
               <Route path="/auth/signup" element={<SignupPage />} />
               <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
 
               <Route
                 path="/create-unit"

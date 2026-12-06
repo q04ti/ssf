@@ -27,7 +27,7 @@ Multi-tenant, unit-level web platform for SSF units in Kerala. Every unit gets i
 1. Create a project at [supabase.com](https://supabase.com).
 2. In your Supabase Dashboard, open **SQL Editor** -> **New query**.
 3. Run [`supabase/migrations/001_initial_schema.sql`](./supabase/migrations/001_initial_schema.sql) to create all tables, triggers, RPC functions, single-unit-per-person constraints, and RLS policies.
-   - If upgrading an existing database that previously had seeded data, run [`supabase/migrations/002_clean_production.sql`](./supabase/migrations/002_clean_production.sql) and [`supabase/migrations/003_one_unit_per_user.sql`](./supabase/migrations/003_one_unit_per_user.sql).
+   - If upgrading an existing database that previously had seeded data, run [`supabase/migrations/002_clean_production.sql`](./supabase/migrations/002_clean_production.sql), [`supabase/migrations/003_one_unit_per_user.sql`](./supabase/migrations/003_one_unit_per_user.sql), and [`supabase/migrations/004_fix_core_flows.sql`](./supabase/migrations/004_fix_core_flows.sql).
 4. In Supabase Dashboard, go to **Project Settings -> API** and copy your **Project URL** and **anon public key**.
 5. Copy `.env.example` to `.env` in the project root and paste your values:
    ```env

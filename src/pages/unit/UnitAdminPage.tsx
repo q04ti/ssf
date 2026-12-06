@@ -978,18 +978,41 @@ export function UnitAdminPage() {
                         <span className="text-xs font-semibold uppercase text-[#4E5D53]">{m.role}</span>
                       </div>
                       {m.user_id !== user.id && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const nextRole = m.role === 'admin' ? 'member' : 'admin';
-                            await api.updateMemberStatusOrRole(unit.id, m.id, { role: nextRole });
-                            await loadAdminData();
-                            showToast(`Updated ${m.full_name} role to ${nextRole}.`);
-                          }}
-                          className={`${ui.btnSecondary} text-xs`}
-                        >
-                          {m.role === 'admin' ? 'Remove Admin' : 'Make Unit Admin'}
-                        </button>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const nextRole = m.role === 'admin' ? 'member' : 'admin';
+                                await api.updateMemberStatusOrRole(unit.id, m.id, { role: nextRole });
+                                await loadAdminData();
+                                showToast(`Updated ${m.full_name} role to ${nextRole}.`);
+                              } catch (err) {
+                                showError(err);
+                              }
+                            }}
+                            className={`${ui.btnSecondary} text-xs`}
+                          >
+                            {m.role === 'admin' ? 'Remove Admin' : 'Make Unit Admin'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!window.confirm(`Remove ${m.full_name || 'this member'} from ${unit.name}?`)) return;
+                              try {
+                                await api.removeUnitMember(unit.id, m.id);
+                                await loadAdminData();
+                                await refreshAuth();
+                                showToast(`${m.full_name || 'Member'} removed from ${unit.name}.`);
+                              } catch (err) {
+                                showError(err);
+                              }
+                            }}
+                            className={`${ui.btnDanger} text-xs`}
+                          >
+                            Remove
+                          </button>
+                        </div>
                       )}
                     </div>
                   ))}

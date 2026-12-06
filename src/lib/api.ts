@@ -63,21 +63,31 @@ async function getCurrentUid(): Promise<string | null> {
   return data.user?.id ?? null;
 }
 
-async function assertUserHasNoUnit(client: NonNullable<typeof supabase>, uid: string): Promise<void> {
-  const [memRes, unitRes] = await Promise.all([
-    client
-      .from('unit_members')
-      .select('id, status')
-      .eq('user_id', uid)
-      .in('status', ['pending', 'approved'])
-      .limit(1),
-    client
-      .from('units')
-      .select('id, status')
-      .eq('created_by', uid)
-      .in('status', ['pending', 'approved', 'suspended'])
-      .limit(1),
-  ]);
+async function assertUserHasNoUnit(
+  client: NonNullable<typeof supabase>,
+  uid: string,
+  excludeUnitId?: string
+): Promise<void> {
+  let memQuery = client
+    .from('unit_members')
+    .select('id, status')
+    .eq('user_id', uid)
+    .in('status', ['pending', 'approved'])
+    .limit(1);
+
+  let unitQuery = client
+    .from('units')
+    .select('id, status')
+    .eq('created_by', uid)
+    .in('status', ['pending', 'approved', 'suspended'])
+    .limit(1);
+
+  if (excludeUnitId) {
+    memQuery = memQuery.neq('unit_id', excludeUnitId);
+    unitQuery = unitQuery.neq('id', excludeUnitId);
+  }
+
+  const [memRes, unitRes] = await Promise.all([memQuery, unitQuery]);
 
   if ((memRes.data && memRes.data.length > 0) || (unitRes.data && unitRes.data.length > 0)) {
     throw new Error('You already belong to a unit. One person can only be a member or admin of one unit.');
@@ -138,7 +148,10 @@ export const api = {
     const { data, error } = await client.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName, phone: phone || '' } },
+      options: {
+        emailRedirectTo: `${window.location.origin}/dashboard`,
+        data: { full_name: fullName, phone: phone || '' },
+      },
     });
     if (error) throw new Error(error.message);
     if (!data.user) {
@@ -172,12 +185,29 @@ export const api = {
     };
   },
 
+  async resendConfirmationEmail(email: string): Promise<void> {
+    const client = requireClient();
+    const { error } = await client.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+    });
+    if (error) throw new Error(error.message);
+  },
+
   async resetPassword(email: string): Promise<void> {
     const client = requireClient();
     const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/login`,
+      redirectTo: `${window.location.origin}/auth/reset-password`,
     });
     if (error) throw new Error(error.message);
+  },
+
+  async updatePassword(newPassword: string): Promise<void> {
+    const client = requireClient();
+    const { error } = await client.auth.updateUser({ password: newPassword });
+    if (error) throw new Error(error.message);
+    await client.auth.signOut();
   },
 
   async signOut(): Promise<void> {
@@ -255,7 +285,7 @@ export const api = {
     const client = requireClient();
     const uid = await getCurrentUid();
     if (!uid) throw new Error('Please log in to resubmit your unit.');
-    await assertUserHasNoUnit(client, uid);
+    await assertUserHasNoUnit(client, uid, unitId);
     const { data, error } = await client
       .from('units')
       .update({ ...patch, status: 'pending', rejection_reason: null })
@@ -298,6 +328,13 @@ export const api = {
     const uid = await getCurrentUid();
     if (!uid) throw new Error('Please log in to request membership.');
     await assertUserHasNoUnit(client, uid);
+    // Allow re-applying after a prior rejection by removing the declined row first
+    await client
+      .from('unit_members')
+      .delete()
+      .eq('unit_id', unitId)
+      .eq('user_id', uid)
+      .eq('status', 'rejected');
     const { data, error } = await client
       .from('unit_members')
       .insert({ unit_id: unitId, user_id: uid, role: 'member', status: 'pending' })
@@ -305,6 +342,21 @@ export const api = {
       .single();
     if (error) throw new Error(mapUnitLimitError(error, 'Could not send join request.'));
     return data as UnitMember;
+  },
+
+  async leaveUnit(unitId: string): Promise<void> {
+    const client = requireClient();
+    const { error } = await client.rpc('leave_unit', { target_unit_id: unitId });
+    if (error) throw new Error(error.message);
+  },
+
+  async removeUnitMember(unitId: string, memberId: string): Promise<void> {
+    const client = requireClient();
+    const { error } = await client.rpc('remove_unit_member', {
+      target_unit_id: unitId,
+      target_member_id: memberId,
+    });
+    if (error) throw new Error(error.message);
   },
 
   async getProgramsForUnit(unitId: string): Promise<Program[]> {
@@ -334,10 +386,14 @@ export const api = {
     return enriched;
   },
 
-  async getProgramById(programId: string): Promise<Program | null> {
+  async getProgramById(programId: string, expectedUnitId?: string): Promise<Program | null> {
     const client = requireClient();
     const uid = await getCurrentUid();
-    const { data, error } = await client.from('programs').select('*').eq('id', programId).maybeSingle();
+    let query = client.from('programs').select('*').eq('id', programId);
+    if (expectedUnitId) {
+      query = query.eq('unit_id', expectedUnitId);
+    }
+    const { data, error } = await query.maybeSingle();
     if (error || !data) return null;
     const { data: attendees } = await client.rpc('get_program_attendees_public', {
       target_program_id: programId,

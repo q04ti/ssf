@@ -1,0 +1,202 @@
+import { CheckCircle2, KeyRound } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { api } from '../../lib/api';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { ui } from '../../lib/ui';
+
+export function ResetPasswordPage() {
+  const { refreshAuth } = useAuth();
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [checking, setChecking] = useState(true);
+  const [ready, setReady] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const searchParams = new URLSearchParams(window.location.search);
+    const urlError =
+      searchParams.get('error_description') ||
+      hashParams.get('error_description') ||
+      searchParams.get('error') ||
+      hashParams.get('error');
+
+    if (urlError) {
+      setError(urlError.replace(/\+/g, ' '));
+      setChecking(false);
+      return;
+    }
+
+    if (!isSupabaseConfigured || !supabase) {
+      setError('Supabase is not configured.');
+      setChecking(false);
+      return;
+    }
+
+    const client = supabase;
+
+    const { data: listener } = client.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session)) {
+        setReady(true);
+        setChecking(false);
+      }
+    });
+
+    async function verifySession() {
+      const { data: initial } = await client.auth.getSession();
+      if (!active) return;
+      if (initial.session) {
+        setReady(true);
+        setChecking(false);
+        return;
+      }
+
+      const code = searchParams.get('code');
+      if (code) {
+        const { data: exData, error: exErr } = await client.auth.exchangeCodeForSession(code);
+        if (!active) return;
+        if (exErr) {
+          setError(exErr.message);
+          setChecking(false);
+          return;
+        }
+        if (exData.session) {
+          setReady(true);
+          setChecking(false);
+          return;
+        }
+      }
+
+      setChecking(false);
+    }
+
+    void verifySession();
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await api.updatePassword(password);
+      await refreshAuth();
+      setDone(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update password.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <main className="mx-auto max-w-md px-4 py-12">
+      <div className={`${ui.panel} p-6 sm:p-8`}>
+        <h1 className="font-display text-2xl font-extrabold text-[#111A14]">Set new password</h1>
+        <p className="mt-1.5 text-sm text-[#4E5D53]">
+          Choose a new password for your SSF Unit Hub account.
+        </p>
+
+        {error && (
+          <div role="alert" className="mt-4 rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]">
+            {error}
+          </div>
+        )}
+
+        {done ? (
+          <div role="status" className="mt-6 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-5">
+            <CheckCircle2 className="h-7 w-7 text-[#1B4D3E]" aria-hidden="true" />
+            <h2 className="font-display mt-3 text-lg font-bold text-[#111A14]">Password updated</h2>
+            <p className="mt-1 text-sm text-[#4E5D53]">
+              Your password has been changed. You can now log in with your new password.
+            </p>
+            <Link to="/auth/login" className={`${ui.btnPrimary} mt-5 w-full text-center`}>
+              Log in with new password
+            </Link>
+          </div>
+        ) : checking ? (
+          <div className="mt-6 py-6 text-center text-sm text-[#4E5D53]">
+            Verifying your reset link...
+          </div>
+        ) : !ready ? (
+          <div className="mt-6 space-y-4">
+            <p className="text-sm text-[#4E5D53]">
+              This password reset link is invalid or has expired. Request a new reset email to continue.
+            </p>
+            <Link to="/auth/forgot-password" className={`${ui.btnPrimary} w-full text-center`}>
+              Request a new reset link
+            </Link>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label htmlFor="new-password" className={ui.label}>
+                New Password
+              </label>
+              <div className="relative">
+                <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <input
+                  id="new-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 6 characters"
+                  className={`${ui.input} pl-10`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="confirm-password" className={ui.label}>
+                Confirm New Password
+              </label>
+              <div className="relative">
+                <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <input
+                  id="confirm-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter your new password"
+                  className={`${ui.input} pl-10`}
+                />
+              </div>
+            </div>
+
+            <button type="submit" disabled={submitting} className={`${ui.btnPrimary} w-full`}>
+              {submitting ? 'Updating...' : 'Update Password'}
+            </button>
+          </form>
+        )}
+
+        <p className="mt-5 text-center text-sm">
+          <Link to="/auth/login" className="font-semibold text-[#1B4D3E] hover:underline">
+            Back to Log in
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}

@@ -17,7 +17,7 @@ import type { CheckInSubmission, Program, ProgramAttendeePublic } from '../../ty
 
 export function UnitProgramDetailPage() {
   const { slug, id } = useParams();
-  const { user } = useAuth();
+  const { user, getMembershipForUnit } = useAuth();
   const navigate = useNavigate();
   const { unit, loading: unitLoading } = useUnit(slug);
 
@@ -34,11 +34,20 @@ export function UnitProgramDetailPage() {
   const [checkingIn, setCheckingIn] = useState(false);
 
   const loadData = useCallback(async () => {
-    if (!id) return;
+    if (!id || !unit?.id) {
+      if (!unitLoading) setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
-      const [prog, list, sub] = await Promise.all([
-        api.getProgramById(id),
+      const prog = await api.getProgramById(id, unit.id);
+      if (!prog || prog.unit_id !== unit.id) {
+        setProgram(null);
+        setAttendees([]);
+        setSubmission(null);
+        return;
+      }
+      const [list, sub] = await Promise.all([
         api.getProgramAttendeesPublic(id),
         user ? api.getMyCheckInSubmission(id) : Promise.resolve(null),
       ]);
@@ -48,7 +57,7 @@ export function UnitProgramDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [id, user]);
+  }, [id, unit?.id, unitLoading, user]);
 
   useEffect(() => {
     void loadData();
@@ -97,7 +106,7 @@ export function UnitProgramDetailPage() {
   if (unitLoading || loading) {
     return <PageSkeleton rows={3} />;
   }
-  if (!unit || !program) {
+  if (!unit || !program || program.unit_id !== unit.id) {
     return (
       <div className="mx-auto max-w-xl px-4 py-12">
         <ErrorNotice message="Program not found." />
@@ -108,6 +117,8 @@ export function UnitProgramDetailPage() {
     );
   }
 
+  const membership = getMembershipForUnit(unit.id);
+  const isApprovedMember = membership?.status === 'approved';
   const going = program.user_rsvp_status === 'going';
   const rsvpCount = program.rsvp_count ?? attendees.length;
   const seatsLeft = program.max_seats !== null ? Math.max(0, program.max_seats - rsvpCount) : null;
@@ -174,15 +185,17 @@ export function UnitProgramDetailPage() {
               )}
 
               <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={handleRsvp}
-                  disabled={rsvpLoading}
-                  className={going ? ui.btnSecondary : ui.btnPrimary}
-                >
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  {rsvpLoading ? 'Updating...' : going ? "I'm Coming (Tap to cancel)" : "I'm Coming"}
-                </button>
+                {(!user || isApprovedMember) && (
+                  <button
+                    type="button"
+                    onClick={handleRsvp}
+                    disabled={rsvpLoading}
+                    className={going ? ui.btnSecondary : ui.btnPrimary}
+                  >
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    {rsvpLoading ? 'Updating...' : going ? "I'm Coming (Tap to cancel)" : "I'm Coming"}
+                  </button>
+                )}
 
                 <a
                   href={getWhatsAppShareUrl(program, unit)}
@@ -196,7 +209,12 @@ export function UnitProgramDetailPage() {
               </div>
               {!user && (
                 <p className="mt-2.5 text-xs text-[#4E5D53]">
-                  Log in to RSVP in one tap and earn 5 bonus points when you attend.
+                  Only approved members of {unit.name} can RSVP. Log in as a unit member to RSVP and earn bonus points.
+                </p>
+              )}
+              {user && !isApprovedMember && (
+                <p className="mt-2.5 text-xs text-[#4E5D53]">
+                  Only approved members of {unit.name} can RSVP or earn attendance points for this program.
                 </p>
               )}
             </div>
@@ -232,7 +250,15 @@ export function UnitProgramDetailPage() {
               points are credited.
             </p>
 
-            {program.user_attended ? (
+            {!user ? (
+              <div className="mt-4 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-3 text-xs text-[#4E5D53]">
+                Log in as an approved member of {unit.name} to submit a venue check-in code.
+              </div>
+            ) : !isApprovedMember ? (
+              <div className="mt-4 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-3 text-xs text-[#4E5D53]">
+                Only approved members of {unit.name} can submit a venue check-in code.
+              </div>
+            ) : program.user_attended ? (
               <div className="mt-4 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-3 text-xs font-semibold text-[#1B4D3E]">
                 Attendance confirmed and points awarded.
               </div>

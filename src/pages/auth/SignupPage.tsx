@@ -2,6 +2,7 @@ import { CheckCircle2, KeyRound, Mail, Phone, User } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
 
 export function SignupPage() {
@@ -14,6 +15,8 @@ export function SignupPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendMsg, setResendMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,6 +41,20 @@ export function SignupPage() {
     }
   };
 
+  const handleResend = async () => {
+    setError(null);
+    setResendMsg(null);
+    setResending(true);
+    try {
+      await api.resendConfirmationEmail(email);
+      setResendMsg(`Confirmation email resent to ${email}. Check your inbox.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not resend confirmation email.');
+    } finally {
+      setResending(false);
+    }
+  };
+
   return (
     <main className="mx-auto max-w-md px-4 py-12">
       <div className={`${ui.panel} p-6 sm:p-8`}>
@@ -57,12 +74,27 @@ export function SignupPage() {
             <CheckCircle2 className="h-7 w-7 text-[#1B4D3E]" aria-hidden="true" />
             <h2 className="font-display mt-3 text-lg font-bold text-[#111A14]">Check your email</h2>
             <p className="mt-1 text-sm leading-relaxed text-[#4E5D53]">
-              Your account has been created. Open the confirmation link sent to <strong className="text-[#111A14]">{email}</strong>,
-              then log in to access your dashboard or create a unit.
+              Your account has been created. Open the confirmation link sent to{' '}
+              <strong className="text-[#111A14]">{email}</strong>, then log in to access your dashboard or create a unit.
             </p>
-            <Link to="/auth/login" className={`${ui.btnPrimary} mt-5 w-full text-center`}>
-              Go to Log in
-            </Link>
+            {resendMsg && (
+              <p role="status" className="mt-3 text-xs font-medium text-[#1B4D3E]">
+                {resendMsg}
+              </p>
+            )}
+            <div className="mt-5 flex flex-col gap-2.5">
+              <Link to="/auth/login" className={`${ui.btnPrimary} w-full text-center`}>
+                Go to Log in
+              </Link>
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resending}
+                className={`${ui.btnSecondary} w-full text-xs`}
+              >
+                {resending ? 'Resending confirmation email...' : 'Resend confirmation email'}
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">

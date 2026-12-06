@@ -10,13 +10,15 @@ import { ui } from '../lib/ui';
 import type { Circular, Program, UnitUpdate } from '../types';
 
 export function DashboardPage() {
-  const { user, activeUnit, hasUnit } = useAuth();
+  const { user, activeUnit, hasUnit, refreshAuth } = useAuth();
   const [data, setData] = useState<MyDashboardData | null>(null);
   const [unitPrograms, setUnitPrograms] = useState<Program[]>([]);
   const [unitCirculars, setUnitCirculars] = useState<Circular[]>([]);
   const [unitUpdates, setUnitUpdates] = useState<UnitUpdate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [leavingUnit, setLeavingUnit] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -69,6 +71,24 @@ export function DashboardPage() {
   const approvedMembership = data.memberships.find((m) => m.status === 'approved') || null;
   const pendingMembership = data.memberships.find((m) => m.status === 'pending') || null;
   const primaryUnit = approvedMembership?.unit || data.createdUnits.find((u) => u.status !== 'rejected') || activeUnit;
+
+  const handleLeaveUnit = async (unitId: string, unitName: string, isPending: boolean) => {
+    const promptText = isPending
+      ? `Cancel your pending join request to ${unitName}?`
+      : `Leave ${unitName}? Your RSVPs for upcoming programs in this unit will be removed.`;
+    if (!window.confirm(promptText)) return;
+    setActionError(null);
+    setLeavingUnit(true);
+    try {
+      await api.leaveUnit(unitId);
+      await refreshAuth();
+      await loadDashboard();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not leave unit.');
+    } finally {
+      setLeavingUnit(false);
+    }
+  };
 
   return (
     <main className="mx-auto max-w-6xl space-y-12 px-4 py-10">
@@ -139,6 +159,12 @@ export function DashboardPage() {
         </section>
       )}
 
+      {actionError && (
+        <div role="alert" className="rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]">
+          {actionError}
+        </div>
+      )}
+
       {/* Pending Join Request Banner */}
       {!approvedMembership && pendingMembership && (
         <section className="rounded-[12px] border border-[#DEC88D] bg-[#FBF7EB] p-6">
@@ -150,10 +176,18 @@ export function DashboardPage() {
             Your request to join <strong className="text-[#111A14]">{pendingMembership.unit.name}</strong> has been sent
             to its Unit Admin. Once approved, your unit updates, programs, and points will appear here.
           </p>
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap gap-3">
             <Link to={`/u/${pendingMembership.unit.slug}`} className={ui.btnSecondary}>
               View {pendingMembership.unit.name}
             </Link>
+            <button
+              type="button"
+              disabled={leavingUnit}
+              onClick={() => handleLeaveUnit(pendingMembership.unit.id, pendingMembership.unit.name, true)}
+              className={ui.btnDanger}
+            >
+              {leavingUnit ? 'Cancelling...' : 'Cancel Join Request'}
+            </button>
           </div>
         </section>
       )}
@@ -223,6 +257,14 @@ export function DashboardPage() {
                     Download {approvedMembership.level} Certificate
                   </Link>
                 )}
+                <button
+                  type="button"
+                  disabled={leavingUnit}
+                  onClick={() => handleLeaveUnit(approvedMembership.unit.id, approvedMembership.unit.name, false)}
+                  className={`${ui.btnDanger} text-xs`}
+                >
+                  {leavingUnit ? 'Leaving...' : 'Leave Unit'}
+                </button>
               </div>
             </div>
 
