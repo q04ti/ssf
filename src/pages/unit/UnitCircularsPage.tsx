@@ -52,7 +52,7 @@ export function UnitCircularsPage() {
         title="Circulars and Notices"
         subtitle="Every official notice in one searchable archive so nothing gets buried in chat threads."
         actions={
-        <div className="flex flex-wrap gap-3 rounded-xl bg-white p-3 ">
+        <div className="flex flex-wrap gap-3 rounded-2xl bg-white p-3 ">
           <div>
             <label htmlFor="circ-search" className={ui.label}>
               Keyword

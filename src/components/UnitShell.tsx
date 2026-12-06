@@ -9,12 +9,13 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
-import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { ui } from '../lib/ui';
 import type { UnitSummary } from '../types';
+import { BandDivider, HeroSurface } from './Assets';
 
 interface UnitShellProps {
   unit: UnitSummary;
@@ -24,6 +25,9 @@ interface UnitShellProps {
 export function UnitShell({ unit, children }: UnitShellProps) {
   const { user, activeUnit, hasUnit, isUnitAdmin, getMembershipForUnit, refreshAuth } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const navRef = useRef<HTMLElement | null>(null);
+  const [atEnd, setAtEnd] = useState(false);
   const [joining, setJoining] = useState(false);
   const [joinMsg, setJoinMsg] = useState<string | null>(null);
 
@@ -63,6 +67,24 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     }
   };
 
+  const updateEdge = () => {
+    const el = navRef.current;
+    if (el) setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const active = el.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active) {
+      el.scrollTo({
+        left: active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2,
+        behavior: 'smooth',
+      });
+    }
+    updateEdge();
+  }, [location.pathname]);
+
   const navItems = [
     { to: `/u/${unit.slug}`, label: 'Home', icon: Home, end: true },
     { to: `/u/${unit.slug}/programs`, label: 'Programs', icon: Calendar, end: false },
@@ -75,12 +97,14 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   return (
     <div className="min-h-screen bg-white pb-16">
       <section className="border-b border-ssf-border bg-white">
+        <HeroSurface>
         <div className="mx-auto max-w-6xl px-4 pt-10">
+          <BandDivider className="mb-5 w-48" />
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4 sm:items-center">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="break-words text-2xl font-bold text-ssf-ink sm:text-4xl">
+                  <h1 className="break-words text-3xl font-bold text-ssf-ink sm:text-5xl">
                     {unit.name}
                   </h1>
                   {unit.status !== 'approved' && (
@@ -118,14 +142,14 @@ export function UnitShell({ unit, children }: UnitShellProps) {
               {inAnotherUnit && activeUnit && (
                 <Link
                   to="/dashboard"
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-ssf-border bg-ssf-subtle px-4 py-2 text-xs font-semibold text-ssf-muted hover:text-ssf-ink"
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-ssf-border bg-ssf-subtle px-4 py-2 text-xs font-semibold text-ssf-muted hover:text-ssf-ink"
                 >
                   Member of {activeUnit.name}
                 </Link>
               )}
               {membership?.status === 'pending' && (
                 <>
-                  <span className="inline-flex min-h-[44px] items-center rounded-lg border border-ssf-blue-border bg-ssf-blue-tint px-4 py-2 text-xs font-semibold text-ssf-blue-dark">
+                  <span className="inline-flex min-h-[44px] items-center rounded-xl border border-ssf-blue-border bg-ssf-blue-tint px-4 py-2 text-xs font-semibold text-ssf-blue-dark">
                     Join Request Pending
                   </span>
                   <button
@@ -140,7 +164,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
               )}
               {membership?.status === 'rejected' && !inAnotherUnit && (
                 <>
-                  <span className="inline-flex min-h-[44px] items-center rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-2 text-xs font-semibold text-ssf-danger">
+                  <span className="inline-flex min-h-[44px] items-center rounded-xl border border-ssf-danger-border bg-ssf-card px-4 py-2 text-xs font-semibold text-ssf-danger">
                     Request Declined
                   </span>
                   <button
@@ -155,7 +179,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                 </>
               )}
               {membership?.status === 'approved' && (
-                <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ssf-border bg-ssf-subtle px-4 py-2 text-xs font-semibold text-ssf-green">
+                <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-ssf-border bg-ssf-subtle px-4 py-2 text-xs font-semibold text-ssf-green">
                   <UserCheck className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   {membership.role === 'admin' ? 'Unit Admin' : 'Unit Member'}
                 </span>
@@ -172,14 +196,22 @@ export function UnitShell({ unit, children }: UnitShellProps) {
           {joinMsg && (
             <p
               role="status"
-              className="mt-3 rounded-lg border border-ssf-border bg-ssf-subtle px-4 py-2.5 text-xs font-medium text-ssf-green"
+              className="mt-3 rounded-xl border border-ssf-border bg-ssf-subtle px-4 py-2.5 text-xs font-medium text-ssf-green"
             >
               {joinMsg}
             </p>
           )}
 
           {/* Unit Sub-navigation */}
-          <nav aria-label={`${unit.name} sections`} className="no-print -mx-4 mt-8 flex gap-1 overflow-x-auto px-4">
+          <div className="relative -mx-4 mt-8">
+          <nav
+            ref={navRef}
+            onScroll={updateEdge}
+            aria-label={`${unit.name} sections`}
+            className={`no-print scrollbar-none flex snap-x snap-mandatory gap-1 overflow-x-auto scroll-px-4 px-4 pb-4 ${
+              atEnd ? '' : '[mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)]'
+            }`}
+          >
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -188,10 +220,10 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                    `inline-flex min-h-[44px] shrink-0 snap-start items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition duration-200 sm:text-sm ${
                       isActive
-                        ? 'border-ssf-green text-ssf-green'
-                        : 'border-transparent text-ssf-muted hover:text-ssf-ink'
+                        ? 'bg-ssf-green-tint text-ssf-green ring-1 ring-inset ring-ssf-green-border'
+                        : 'text-ssf-muted hover:bg-ssf-subtle hover:text-ssf-ink'
                     }`
                   }
                 >
@@ -201,7 +233,9 @@ export function UnitShell({ unit, children }: UnitShellProps) {
               );
             })}
           </nav>
+          </div>
         </div>
+        </HeroSurface>
       </section>
 
       <main className="mx-auto max-w-6xl px-4 pt-10">{children}</main>

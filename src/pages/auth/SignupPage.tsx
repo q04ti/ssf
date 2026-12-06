@@ -65,13 +65,13 @@ export function SignupPage() {
         </p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
+          <div role="alert" className="mt-4 rounded-xl border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
             {error}
           </div>
         )}
 
         {confirmationSent ? (
-          <div role="status" className="mt-6 rounded-lg border border-ssf-border bg-ssf-subtle p-5">
+          <div role="status" className="mt-6 rounded-xl border border-ssf-border bg-ssf-subtle p-5">
             <CheckCircle2 className="h-7 w-7 text-ssf-green" aria-hidden="true" />
             <h2 className="mt-3 text-lg font-bold text-ssf-ink">Check your email</h2>
             <p className="mt-1 text-sm leading-relaxed text-ssf-muted">

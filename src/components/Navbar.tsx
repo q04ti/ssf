@@ -58,7 +58,7 @@ export function Navbar() {
   const brandHref = inUnitMemberMode ? '/dashboard' : '/';
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-ssf-border bg-white/95 backdrop-blur">
+    <header className="no-print sticky top-0 z-40 border-b border-ssf-border bg-white/80 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to={brandHref} className="flex items-center gap-3" aria-label="SSF Unit Hub home">
           <SiteLogo size="sm" />
@@ -115,7 +115,7 @@ export function Navbar() {
                   {committeeMenuOpen && (
                     <div
                       role="menu"
-                      className="absolute right-0 mt-2 w-56 rounded-lg border border-ssf-border bg-ssf-card py-1.5 "
+                      className="absolute right-0 mt-2 w-56 rounded-xl border border-ssf-border bg-ssf-card py-1.5 "
                     >
                       <p className="px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-ssf-muted">
                         Your Units
@@ -168,7 +168,7 @@ export function Navbar() {
           aria-label="Toggle navigation menu"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-ssf-border bg-ssf-card text-ssf-ink md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-ssf-border bg-ssf-card text-ssf-ink md:hidden"
         >
           {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
         </button>
@@ -183,14 +183,14 @@ export function Navbar() {
                 <Link
                   to="/"
                   onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
+                  className="flex min-h-[44px] items-center rounded-xl px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
                 >
                   Find Units
                 </Link>
                 <Link
                   to="/create-unit"
                   onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-lg border border-ssf-border bg-ssf-card px-3 py-2 text-sm font-semibold text-ssf-green"
+                  className="flex min-h-[44px] items-center rounded-xl border border-ssf-border bg-ssf-card px-3 py-2 text-sm font-semibold text-ssf-green"
                 >
                   Create a Unit
                 </Link>
@@ -201,7 +201,7 @@ export function Navbar() {
                 <Link
                   to="/dashboard"
                   onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
+                  className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
                 >
                   <User className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   My Dashboard ({user.full_name.split(' ')[0]})
@@ -211,7 +211,7 @@ export function Navbar() {
                   <Link
                     to={`/u/${activeUnit.slug}`}
                     onClick={() => setOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
+                    className="flex min-h-[44px] items-center rounded-xl px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
                   >
                     {activeUnit.name}
                   </Link>
@@ -229,7 +229,7 @@ export function Navbar() {
                 )}
 
                 {adminUnits.length > 1 && (
-                  <div className="rounded-lg border border-ssf-border bg-ssf-card p-2.5">
+                  <div className="rounded-xl border border-ssf-border bg-ssf-card p-2.5">
                     <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-ssf-muted">
                       Committee Panel
                     </p>
@@ -238,7 +238,7 @@ export function Navbar() {
                         key={unit.id}
                         to={`/u/${unit.slug}/admin`}
                         onClick={() => setOpen(false)}
-                        className="flex min-h-[44px] items-center rounded-lg px-2.5 py-2 text-sm font-semibold text-ssf-green hover:bg-ssf-subtle"
+                        className="flex min-h-[44px] items-center rounded-xl px-2.5 py-2 text-sm font-semibold text-ssf-green hover:bg-ssf-subtle"
                       >
                         {unit.name}
                       </Link>
@@ -259,7 +259,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="flex min-h-[44px] items-center rounded-lg border border-ssf-border bg-ssf-card px-3.5 py-2 text-left text-sm font-medium text-ssf-muted"
+                  className="flex min-h-[44px] items-center rounded-xl border border-ssf-border bg-ssf-card px-3.5 py-2 text-left text-sm font-medium text-ssf-muted"
                 >
                   Log out
                 </button>

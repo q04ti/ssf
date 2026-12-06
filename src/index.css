@@ -49,8 +49,8 @@
   h3,
   .font-display {
     font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
     color: var(--ssf-ink);
   }
 
@@ -66,6 +66,11 @@
     background-size: 200px 200px;
   }
 
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
   ::selection {
     background: #BFDBFE;
     color: var(--ssf-ink);
@@ -74,6 +79,7 @@
   :focus-visible {
     outline: 2px solid var(--color-ssf-blue);
     outline-offset: 2px;
+    border-radius: 6px;
   }
 }
 
@@ -85,6 +91,15 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }
 

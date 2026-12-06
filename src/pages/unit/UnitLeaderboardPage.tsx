@@ -31,11 +31,11 @@ export function UnitLeaderboardPage() {
         title={`${unit.name} Leaderboard`}
         subtitle="Points are verified and logged by unit admins only."
         actions={
-        <div className="inline-flex rounded-xl bg-white p-1 ">
+        <div className="inline-flex rounded-2xl bg-white p-1 ">
           <button
             type="button"
             onClick={() => setScope('month')}
-            className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors ${
+            className={`min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
               scope === 'month' ? 'bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
             }`}
           >
@@ -44,7 +44,7 @@ export function UnitLeaderboardPage() {
           <button
             type="button"
             onClick={() => setScope('all')}
-            className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors ${
+            className={`min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
               scope === 'all' ? 'bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
             }`}
           >
@@ -73,7 +73,7 @@ export function UnitLeaderboardPage() {
             return (
               <li
                 key={entry.user_id}
-                className={`rounded-xl border p-6 ${tones[i]}`}
+                className={`rounded-2xl border p-6 ${tones[i]}`}
               >
                 <p className="text-5xl font-extrabold text-ssf-ink">#{entry.rank}</p>
                 <p className="mt-2 break-words text-lg font-bold text-ssf-ink">{entry.display_name}</p>

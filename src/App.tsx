@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BandDivider } from './components/Assets';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
 import { OfflineBanner, PageSkeleton } from './components/StateViews';
@@ -70,7 +71,7 @@ export function App() {
         <div className="relative flex min-h-screen flex-col bg-white text-ssf-muted">
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ssf-green focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-ssf-green focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
           >
             Skip to main content
           </a>
@@ -138,7 +139,10 @@ export function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
-          <footer className="no-print mt-16 border-t border-ssf-border bg-white">
+          <footer className="no-print mt-16 bg-white">
+            <div className="mx-auto max-w-6xl px-4">
+              <BandDivider />
+            </div>
             <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
               <SiteLogo size="sm" />
               <p className="text-xs text-ssf-muted">Sunni Students Federation, Kerala</p>

@@ -157,7 +157,7 @@ export function UnitProgramDetailPage() {
                 {program.title}
               </h2>
 
-              <div className="mt-5 grid gap-3 rounded-xl bg-ssf-blue-tint p-4 text-sm text-ssf-ink sm:grid-cols-3">
+              <div className="mt-5 grid gap-3 rounded-2xl bg-ssf-blue-tint p-4 text-sm text-ssf-ink sm:grid-cols-3">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   <span>{formatDate(program.date)}</span>
@@ -179,7 +179,7 @@ export function UnitProgramDetailPage() {
               </p>
 
               {rsvpError && (
-                <div role="alert" className="mt-4 rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
+                <div role="alert" className="mt-4 rounded-xl border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
                   {rsvpError}
                 </div>
               )}
@@ -225,7 +225,7 @@ export function UnitProgramDetailPage() {
               <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">Event Photos</h3>
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 {program.photos.map((src, i) => (
-                  <div key={i} className="aspect-[16/9] overflow-hidden rounded-lg border border-ssf-border bg-ssf-subtle">
+                  <div key={i} className="aspect-[16/9] overflow-hidden rounded-xl border border-ssf-border bg-ssf-subtle">
                     <img
                       src={src}
                       alt={`${program.title} photo ${i + 1}`}
@@ -251,19 +251,19 @@ export function UnitProgramDetailPage() {
             </p>
 
             {!user ? (
-              <div className="mt-4 rounded-lg bg-white/70 p-3 text-xs text-ssf-muted">
+              <div className="mt-4 rounded-xl bg-white/70 p-3 text-xs text-ssf-muted">
                 Log in as an approved member of {unit.name} to submit a venue check-in code.
               </div>
             ) : !isApprovedMember ? (
-              <div className="mt-4 rounded-lg bg-white/70 p-3 text-xs text-ssf-muted">
+              <div className="mt-4 rounded-xl bg-white/70 p-3 text-xs text-ssf-muted">
                 Only approved members of {unit.name} can submit a venue check-in code.
               </div>
             ) : program.user_attended ? (
-              <div className="mt-4 rounded-lg bg-white/70 p-3 text-xs font-semibold text-ssf-green">
+              <div className="mt-4 rounded-xl bg-white/70 p-3 text-xs font-semibold text-ssf-green">
                 Attendance confirmed and points awarded.
               </div>
             ) : submission?.status === 'pending' ? (
-              <div className="mt-4 rounded-lg border border-ssf-blue-border bg-ssf-blue-tint p-3 text-xs font-medium text-ssf-blue-dark">
+              <div className="mt-4 rounded-xl border border-ssf-blue-border bg-ssf-blue-tint p-3 text-xs font-medium text-ssf-blue-dark">
                 Code <strong>{submission.code_entered}</strong> submitted. Waiting for Unit Admin confirmation.
               </div>
             ) : (

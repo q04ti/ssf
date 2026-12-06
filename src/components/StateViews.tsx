@@ -1,6 +1,7 @@
-import { WifiOff } from 'lucide-react';
+import { Inbox, WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ui } from '../lib/ui';
+import { IconTile } from './Assets';
 
 export function OfflineBanner() {
   const [offline, setOffline] = useState(() =>
@@ -44,7 +45,7 @@ export function ErrorNotice({
   return (
     <div
       role="alert"
-      className="rounded-xl border border-ssf-danger-border bg-ssf-danger-bg p-5 text-sm text-ssf-danger"
+      className="rounded-2xl border border-ssf-danger-border bg-ssf-danger-bg p-5 text-sm text-ssf-danger"
     >
       <p className="font-semibold">Something went wrong</p>
       <p className="mt-1 text-xs leading-relaxed text-ssf-muted">{message}</p>
@@ -67,7 +68,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-ssf-border bg-white px-6 py-14 text-center">
+    <div className="rounded-2xl border border-ssf-border bg-white px-6 py-14 text-center">
+      <IconTile icon={Inbox} tone="blue" className="mx-auto mb-4" />
       <p className="text-lg font-bold text-ssf-ink">{title}</p>
       <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-ssf-muted">{description}</p>
       {action && <div className="mt-5">{action}</div>}
@@ -78,10 +80,10 @@ export function EmptyState({
 export function PageSkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-10" aria-busy="true" aria-label="Loading content">
-      <div className="h-8 w-56 rounded-lg bg-ssf-skeleton" />
+      <div className="h-8 w-56 rounded-xl bg-ssf-skeleton" />
       <div className="space-y-3">
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="h-20 rounded-xl bg-ssf-skeleton/60" />
+          <div key={i} className="h-20 rounded-2xl bg-ssf-skeleton/60" />
         ))}
       </div>
     </div>

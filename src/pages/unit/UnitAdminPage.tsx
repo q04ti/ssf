@@ -1,18 +1,5 @@
-import {
-  Award,
-  Calendar,
-  Check,
-  CheckSquare,
-  FileText,
-  Megaphone,
-  Plus,
-  QrCode,
-  Settings,
-  ShieldAlert,
-  Trash2,
-  Users,
-  X,
-} from 'lucide-react';
+import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Megaphone, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
+import { IconTile } from '../../components/Assets';
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
@@ -172,7 +159,7 @@ export function UnitAdminPage() {
   if (!authorized) {
     return (
       <UnitShell unit={unit}>
-        <div className="mx-auto max-w-lg rounded-lg border border-ssf-danger-border bg-ssf-card p-6 text-center">
+        <div className="mx-auto max-w-lg rounded-xl border border-ssf-danger-border bg-ssf-card p-6 text-center">
           <ShieldAlert className="mx-auto h-10 w-10 text-ssf-danger" aria-hidden="true" />
           <h2 className="mt-3 text-xl font-bold text-ssf-ink">Unit Admin Access Only</h2>
           <p className="mt-1.5 text-sm text-ssf-muted">
@@ -386,7 +373,7 @@ export function UnitAdminPage() {
             }
           />
 
-          <div role="tablist" aria-label="Unit admin sections" className="flex gap-2 overflow-x-auto rounded-xl bg-ssf-subtle p-2">
+          <div role="tablist" aria-label="Unit admin sections" className="flex gap-2 overflow-x-auto rounded-2xl bg-ssf-subtle p-2">
             {tabs.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -397,7 +384,7 @@ export function UnitAdminPage() {
                   aria-selected={active}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                     active
                       ? 'bg-ssf-blue font-bold text-white '
                       : 'text-ssf-ink hover:bg-white/70'
@@ -412,12 +399,12 @@ export function UnitAdminPage() {
         </div>
 
         {feedback && (
-          <div role="status" className="rounded-xl bg-ssf-green-tint px-4 py-3 text-sm font-medium text-ssf-green">
+          <div role="status" className="rounded-2xl bg-ssf-green-tint px-4 py-3 text-sm font-medium text-ssf-green">
             {feedback}
           </div>
         )}
         {errMsg && (
-          <div role="alert" className="rounded-xl bg-ssf-danger-bg px-4 py-3 text-sm font-medium text-ssf-danger">
+          <div role="alert" className="rounded-2xl bg-ssf-danger-bg px-4 py-3 text-sm font-medium text-ssf-danger">
             {errMsg}
           </div>
         )}
@@ -440,7 +427,7 @@ export function UnitAdminPage() {
             </dl>
 
             <form onSubmit={handleCreateUpdate} className={ui.panel}>
-              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">Post Unit Update or Shoutout</h3>
+              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Megaphone} />Post Unit Update or Shoutout</h3>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="upd-title" className={ui.label}>
@@ -558,7 +545,7 @@ export function UnitAdminPage() {
                         required
                         value={pDate}
                         onChange={(e) => setPDate(e.target.value)}
-                        className="min-h-[44px] w-full rounded-lg border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
+                        className="min-h-[44px] w-full rounded-xl border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
                       />
                     </div>
                     <div>
@@ -571,7 +558,7 @@ export function UnitAdminPage() {
                         required
                         value={pStart}
                         onChange={(e) => setPStart(e.target.value)}
-                        className="min-h-[44px] w-full rounded-lg border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
+                        className="min-h-[44px] w-full rounded-xl border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
                       />
                     </div>
                     <div>
@@ -584,7 +571,7 @@ export function UnitAdminPage() {
                         required
                         value={pEnd}
                         onChange={(e) => setPEnd(e.target.value)}
-                        className="min-h-[44px] w-full rounded-lg border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
+                        className="min-h-[44px] w-full rounded-xl border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
                       />
                     </div>
                   </div>
@@ -638,7 +625,7 @@ export function UnitAdminPage() {
               </form>
 
               <div>
-                <h3 className="text-lg font-bold text-ssf-ink">Unit Programs ({programs.length})</h3>
+                <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Calendar} />Unit Programs ({programs.length})</h3>
                 {programs.length === 0 ? (
                   <div className="mt-3">
                     <EmptyState
@@ -661,7 +648,7 @@ export function UnitAdminPage() {
                             type="button"
                             onClick={() => handleDeleteProgram(p.id)}
                             aria-label={`Delete ${p.title}`}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ssf-danger hover:bg-ssf-danger-bg"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ssf-danger hover:bg-ssf-danger-bg"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -736,7 +723,7 @@ export function UnitAdminPage() {
                     </div>
 
                     {checkInCode && (
-                      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg border border-ssf-border bg-ssf-subtle p-4">
+                      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-ssf-border bg-ssf-subtle p-4">
                         <QRCodeSVG
                           value={`${window.location.origin}/u/${unit.slug}/programs/${activeProgram.id}?code=${checkInCode.code}`}
                           size={96}
@@ -835,7 +822,7 @@ export function UnitAdminPage() {
         {tab === 'circulars' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <form onSubmit={handleCreateCircular} className={`${ui.panel} space-y-4 lg:col-span-5`}>
-              <h3 className="text-lg font-bold text-ssf-ink">Publish Circular or Notice</h3>
+              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={FileText} />Publish Circular or Notice</h3>
               <div>
                 <label htmlFor="circ-title" className={ui.label}>
                   Circular Title *
@@ -907,7 +894,7 @@ export function UnitAdminPage() {
                           await loadAdminData();
                           showToast('Circular deleted.');
                         }}
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ssf-danger hover:bg-ssf-danger-bg"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ssf-danger hover:bg-ssf-danger-bg"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -1028,7 +1015,7 @@ export function UnitAdminPage() {
         {tab === 'points' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <form onSubmit={handleAwardPoints} className={`${ui.panel} space-y-4 lg:col-span-5`}>
-              <h3 className="text-lg font-bold text-ssf-ink">Award Points (Admin Only)</h3>
+              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Award} />Award Points (Admin Only)</h3>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -1048,7 +1035,7 @@ export function UnitAdminPage() {
                     setPtAmount('30');
                     setPtReason('Led program / Performed');
                   }}
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-ssf-blue-border bg-ssf-blue-tint px-3.5 py-2 text-xs font-semibold text-ssf-blue-dark hover:border-ssf-blue-dark"
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-ssf-blue-border bg-ssf-blue-tint px-3.5 py-2 text-xs font-semibold text-ssf-blue-dark hover:border-ssf-blue-dark"
                 >
                   +30 Led / Won
                 </button>
@@ -1131,7 +1118,7 @@ export function UnitAdminPage() {
             </form>
 
             <div className="lg:col-span-7">
-              <h3 className="text-lg font-bold text-ssf-ink">Points Audit Log</h3>
+              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={ClipboardList} />Points Audit Log</h3>
               <p className="text-xs text-ssf-muted">Every point award records the member, reason, and awarding admin.</p>
               {pointsLog.length === 0 ? (
                 <div className="mt-4">
@@ -1182,7 +1169,7 @@ export function UnitAdminPage() {
         {/* UNIT SETTINGS TAB */}
         {tab === 'settings' && (
           <form onSubmit={handleSaveSettings} className={`max-w-2xl space-y-4 p-6 ${ui.panel}`}>
-            <h3 className="text-lg font-bold text-ssf-ink">Unit Settings</h3>
+            <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Settings} />Unit Settings</h3>
             <div>
               <label htmlFor="set-name" className={ui.label}>
                 Unit Name

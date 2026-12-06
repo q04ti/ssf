@@ -38,13 +38,13 @@ export function UnitProgramsPage() {
         title="Programs and Events"
         subtitle="RSVP with one tap to reserve your seat and earn 5 bonus points when you attend."
         actions={
-        <div className="inline-flex rounded-xl bg-white p-1 ">
+        <div className="inline-flex rounded-2xl bg-white p-1 ">
           {(['upcoming', 'past', 'all'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-semibold capitalize transition-colors ${
+              className={`min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold capitalize transition-colors ${
                 filter === tab ? 'bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
               }`}
             >

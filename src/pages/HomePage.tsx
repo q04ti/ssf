@@ -1,4 +1,5 @@
-import { Search } from 'lucide-react';
+import { Building2, Info, Search } from 'lucide-react';
+import { HeroSurface, IconTile, StripeBand } from '../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteLogo } from '../components/SiteLogo';
@@ -68,6 +69,7 @@ export function HomePage() {
     <main className="pb-20">
       {/* Platform Hero */}
       <section className="bg-white">
+        <HeroSurface>
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:pb-24 sm:pt-24">
           {loadError ? (
             <ErrorNotice message={loadError} onRetry={() => void loadHome()} />
@@ -75,10 +77,11 @@ export function HomePage() {
             <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-7">
                 <SiteLogo size="lg" />
-                <p className={`${ui.eyebrow} mt-6`}>
+                <StripeBand className="mt-6" />
+                <p className={`${ui.eyebrow} mt-4`}>
                   Sunni Students Federation, Kerala
                 </p>
-                <h1 className="mt-3 break-words text-[34px] font-bold leading-[1.1] tracking-tight text-ssf-ink sm:text-5xl">
+                <h1 className="mt-3 break-words text-[40px] font-bold leading-[1.05] tracking-tight text-ssf-ink sm:text-6xl">
                   SSF Unit Hub for Kerala
                 </h1>
                 <p className="mt-4 max-w-xl text-[15px] leading-[1.65] text-ssf-muted sm:text-base">
@@ -173,6 +176,7 @@ export function HomePage() {
               <div className="relative lg:col-span-5">
                 <div className={`${ui.panel} relative`}>
                   <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
+                    <IconTile icon={Info} tone="blue" />
                     {units.length === 0 ? 'Set up your unit committee hub' : 'How unit hubs work'}
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-ssf-muted">
@@ -195,6 +199,7 @@ export function HomePage() {
             </div>
           )}
         </div>
+        </HeroSurface>
       </section>
 
       {/* Units Directory */}
@@ -202,7 +207,7 @@ export function HomePage() {
         <section id="units-directory" className="scroll-mt-20">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="flex items-center gap-3 text-2xl font-bold text-ssf-ink sm:text-3xl">Find Your SSF Unit</h2>
+              <h2 className="flex items-center gap-3 text-2xl font-bold text-ssf-ink sm:text-3xl"><IconTile icon={Building2} />Find Your SSF Unit</h2>
               <p className="mt-1 text-[15px] text-ssf-muted">
                 Every unit operates autonomously. Filter by district or division to open a unit&apos;s page.
               </p>
@@ -266,8 +271,8 @@ export function HomePage() {
 
           {loading ? (
             <div className="mt-6 space-y-3" aria-busy="true">
-              <div className="h-24 animate-pulse rounded-lg bg-ssf-skeleton/60" />
-              <div className="h-24 animate-pulse rounded-lg bg-ssf-skeleton/60" />
+              <div className="h-24 animate-pulse rounded-xl bg-ssf-skeleton/60" />
+              <div className="h-24 animate-pulse rounded-xl bg-ssf-skeleton/60" />
             </div>
           ) : units.length === 0 ? (
             <div className="mt-6">
@@ -314,7 +319,7 @@ export function HomePage() {
                 <Link
                   key={unit.id}
                   to={`/u/${unit.slug}`}
-                  className="group flex flex-col justify-between gap-4 rounded-xl border border-ssf-border bg-white p-5 transition-colors hover:border-ssf-blue"
+                  className="group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 transition-colors hover:border-ssf-blue"
                 >
                   <div className="flex min-w-0 items-start gap-4">
                     <div className="min-w-0">
@@ -348,7 +353,7 @@ export function HomePage() {
 
         {/* Unit Registration Invitation when units exist and visitor/member has no unit */}
         {units.length > 0 && !hasUnit && (
-          <div className="rounded-xl border border-ssf-border bg-white px-6 py-10 sm:flex sm:items-center sm:justify-between sm:px-10">
+          <div className="rounded-2xl border border-ssf-border bg-white px-6 py-10 sm:flex sm:items-center sm:justify-between sm:px-10">
             <div>
               <h2 className="text-2xl font-bold text-ssf-ink">
                 Want a hub for your own SSF unit?

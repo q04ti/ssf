@@ -60,7 +60,7 @@ export function UnitCalendarPage() {
   return (
     <UnitShell unit={unit}>
       <div className="grid gap-8 lg:grid-cols-12">
-        <div className="relative overflow-hidden rounded-xl bg-ssf-subtle p-5  sm:p-6 lg:col-span-7">
+        <div className="relative overflow-hidden rounded-2xl bg-ssf-subtle p-5  sm:p-6 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold text-ssf-ink">{monthLabel}</h2>
             <div className="flex items-center gap-2">
@@ -68,7 +68,7 @@ export function UnitCalendarPage() {
                 type="button"
                 aria-label="Previous month"
                 onClick={() => setCursor(new Date(year, month - 1, 1))}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white text-ssf-ink  hover:bg-ssf-blue-tint"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white text-ssf-ink  hover:bg-ssf-blue-tint"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -76,7 +76,7 @@ export function UnitCalendarPage() {
                 type="button"
                 aria-label="Next month"
                 onClick={() => setCursor(new Date(year, month + 1, 1))}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white text-ssf-ink  hover:bg-ssf-blue-tint"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white text-ssf-ink  hover:bg-ssf-blue-tint"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -106,7 +106,7 @@ export function UnitCalendarPage() {
                   type="button"
                   onClick={() => setSelectedDate(iso)}
                   aria-label={`${formatDate(iso)}${dayPrograms.length > 0 ? `, ${dayPrograms.length} programs` : ''}`}
-                  className={`flex h-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold tabular-nums transition-colors sm:h-14 ${
+                  className={`flex h-12 flex-col items-center justify-center rounded-xl border text-xs font-semibold tabular-nums transition-colors sm:h-14 ${
                     isSelected
                       ? 'border-ssf-blue bg-ssf-blue text-white'
                       : dayPrograms.length > 0
@@ -136,7 +136,7 @@ export function UnitCalendarPage() {
             </h3>
           </div>
           {selectedPrograms.length === 0 ? (
-            <p className="rounded-lg bg-white/60 px-4 py-4 text-sm text-ssf-ink/80">No programs scheduled on this date.</p>
+            <p className="rounded-xl bg-white/60 px-4 py-4 text-sm text-ssf-ink/80">No programs scheduled on this date.</p>
           ) : (
             <div className={ui.dividerList}>
               {selectedPrograms.map((p) => (

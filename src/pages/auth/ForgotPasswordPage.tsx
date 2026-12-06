@@ -34,13 +34,13 @@ export function ForgotPasswordPage() {
         </p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
+          <div role="alert" className="mt-4 rounded-xl border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
             {error}
           </div>
         )}
 
         {sent ? (
-          <div role="status" className="mt-5 rounded-lg border border-ssf-border bg-ssf-subtle p-4 text-sm text-ssf-green">
+          <div role="status" className="mt-5 rounded-xl border border-ssf-border bg-ssf-subtle p-4 text-sm text-ssf-green">
             Password reset link sent. Please check your inbox.
           </div>
         ) : (

@@ -1,4 +1,5 @@
-import { Calendar, FileText, MapPin, Megaphone, Users } from 'lucide-react';
+import { Award, Calendar, FileText, Info, MapPin, Megaphone, Trophy, Users } from 'lucide-react';
+import { IconTile } from '../../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
@@ -118,7 +119,7 @@ export function UnitHomePage() {
         {/* Main column */}
         <div className="space-y-10 lg:col-span-8">
           {memberOfMonth && (
-            <div className="rounded-xl border border-ssf-border bg-white p-5 sm:p-6">
+            <div className="rounded-2xl border border-ssf-border bg-white p-5 sm:p-6">
               <div className="relative flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-ssf-green">
@@ -140,7 +141,7 @@ export function UnitHomePage() {
           {/* Upcoming Programs */}
           <section className={ui.panel}>
             <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
-              <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">Upcoming Programs</h2>
+              <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Calendar} />Upcoming Programs</h2>
               <Link
                 to={`/u/${unit.slug}/programs`}
                 className="text-xs font-semibold text-ssf-green hover:underline"
@@ -149,7 +150,7 @@ export function UnitHomePage() {
               </Link>
             </div>
             {upcomingPrograms.length === 0 ? (
-              <div className="rounded-xl bg-white/60 px-4 py-8 text-center">
+              <div className="rounded-2xl bg-white/60 px-4 py-8 text-center">
                 <p className="text-sm font-medium text-ssf-ink">No upcoming programs posted yet.</p>
               </div>
             ) : (
@@ -209,7 +210,7 @@ export function UnitHomePage() {
                   return (
                     <article key={item.id} className={`${ui.panel} border-l-2 border-ssf-green`}>
                       {item.imageUrl && (
-                        <div className="mb-4 aspect-[16/9] overflow-hidden rounded-lg border border-ssf-border bg-ssf-subtle">
+                        <div className="mb-4 aspect-[16/9] overflow-hidden rounded-xl border border-ssf-border bg-ssf-subtle">
                           <img
                             src={item.imageUrl}
                             alt={item.title}
@@ -249,7 +250,7 @@ export function UnitHomePage() {
         <aside className="space-y-8 lg:col-span-4">
           <section className={ui.panel}>
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">Monthly Top 5</h2>
+              <h2 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Trophy} />Monthly Top 5</h2>
               <Link
                 to={`/u/${unit.slug}/leaderboard`}
                 className="text-xs font-semibold text-ssf-green hover:underline"
@@ -281,13 +282,13 @@ export function UnitHomePage() {
                 </div>
               ))}
               {leaderboard.length === 0 && (
-                <p className="rounded-lg bg-white/60 px-4 py-4 text-sm text-ssf-ink/80">No points recorded this month yet.</p>
+                <p className="rounded-xl bg-white/60 px-4 py-4 text-sm text-ssf-ink/80">No points recorded this month yet.</p>
               )}
             </div>
           </section>
 
           <section className={ui.panel}>
-            <h2 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">About {unit.name}</h2>
+            <h2 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Info} />About {unit.name}</h2>
             <p className="mt-2.5 break-words text-[15px] leading-relaxed text-ssf-muted">{unit.description}</p>
             <div className="mt-4 space-y-1.5 text-xs text-ssf-muted">
               <p>
@@ -312,7 +313,7 @@ export function UnitHomePage() {
           </section>
 
           <section className={`relative overflow-hidden ${ui.panel}`}>
-            <h2 className="relative flex items-center gap-2.5 text-base font-bold text-ssf-ink">How Points Work</h2>
+            <h2 className="relative flex items-center gap-2.5 text-base font-bold text-ssf-ink"><IconTile icon={Award} />How Points Work</h2>
             <ul className="relative mt-3 space-y-2 text-xs text-ssf-ink/85">
               <li className="flex justify-between">
                 <span>Attend a program</span>

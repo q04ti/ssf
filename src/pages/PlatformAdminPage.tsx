@@ -1,5 +1,6 @@
 import { PageHeader } from '../components/PageHeader';
-import { Ban, CheckCircle2, RefreshCw, Shield, XCircle } from 'lucide-react';
+import { Ban, Building2, CheckCircle2, RefreshCw, Shield, XCircle } from 'lucide-react';
+import { IconTile } from '../components/Assets';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ErrorNotice, PageSkeleton } from '../components/StateViews';
@@ -58,7 +59,7 @@ export function PlatformAdminPage() {
       {error && <ErrorNotice message={error} onRetry={() => void loadUnits()} />}
 
       {message && (
-        <div role="status" className="rounded-xl bg-ssf-green-tint px-4 py-3 text-sm font-medium text-ssf-green">
+        <div role="status" className="rounded-2xl bg-ssf-green-tint px-4 py-3 text-sm font-medium text-ssf-green">
           {message}
         </div>
       )}
@@ -120,7 +121,7 @@ export function PlatformAdminPage() {
 
       {/* All Units Directory */}
       <section>
-        <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">All Units ({units.length})</h2>
+        <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Building2} />All Units ({units.length})</h2>
         <div className={`mt-4 overflow-x-auto ${ui.panel}`}>
           <div className={ui.dividerList}>
             {units.map((u) => (
