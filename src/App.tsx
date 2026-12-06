@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
 import { OfflineBanner, PageSkeleton } from './components/StateViews';
@@ -36,6 +37,14 @@ function SubdomainVerifiedRedirect({ slug }: { slug: string }) {
   return <HomePage />;
 }
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 function RootRoute() {
   const subdomainSlug = getSubdomainUnitSlug();
   const { user, hasUnit, loading } = useAuth();
@@ -54,6 +63,7 @@ function RootRoute() {
 export function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <AuthProvider>
         <div className="min-h-screen bg-white text-[#4E5D53]">
           <div className="ssf-noise-overlay" aria-hidden="true" />
