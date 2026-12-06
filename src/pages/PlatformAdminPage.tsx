@@ -47,12 +47,12 @@ export function PlatformAdminPage() {
   return (
     <main className="mx-auto max-w-6xl space-y-10 px-4 py-10">
       <div className={`flex items-center gap-3 ${ui.sectionHeader} pb-6`}>
-        <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[#1B4D3E] text-white">
+        <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-ssf-green text-white">
           <Shield className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>
-          <h1 className="font-display text-[28px] font-extrabold text-[#111A14]">Platform Admin</h1>
-          <p className="text-sm text-[#4E5D53]">
+          <h1 className="font-display text-[28px] font-bold text-ssf-ink">Platform Admin</h1>
+          <p className="text-sm text-ssf-muted">
             Approve new unit creations or suspend spam units. Units remain autonomous for their own programs and
             circulars.
           </p>
@@ -62,29 +62,29 @@ export function PlatformAdminPage() {
       {error && <ErrorNotice message={error} onRetry={() => void loadUnits()} />}
 
       {message && (
-        <div role="status" className="rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] px-4 py-3 text-sm font-medium text-[#1B4D3E]">
+        <div role="status" className="rounded-[12px] border border-ssf-border bg-ssf-subtle px-4 py-3 text-sm font-medium text-ssf-green">
           {message}
         </div>
       )}
 
       {/* Pending Approvals */}
       <section className={`${ui.panel} p-6`}>
-        <h2 className="font-display text-xl font-extrabold text-[#111A14]">
+        <h2 className="font-display text-xl font-bold text-ssf-ink">
           Pending Unit Approvals ({pendingUnits.length})
         </h2>
         {pendingUnits.length === 0 ? (
-          <p className="mt-2 text-sm text-[#4E5D53]">No pending unit requests right now.</p>
+          <p className="mt-2 text-sm text-ssf-muted">No pending unit requests right now.</p>
         ) : (
           <div className={`mt-4 ${ui.dividerList}`}>
             {pendingUnits.map((u) => (
               <div key={u.id} className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-start">
                 <div>
-                  <h3 className="text-base font-bold text-[#111A14]">{u.name}</h3>
-                  <p className="text-xs text-[#4E5D53]">
+                  <h3 className="text-base font-bold text-ssf-ink">{u.name}</h3>
+                  <p className="text-xs text-ssf-muted">
                     Slug: <code>/u/{u.slug}</code>, {u.district}
                     {u.division ? `, ${u.division}` : ''}, Requested {formatDate(u.created_at)}
                   </p>
-                  <p className="mt-2 text-sm text-[#4E5D53]">{u.description}</p>
+                  <p className="mt-2 text-sm text-ssf-muted">{u.description}</p>
                 </div>
                 <div className="flex shrink-0 flex-col gap-2 sm:w-72">
                   <button
@@ -124,28 +124,28 @@ export function PlatformAdminPage() {
 
       {/* All Units Directory */}
       <section>
-        <h2 className="font-display text-xl font-extrabold text-[#111A14]">All Units ({units.length})</h2>
+        <h2 className="font-display text-xl font-bold text-ssf-ink">All Units ({units.length})</h2>
         <div className={`mt-4 overflow-x-auto ${ui.panel}`}>
           <div className={ui.dividerList}>
             {units.map((u) => (
               <div
                 key={u.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 transition-colors hover:bg-[#F7F9F7]"
+                className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 transition-colors hover:bg-ssf-subtle"
               >
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <span className="font-bold text-[#111A14]">{u.name}</span>
+                    <span className="font-bold text-ssf-ink">{u.name}</span>
                     <span
                       className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                         u.status === 'approved'
-                          ? 'border-[#B6C7BC] bg-[#F7F9F7] text-[#1B4D3E]'
-                          : 'border-[#DEC88D] bg-[#FBF7EB] text-[#705412]'
+                          ? 'border-ssf-line-strong bg-ssf-subtle text-ssf-green'
+                          : 'border-ssf-amber-border bg-ssf-amber-bg text-ssf-amber-text'
                       }`}
                     >
                       {u.status}
                     </span>
                   </div>
-                  <p className="text-xs text-[#4E5D53]">
+                  <p className="text-xs text-ssf-muted">
                     /u/{u.slug}, {u.district}
                     {u.division ? `, ${u.division}` : ''}
                   </p>

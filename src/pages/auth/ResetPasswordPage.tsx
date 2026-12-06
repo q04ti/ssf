@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { ui } from '../../lib/ui';
+import { MotifCluster } from '../../components/Motifs';
 
 export function ResetPasswordPage() {
   const { refreshAuth } = useAuth();
@@ -108,24 +109,25 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
+    <main className="mx-auto max-w-md px-4 py-10 sm:py-14">
+      <MotifCluster className="mb-5" />
       <div className={`${ui.panel} p-6 sm:p-8`}>
-        <h1 className="font-display text-2xl font-extrabold text-[#111A14]">Set new password</h1>
-        <p className="mt-1.5 text-sm text-[#4E5D53]">
+        <h1 className="font-display text-2xl font-bold text-ssf-ink">Set new password</h1>
+        <p className="mt-1.5 text-sm text-ssf-muted">
           Choose a new password for your SSF Unit Hub account.
         </p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]">
+          <div role="alert" className="mt-4 rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
             {error}
           </div>
         )}
 
         {done ? (
-          <div role="status" className="mt-6 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-5">
-            <CheckCircle2 className="h-7 w-7 text-[#1B4D3E]" aria-hidden="true" />
-            <h2 className="font-display mt-3 text-lg font-bold text-[#111A14]">Password updated</h2>
-            <p className="mt-1 text-sm text-[#4E5D53]">
+          <div role="status" className="mt-6 rounded-[12px] border border-ssf-border bg-ssf-subtle p-5">
+            <CheckCircle2 className="h-7 w-7 text-ssf-green" aria-hidden="true" />
+            <h2 className="font-display mt-3 text-lg font-bold text-ssf-ink">Password updated</h2>
+            <p className="mt-1 text-sm text-ssf-muted">
               Your password has been changed. You can now log in with your new password.
             </p>
             <Link to="/auth/login" className={`${ui.btnPrimary} mt-5 w-full text-center`}>
@@ -133,12 +135,12 @@ export function ResetPasswordPage() {
             </Link>
           </div>
         ) : checking ? (
-          <div className="mt-6 py-6 text-center text-sm text-[#4E5D53]">
+          <div className="mt-6 py-6 text-center text-sm text-ssf-muted">
             Verifying your reset link...
           </div>
         ) : !ready ? (
           <div className="mt-6 space-y-4">
-            <p className="text-sm text-[#4E5D53]">
+            <p className="text-sm text-ssf-muted">
               This password reset link is invalid or has expired. Request a new reset email to continue.
             </p>
             <Link to="/auth/forgot-password" className={`${ui.btnPrimary} w-full text-center`}>
@@ -152,7 +154,7 @@ export function ResetPasswordPage() {
                 New Password
               </label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
                 <input
                   id="new-password"
                   type="password"
@@ -171,7 +173,7 @@ export function ResetPasswordPage() {
                 Confirm New Password
               </label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
                 <input
                   id="confirm-password"
                   type="password"
@@ -192,7 +194,7 @@ export function ResetPasswordPage() {
         )}
 
         <p className="mt-5 text-center text-sm">
-          <Link to="/auth/login" className="font-semibold text-[#1B4D3E] hover:underline">
+          <Link to="/auth/login" className="font-semibold text-ssf-green hover:underline">
             Back to Log in
           </Link>
         </p>

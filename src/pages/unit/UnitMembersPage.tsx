@@ -25,15 +25,15 @@ export function UnitMembersPage() {
 
   return (
     <UnitShell unit={unit}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7ECE8] pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ssf-divider pb-6">
         <div>
-          <h2 className="font-display text-[26px] font-extrabold text-[#111A14]">Unit Members</h2>
-          <p className="mt-1 text-[15px] text-[#4E5D53]">
+          <h2 className="font-display text-[26px] font-bold text-ssf-ink">Unit Members</h2>
+          <p className="mt-1 text-[15px] text-ssf-muted">
             First names, levels, and badges only. Phone numbers and emails are always kept private.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE3DD] bg-[#F7F9F7] px-3.5 py-1.5 text-xs font-semibold text-[#1B4D3E]">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-ssf-border bg-ssf-subtle px-3.5 py-1.5 text-xs font-semibold text-ssf-green">
+          <ShieldCheck className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
           Privacy Protected
         </span>
       </div>
@@ -50,7 +50,7 @@ export function UnitMembersPage() {
           {members.map((m) => (
             <div key={m.user_id} className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center">
               <div className="flex items-center gap-3">
-                <p className="text-base font-bold text-[#111A14]">{m.first_name}</p>
+                <p className="text-base font-bold text-ssf-ink">{m.first_name}</p>
                 <LevelBadge level={m.level} />
               </div>
               {m.badges.length > 0 && (

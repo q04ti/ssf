@@ -10,13 +10,13 @@ export function calculateLevel(totalPoints: number): MemberLevel {
 export function getLevelBadgeClasses(level: MemberLevel): string {
   switch (level) {
     case 'Gold':
-      return 'bg-[#FBF7EB] text-[#705412] border-[#DEC88D]';
+      return 'bg-ssf-amber-bg text-ssf-amber-text border-ssf-amber-border';
     case 'Silver':
-      return 'bg-[#F7F9F7] text-[#1B4D3E] border-[#B6C7BC]';
+      return 'bg-ssf-subtle text-ssf-green border-ssf-line-strong';
     case 'Bronze':
-      return 'bg-white text-[#1B4D3E] border-[#DCE3DD]';
+      return 'bg-ssf-card text-ssf-green border-ssf-border';
     default:
-      return 'bg-white text-[#4E5D53] border-[#DCE3DD]';
+      return 'bg-ssf-card text-ssf-muted border-ssf-border';
   }
 }
 

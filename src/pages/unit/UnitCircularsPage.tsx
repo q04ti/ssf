@@ -46,10 +46,10 @@ export function UnitCircularsPage() {
 
   return (
     <UnitShell unit={unit}>
-      <div className="flex flex-col gap-4 border-b border-[#E7ECE8] pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-ssf-divider pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-display text-[26px] font-extrabold text-[#111A14]">Circulars and Notices</h2>
-          <p className="mt-1 text-[15px] text-[#4E5D53]">
+          <h2 className="font-display text-[26px] font-bold text-ssf-ink">Circulars and Notices</h2>
+          <p className="mt-1 text-[15px] text-ssf-muted">
             Every official notice in one searchable archive so nothing gets buried in chat threads.
           </p>
         </div>
@@ -60,7 +60,7 @@ export function UnitCircularsPage() {
               Keyword
             </label>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
               <input
                 id="circ-search"
                 type="text"
@@ -113,13 +113,13 @@ export function UnitCircularsPage() {
           {filtered.map((c) => (
             <article key={c.id} className="py-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                   {c.category}
                 </span>
-                <span className="text-xs font-medium text-[#4E5D53]">{formatDate(c.published_at)}</span>
+                <span className="text-xs font-medium text-ssf-muted">{formatDate(c.published_at)}</span>
               </div>
-              <h3 className="mt-2 break-words text-lg font-bold text-[#111A14]">{c.title}</h3>
-              <p className="mt-2 whitespace-pre-line break-words text-[15px] leading-relaxed text-[#4E5D53]">
+              <h3 className="mt-2 break-words text-lg font-bold text-ssf-ink">{c.title}</h3>
+              <p className="mt-2 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
                 {c.body}
               </p>
               {c.attachment_url && (
@@ -129,7 +129,7 @@ export function UnitCircularsPage() {
                   rel="noreferrer"
                   className={`${ui.btnSecondary} mt-4 text-xs`}
                 >
-                  <Paperclip className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
+                  <Paperclip className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                   View Attachment
                 </a>
               )}

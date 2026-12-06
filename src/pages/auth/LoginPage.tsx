@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
+import { MotifCluster } from '../../components/Motifs';
 
 export function LoginPage() {
   const { signIn } = useAuth();
@@ -53,21 +54,22 @@ export function LoginPage() {
   };
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
+    <main className="mx-auto max-w-md px-4 py-10 sm:py-14">
+      <MotifCluster className="mb-5" />
       <div className={`${ui.panel} p-6 sm:p-8`}>
-        <h1 className="font-display text-2xl font-extrabold text-[#111A14]">Log in</h1>
-        <p className="mt-1.5 text-sm text-[#4E5D53]">
+        <h1 className="font-display text-2xl font-bold text-ssf-ink">Log in</h1>
+        <p className="mt-1.5 text-sm text-ssf-muted">
           Sign in to RSVP for unit programs, track your points, or manage your unit.
         </p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]">
+          <div role="alert" className="mt-4 rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
             {error}
           </div>
         )}
 
         {resendMsg && (
-          <div role="status" className="mt-4 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] px-4 py-3 text-sm text-[#1B4D3E]">
+          <div role="status" className="mt-4 rounded-[12px] border border-ssf-border bg-ssf-subtle px-4 py-3 text-sm text-ssf-green">
             {resendMsg}
           </div>
         )}
@@ -78,7 +80,7 @@ export function LoginPage() {
               Email
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+              <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
               <input
                 id="login-email"
                 type="email"
@@ -93,15 +95,15 @@ export function LoginPage() {
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label htmlFor="login-password" className="text-[13px] font-semibold text-[#111A14]">
+              <label htmlFor="login-password" className="text-[13px] font-semibold text-ssf-ink">
                 Password
               </label>
-              <Link to="/auth/forgot-password" className="text-xs font-semibold text-[#1B4D3E] hover:underline">
+              <Link to="/auth/forgot-password" className="text-xs font-semibold text-ssf-green hover:underline">
                 Forgot password?
               </Link>
             </div>
             <div className="relative">
-              <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+              <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
               <input
                 id="login-password"
                 type="password"
@@ -119,10 +121,10 @@ export function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-5 space-y-2 border-t border-[#E7ECE8] pt-4 text-center text-sm text-[#4E5D53]">
+        <div className="mt-5 space-y-2 border-t border-ssf-divider pt-4 text-center text-sm text-ssf-muted">
           <p>
             New here?{' '}
-            <Link to="/auth/signup" className="font-semibold text-[#1B4D3E] hover:underline">
+            <Link to="/auth/signup" className="font-semibold text-ssf-green hover:underline">
               Create an account
             </Link>
           </p>
@@ -131,7 +133,7 @@ export function LoginPage() {
               type="button"
               onClick={handleResendConfirmation}
               disabled={resending}
-              className="text-xs font-semibold text-[#1B4D3E] hover:underline disabled:opacity-50"
+              className="text-xs font-semibold text-ssf-green hover:underline disabled:opacity-50"
             >
               {resending ? 'Sending confirmation link...' : 'Need a new confirmation link? Resend email'}
             </button>

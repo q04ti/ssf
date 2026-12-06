@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
+import { MotifCluster } from '../../components/Motifs';
 
 export function SignupPage() {
   const { signUp } = useAuth();
@@ -56,29 +57,30 @@ export function SignupPage() {
   };
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
+    <main className="mx-auto max-w-md px-4 py-10 sm:py-14">
+      <MotifCluster className="mb-5" />
       <div className={`${ui.panel} p-6 sm:p-8`}>
-        <h1 className="font-display text-2xl font-extrabold text-[#111A14]">Create your account</h1>
-        <p className="mt-1.5 text-sm text-[#4E5D53]">
+        <h1 className="font-display text-2xl font-bold text-ssf-ink">Create your account</h1>
+        <p className="mt-1.5 text-sm text-ssf-muted">
           Join your local SSF unit or register a new unit hub for your committee.
         </p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]">
+          <div role="alert" className="mt-4 rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
             {error}
           </div>
         )}
 
         {confirmationSent ? (
-          <div role="status" className="mt-6 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-5">
-            <CheckCircle2 className="h-7 w-7 text-[#1B4D3E]" aria-hidden="true" />
-            <h2 className="font-display mt-3 text-lg font-bold text-[#111A14]">Check your email</h2>
-            <p className="mt-1 text-sm leading-relaxed text-[#4E5D53]">
+          <div role="status" className="mt-6 rounded-[12px] border border-ssf-border bg-ssf-subtle p-5">
+            <CheckCircle2 className="h-7 w-7 text-ssf-green" aria-hidden="true" />
+            <h2 className="font-display mt-3 text-lg font-bold text-ssf-ink">Check your email</h2>
+            <p className="mt-1 text-sm leading-relaxed text-ssf-muted">
               Your account has been created. Open the confirmation link sent to{' '}
-              <strong className="text-[#111A14]">{email}</strong>, then log in to access your dashboard or create a unit.
+              <strong className="text-ssf-ink">{email}</strong>, then log in to access your dashboard or create a unit.
             </p>
             {resendMsg && (
-              <p role="status" className="mt-3 text-xs font-medium text-[#1B4D3E]">
+              <p role="status" className="mt-3 text-xs font-medium text-ssf-green">
                 {resendMsg}
               </p>
             )}
@@ -103,7 +105,7 @@ export function SignupPage() {
                 Full Name
               </label>
               <div className="relative">
-                <User className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <User className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
                 <input
                   id="signup-name"
                   type="text"
@@ -121,7 +123,7 @@ export function SignupPage() {
                 Email
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
                 <input
                   id="signup-email"
                   type="email"
@@ -136,10 +138,10 @@ export function SignupPage() {
 
             <div>
               <label htmlFor="signup-phone" className={ui.label}>
-                Phone <span className="text-xs font-normal text-[#4E5D53]">(optional, kept private)</span>
+                Phone <span className="text-xs font-normal text-ssf-muted">(optional, kept private)</span>
               </label>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <Phone className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
                 <input
                   id="signup-phone"
                   type="tel"
@@ -156,7 +158,7 @@ export function SignupPage() {
                 Password
               </label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
                 <input
                   id="signup-password"
                   type="password"
@@ -176,9 +178,9 @@ export function SignupPage() {
           </form>
         )}
 
-        <p className="mt-5 text-center text-sm text-[#4E5D53]">
+        <p className="mt-5 text-center text-sm text-ssf-muted">
           Already have an account?{' '}
-          <Link to="/auth/login" className="font-semibold text-[#1B4D3E] hover:underline">
+          <Link to="/auth/login" className="font-semibold text-ssf-green hover:underline">
             Log in
           </Link>
         </p>

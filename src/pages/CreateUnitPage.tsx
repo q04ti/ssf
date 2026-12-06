@@ -86,25 +86,25 @@ export function CreateUnitPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <div className={`${ui.panel} p-6 sm:p-9`}>
-        <h1 className="font-display text-[28px] font-extrabold text-[#111A14]">
+        <h1 className="font-display text-[28px] font-bold text-ssf-ink">
           {editingRejected ? `Edit and Resubmit: ${editingRejected.name}` : 'Create a Unit'}
         </h1>
-        <p className="mt-1.5 text-[15px] text-[#4E5D53]">
+        <p className="mt-1.5 text-[15px] text-ssf-muted">
           Launch an independent hub for your unit. District and Division act as search tags only while your unit
           committee stays autonomous.
         </p>
 
         {rejectedUnits.length > 0 && !editingRejected && (
-          <div className="mt-6 space-y-2 rounded-[10px] border border-[#DEC88D] bg-white p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#705412]">Rejected Unit Requests</p>
+          <div className="mt-6 space-y-2 rounded-[12px] border border-ssf-amber-border bg-ssf-card p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-ssf-amber-text">Rejected Unit Requests</p>
             {rejectedUnits.map((ru) => (
               <div
                 key={ru.id}
-                className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E7ECE8] pt-3"
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-ssf-divider pt-3"
               >
                 <div>
-                  <p className="text-sm font-bold text-[#111A14]">{ru.name}</p>
-                  <p className="text-xs text-[#992B2B]">Reason: {ru.rejection_reason || 'Needs more details'}</p>
+                  <p className="text-sm font-bold text-ssf-ink">{ru.name}</p>
+                  <p className="text-xs text-ssf-danger">Reason: {ru.rejection_reason || 'Needs more details'}</p>
                 </div>
                 <button type="button" onClick={() => startResubmit(ru)} className={ui.btnPrimary}>
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -116,13 +116,13 @@ export function CreateUnitPage() {
         )}
 
         {hasUnit && !submittedUnit && !editingRejected && activeUnit ? (
-          <div className="mt-6 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-6">
-            <h2 className="font-display text-lg font-bold text-[#111A14]">
+          <div className="mt-6 rounded-[12px] border border-ssf-border bg-ssf-subtle p-6">
+            <h2 className="font-display text-lg font-bold text-ssf-ink">
               You already belong to {activeUnit.name}
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#4E5D53]">
+            <p className="mt-1.5 text-sm leading-relaxed text-ssf-muted">
               One person can only be a member or admin of one SSF unit. You cannot create or join another unit while
-              your membership in <strong className="text-[#111A14]">{activeUnit.name}</strong> is active or pending.
+              your membership in <strong className="text-ssf-ink">{activeUnit.name}</strong> is active or pending.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link to="/dashboard" className={ui.btnPrimary}>
@@ -136,13 +136,13 @@ export function CreateUnitPage() {
             </div>
           </div>
         ) : submittedUnit ? (
-          <div className="mt-6 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-6 text-center">
-            <CheckCircle2 className="mx-auto h-10 w-10 text-[#1B4D3E]" aria-hidden="true" />
+          <div className="mt-6 rounded-[12px] border border-ssf-border bg-ssf-subtle p-6 text-center">
+            <CheckCircle2 className="mx-auto h-10 w-10 text-ssf-green" aria-hidden="true" />
             {submittedUnit.status === 'approved' ? (
               <>
-                <h2 className="font-display mt-3 text-xl font-bold text-[#111A14]">Unit Hub Created</h2>
-                <p className="mt-1.5 text-sm text-[#4E5D53]">
-                  <strong className="text-[#111A14]">{submittedUnit.name}</strong> is live at{' '}
+                <h2 className="font-display mt-3 text-xl font-bold text-ssf-ink">Unit Hub Created</h2>
+                <p className="mt-1.5 text-sm text-ssf-muted">
+                  <strong className="text-ssf-ink">{submittedUnit.name}</strong> is live at{' '}
                   <code>/u/{submittedUnit.slug}</code>. You are its Unit Admin and can now publish programs, circulars,
                   and approve members.
                 </p>
@@ -157,10 +157,10 @@ export function CreateUnitPage() {
               </>
             ) : (
               <>
-                <h2 className="font-display mt-3 text-xl font-bold text-[#111A14]">Unit Submitted for Approval</h2>
-                <p className="mt-1.5 text-sm text-[#4E5D53]">
-                  <strong className="text-[#111A14]">{submittedUnit.name}</strong> has status{' '}
-                  <strong className="text-[#111A14]">Pending Approval</strong>. Once approved, it will go live at{' '}
+                <h2 className="font-display mt-3 text-xl font-bold text-ssf-ink">Unit Submitted for Approval</h2>
+                <p className="mt-1.5 text-sm text-ssf-muted">
+                  <strong className="text-ssf-ink">{submittedUnit.name}</strong> has status{' '}
+                  <strong className="text-ssf-ink">Pending Approval</strong>. Once approved, it will go live at{' '}
                   <code>/u/{submittedUnit.slug}</code> and you will become its first Unit Admin.
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -179,7 +179,7 @@ export function CreateUnitPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]"
+                className="rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger"
               >
                 {error}
               </div>
@@ -204,8 +204,8 @@ export function CreateUnitPage() {
               <label htmlFor="unit-slug" className={ui.label}>
                 Public URL Slug *
               </label>
-              <div className="flex items-center rounded-[10px] border border-[#DCE3DD] bg-white focus-within:border-[#1B4D3E] focus-within:ring-2 focus-within:ring-[#1B4D3E]/20">
-                <span className="pl-3.5 text-xs font-medium text-[#4E5D53]">/u/</span>
+              <div className="flex items-center rounded-[12px] border border-ssf-border bg-ssf-card focus-within:border-ssf-green focus-within:ring-2 focus-within:ring-ssf-green/20">
+                <span className="pl-3.5 text-xs font-medium text-ssf-muted">/u/</span>
                 <input
                   id="unit-slug"
                   type="text"
@@ -217,7 +217,7 @@ export function CreateUnitPage() {
                     setSlug(slugify(e.target.value));
                   }}
                   placeholder="url-slug"
-                  className="min-h-[44px] w-full rounded-r-[10px] bg-white px-2.5 py-2.5 text-sm text-[#111A14] outline-none disabled:bg-[#F7F9F7]"
+                  className="min-h-[44px] w-full rounded-r-[10px] bg-ssf-card px-2.5 py-2.5 text-sm text-ssf-ink outline-none disabled:bg-ssf-subtle"
                 />
               </div>
             </div>
@@ -281,7 +281,7 @@ export function CreateUnitPage() {
                       onClick={() => setThemeColour(c.value)}
                       aria-label={c.name}
                       className={`h-8 w-8 rounded-full border-2 ${
-                        themeColour === c.value ? 'scale-110 border-[#111A14]' : 'border-transparent'
+                        themeColour === c.value ? 'scale-110 border-ssf-ink' : 'border-transparent'
                       }`}
                       style={{ backgroundColor: c.value }}
                       title={c.name}
@@ -292,7 +292,7 @@ export function CreateUnitPage() {
 
               <div>
                 <label htmlFor="unit-wa" className={ui.label}>
-                  Contact WhatsApp <span className="text-xs font-normal text-[#4E5D53]">(optional)</span>
+                  Contact WhatsApp <span className="text-xs font-normal text-ssf-muted">(optional)</span>
                 </label>
                 <input
                   id="unit-wa"

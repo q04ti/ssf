@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
+import { MotifCluster } from '../../components/Motifs';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -25,21 +26,22 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
+    <main className="mx-auto max-w-md px-4 py-10 sm:py-14">
+      <MotifCluster className="mb-5" />
       <div className={`${ui.panel} p-6 sm:p-8`}>
-        <h1 className="font-display text-2xl font-extrabold text-[#111A14]">Reset password</h1>
-        <p className="mt-1.5 text-sm text-[#4E5D53]">
+        <h1 className="font-display text-2xl font-bold text-ssf-ink">Reset password</h1>
+        <p className="mt-1.5 text-sm text-ssf-muted">
           Enter your email address and we will send you a password reset link.
         </p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]">
+          <div role="alert" className="mt-4 rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
             {error}
           </div>
         )}
 
         {sent ? (
-          <div role="status" className="mt-5 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-4 text-sm text-[#1B4D3E]">
+          <div role="status" className="mt-5 rounded-[12px] border border-ssf-border bg-ssf-subtle p-4 text-sm text-ssf-green">
             Password reset link sent. Please check your inbox.
           </div>
         ) : (
@@ -49,7 +51,7 @@ export function ForgotPasswordPage() {
                 Email
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
                 <input
                   id="reset-email"
                   type="email"
@@ -69,7 +71,7 @@ export function ForgotPasswordPage() {
         )}
 
         <p className="mt-5 text-center text-sm">
-          <Link to="/auth/login" className="font-semibold text-[#1B4D3E] hover:underline">
+          <Link to="/auth/login" className="font-semibold text-ssf-green hover:underline">
             Back to Log in
           </Link>
         </p>

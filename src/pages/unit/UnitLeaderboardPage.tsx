@@ -27,16 +27,16 @@ export function UnitLeaderboardPage() {
     <UnitShell unit={unit}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-[26px] font-extrabold text-[#111A14]">{unit.name} Leaderboard</h2>
-          <p className="mt-1 text-[15px] text-[#4E5D53]">Points are verified and logged by unit admins only.</p>
+          <h2 className="font-display text-[26px] font-bold text-ssf-ink">{unit.name} Leaderboard</h2>
+          <p className="mt-1 text-[15px] text-ssf-muted">Points are verified and logged by unit admins only.</p>
         </div>
 
-        <div className="inline-flex rounded-[10px] border border-[#DCE3DD] bg-white p-1">
+        <div className="inline-flex rounded-[12px] border border-ssf-border bg-ssf-card p-1">
           <button
             type="button"
             onClick={() => setScope('month')}
             className={`min-h-[38px] rounded-[8px] px-4 py-1.5 text-xs font-semibold transition-colors ${
-              scope === 'month' ? 'bg-[#1B4D3E] text-white' : 'text-[#4E5D53] hover:text-[#111A14]'
+              scope === 'month' ? 'bg-ssf-green text-white' : 'text-ssf-muted hover:text-ssf-ink'
             }`}
           >
             This Month
@@ -45,7 +45,7 @@ export function UnitLeaderboardPage() {
             type="button"
             onClick={() => setScope('all')}
             className={`min-h-[38px] rounded-[8px] px-4 py-1.5 text-xs font-semibold transition-colors ${
-              scope === 'all' ? 'bg-[#1B4D3E] text-white' : 'text-[#4E5D53] hover:text-[#111A14]'
+              scope === 'all' ? 'bg-ssf-green text-white' : 'text-ssf-muted hover:text-ssf-ink'
             }`}
           >
             All Time
@@ -63,7 +63,7 @@ export function UnitLeaderboardPage() {
       ) : (
         <div className={`mt-6 overflow-x-auto ${ui.panel}`}>
           <table className="w-full text-left">
-            <thead className="border-b border-[#E7ECE8] bg-white text-xs font-bold uppercase tracking-wider text-[#4E5D53]">
+            <thead className="border-b border-ssf-divider bg-ssf-card text-xs font-bold uppercase tracking-wider text-ssf-muted">
               <tr>
                 <th className="px-5 py-3.5">Rank</th>
                 <th className="px-4 py-3.5">Member</th>
@@ -73,13 +73,13 @@ export function UnitLeaderboardPage() {
             </thead>
             <tbody className={ui.dividerList}>
               {entries.map((entry) => (
-                <tr key={entry.user_id} className="transition-colors hover:bg-[#F7F9F7]">
+                <tr key={entry.user_id} className="transition-colors hover:bg-ssf-subtle">
                   <td className="px-5 py-4 align-top">
                     <span
                       className={`font-display tabular-nums ${
                         entry.rank === 1
-                          ? 'text-2xl font-extrabold text-[#1B4D3E]'
-                          : 'text-sm font-bold text-[#4E5D53]'
+                          ? 'text-2xl font-extrabold text-ssf-green'
+                          : 'text-sm font-bold text-ssf-muted'
                       }`}
                     >
                       #{entry.rank}
@@ -88,7 +88,7 @@ export function UnitLeaderboardPage() {
                   <td className="px-4 py-4">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span
-                        className={`break-words text-[#111A14] ${
+                        className={`break-words text-ssf-ink ${
                           entry.rank === 1 ? 'text-lg font-extrabold' : 'text-base font-bold'
                         }`}
                       >
@@ -96,7 +96,7 @@ export function UnitLeaderboardPage() {
                       </span>
                       <LevelBadge level={entry.level} />
                     </div>
-                    <p className="mt-0.5 text-xs text-[#4E5D53] sm:hidden">
+                    <p className="mt-0.5 text-xs text-ssf-muted sm:hidden">
                       {entry.programs_attended} program{entry.programs_attended === 1 ? '' : 's'} attended
                     </p>
                     {entry.badges.length > 0 && (
@@ -107,12 +107,12 @@ export function UnitLeaderboardPage() {
                       </div>
                     )}
                   </td>
-                  <td className="hidden px-4 py-4 text-sm tabular-nums text-[#4E5D53] sm:table-cell">
+                  <td className="hidden px-4 py-4 text-sm tabular-nums text-ssf-muted sm:table-cell">
                     {entry.programs_attended}
                   </td>
                   <td className="px-5 py-4 text-right align-top">
                     <span
-                      className={`font-display tabular-nums text-[#1B4D3E] ${
+                      className={`font-display tabular-nums text-ssf-green ${
                         entry.rank === 1 ? 'text-2xl font-extrabold' : 'text-lg font-bold'
                       }`}
                     >

@@ -15,7 +15,7 @@ export function LevelBadge({ level }: { level: MemberLevel }) {
 
 export function AchievementBadge({ name }: { name: string }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-[#DCE3DD] bg-[#F7F9F7] px-2.5 py-0.5 text-[11px] font-medium text-[#111A14]">
+    <span className="inline-flex items-center rounded-full border border-ssf-border bg-ssf-subtle px-2.5 py-0.5 text-[11px] font-medium text-ssf-ink">
       {name}
     </span>
   );

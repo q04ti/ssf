@@ -160,8 +160,8 @@ export function UnitAdminPage() {
   if (!unit) {
     return (
       <main className="mx-auto max-w-xl px-4 py-12 text-center">
-        <p className="font-bold text-[#111A14]">Unit not found.</p>
-        <Link to="/" className="mt-3 inline-block text-sm text-[#1B4D3E]">
+        <p className="font-bold text-ssf-ink">Unit not found.</p>
+        <Link to="/" className="mt-3 inline-block text-sm text-ssf-green">
           Back to Home
         </Link>
       </main>
@@ -171,11 +171,11 @@ export function UnitAdminPage() {
   if (!authorized) {
     return (
       <UnitShell unit={unit}>
-        <div className="mx-auto max-w-lg rounded-[12px] border border-[#E5C9C5] bg-white p-6 text-center">
-          <ShieldAlert className="mx-auto h-10 w-10 text-[#992B2B]" aria-hidden="true" />
-          <h2 className="font-display mt-3 text-xl font-bold text-[#111A14]">Unit Admin Access Only</h2>
-          <p className="mt-1.5 text-sm text-[#4E5D53]">
-            You are not an authorised Unit Admin of <strong className="text-[#111A14]">{unit.name}</strong>. Unit
+        <div className="mx-auto max-w-lg rounded-[16px] border border-ssf-danger-border bg-ssf-card p-6 text-center">
+          <ShieldAlert className="mx-auto h-10 w-10 text-ssf-danger" aria-hidden="true" />
+          <h2 className="font-display mt-3 text-xl font-bold text-ssf-ink">Unit Admin Access Only</h2>
+          <p className="mt-1.5 text-sm text-ssf-muted">
+            You are not an authorised Unit Admin of <strong className="text-ssf-ink">{unit.name}</strong>. Unit
             Admins can only manage their own unit.
           </p>
           <Link to={`/u/${unit.slug}`} className={`${ui.btnPrimary} mt-5 text-xs`}>
@@ -371,8 +371,8 @@ export function UnitAdminPage() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-[26px] font-extrabold text-[#111A14]">Unit Admin Dashboard</h2>
-              <p className="text-xs text-[#4E5D53]">Committee controls scoped strictly to {unit.name}.</p>
+              <h2 className="font-display text-[26px] font-bold text-ssf-ink">Unit Admin Dashboard</h2>
+              <p className="text-xs text-ssf-muted">Committee controls scoped strictly to {unit.name}.</p>
             </div>
             <button
               type="button"
@@ -384,7 +384,7 @@ export function UnitAdminPage() {
             </button>
           </div>
 
-          <div role="tablist" aria-label="Unit admin sections" className="-mx-4 flex gap-5 overflow-x-auto border-b border-[#E7ECE8] px-4">
+          <div role="tablist" aria-label="Unit admin sections" className="-mx-4 flex gap-5 overflow-x-auto border-b border-ssf-divider px-4">
             {tabs.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -397,8 +397,8 @@ export function UnitAdminPage() {
                   onClick={() => setTab(t.id)}
                   className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-b-2 px-1 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                     active
-                      ? 'border-[#1B4D3E] font-bold text-[#1B4D3E]'
-                      : 'border-transparent text-[#4E5D53] hover:text-[#111A14]'
+                      ? 'border-ssf-green font-bold text-ssf-green'
+                      : 'border-transparent text-ssf-muted hover:text-ssf-ink'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -410,12 +410,12 @@ export function UnitAdminPage() {
         </div>
 
         {feedback && (
-          <div role="status" className="rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] px-4 py-3 text-sm font-medium text-[#1B4D3E]">
+          <div role="status" className="rounded-[12px] border border-ssf-border bg-ssf-subtle px-4 py-3 text-sm font-medium text-ssf-green">
             {feedback}
           </div>
         )}
         {errMsg && (
-          <div role="alert" className="rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm font-medium text-[#992B2B]">
+          <div role="alert" className="rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm font-medium text-ssf-danger">
             {errMsg}
           </div>
         )}
@@ -423,7 +423,7 @@ export function UnitAdminPage() {
         {/* OVERVIEW TAB */}
         {tab === 'overview' && (
           <div className="space-y-8">
-            <dl className="grid grid-cols-2 gap-6 border-b border-[#E7ECE8] pb-8 sm:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-6 border-b border-ssf-divider pb-8 sm:grid-cols-4">
               {[
                 { label: 'Approved Members', value: approvedMembers.length },
                 { label: 'Programs This Month', value: programsThisMonth },
@@ -431,14 +431,14 @@ export function UnitAdminPage() {
                 { label: 'Total Program RSVPs', value: totalRsvps },
               ].map((stat) => (
                 <div key={stat.label}>
-                  <dd className="font-display text-3xl font-extrabold tabular-nums text-[#1B4D3E]">{stat.value}</dd>
-                  <dt className="mt-1 text-xs font-medium text-[#4E5D53]">{stat.label}</dt>
+                  <dd className="font-display text-3xl font-bold tabular-nums text-ssf-green">{stat.value}</dd>
+                  <dt className="mt-1 text-xs font-medium text-ssf-muted">{stat.label}</dt>
                 </div>
               ))}
             </dl>
 
             <form onSubmit={handleCreateUpdate} className={`${ui.panel} p-6`}>
-              <h3 className="font-display text-lg font-bold text-[#111A14]">Post Unit Update or Shoutout</h3>
+              <h3 className="font-display text-lg font-bold text-ssf-ink">Post Unit Update or Shoutout</h3>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="upd-title" className={ui.label}>
@@ -497,8 +497,8 @@ export function UnitAdminPage() {
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-8 lg:col-span-5">
               <form onSubmit={handleSaveProgram} className={`${ui.panel} p-6`}>
-                <h3 className="font-display flex items-center gap-1.5 text-lg font-bold text-[#111A14]">
-                  <Plus className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
+                <h3 className="font-display flex items-center gap-1.5 text-lg font-bold text-ssf-ink">
+                  <Plus className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   {editingProgId ? 'Edit Program' : 'Create Program'}
                 </h3>
                 <div className="mt-4 space-y-4">
@@ -556,7 +556,7 @@ export function UnitAdminPage() {
                         required
                         value={pDate}
                         onChange={(e) => setPDate(e.target.value)}
-                        className="min-h-[44px] w-full rounded-[10px] border border-[#DCE3DD] bg-white px-2 py-2 text-xs text-[#111A14] focus:border-[#1B4D3E] focus:outline-none"
+                        className="min-h-[44px] w-full rounded-[12px] border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
                       />
                     </div>
                     <div>
@@ -569,7 +569,7 @@ export function UnitAdminPage() {
                         required
                         value={pStart}
                         onChange={(e) => setPStart(e.target.value)}
-                        className="min-h-[44px] w-full rounded-[10px] border border-[#DCE3DD] bg-white px-2 py-2 text-xs text-[#111A14] focus:border-[#1B4D3E] focus:outline-none"
+                        className="min-h-[44px] w-full rounded-[12px] border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
                       />
                     </div>
                     <div>
@@ -582,7 +582,7 @@ export function UnitAdminPage() {
                         required
                         value={pEnd}
                         onChange={(e) => setPEnd(e.target.value)}
-                        className="min-h-[44px] w-full rounded-[10px] border border-[#DCE3DD] bg-white px-2 py-2 text-xs text-[#111A14] focus:border-[#1B4D3E] focus:outline-none"
+                        className="min-h-[44px] w-full rounded-[12px] border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
                       />
                     </div>
                   </div>
@@ -636,7 +636,7 @@ export function UnitAdminPage() {
               </form>
 
               <div>
-                <h3 className="font-display text-lg font-bold text-[#111A14]">Unit Programs ({programs.length})</h3>
+                <h3 className="font-display text-lg font-bold text-ssf-ink">Unit Programs ({programs.length})</h3>
                 {programs.length === 0 ? (
                   <div className="mt-3">
                     <EmptyState
@@ -645,13 +645,13 @@ export function UnitAdminPage() {
                     />
                   </div>
                 ) : (
-                  <div className={`mt-3 ${ui.dividerList} border-y border-[#E7ECE8]`}>
+                  <div className={`mt-3 ${ui.dividerList} border-y border-ssf-divider`}>
                     {programs.map((p) => (
                       <div key={p.id} className="py-4">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="break-words text-sm font-bold text-[#111A14]">{p.title}</p>
-                            <p className="mt-0.5 text-xs text-[#4E5D53]">
+                            <p className="break-words text-sm font-bold text-ssf-ink">{p.title}</p>
+                            <p className="mt-0.5 text-xs text-ssf-muted">
                               {formatDate(p.date)}, {formatTime(p.start_time)}, {p.rsvp_count ?? 0} RSVPs
                             </p>
                           </div>
@@ -659,7 +659,7 @@ export function UnitAdminPage() {
                             type="button"
                             onClick={() => handleDeleteProgram(p.id)}
                             aria-label={`Delete ${p.title}`}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#992B2B] hover:bg-[#FDF7F7]"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-ssf-danger hover:bg-ssf-danger-bg"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -708,23 +708,23 @@ export function UnitAdminPage() {
               ) : (
                 <div className={`${ui.panel} space-y-6 p-6`}>
                   <div className={ui.sectionHeader}>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#1B4D3E]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-ssf-green">
                       Attendance and Venue Check-In
                     </p>
-                    <h3 className="font-display mt-1 break-words text-xl font-extrabold text-[#111A14]">
+                    <h3 className="font-display mt-1 break-words text-xl font-bold text-ssf-ink">
                       {activeProgram.title}
                     </h3>
                   </div>
 
                   {/* Check-in Code & QR */}
-                  <div className="border-b border-[#E7ECE8] pb-6">
+                  <div className="border-b border-ssf-divider pb-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="flex items-center gap-1.5 text-sm font-bold text-[#111A14]">
-                          <QrCode className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
+                        <p className="flex items-center gap-1.5 text-sm font-bold text-ssf-ink">
+                          <QrCode className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                           Live Venue Check-In Code
                         </p>
-                        <p className="text-xs text-[#4E5D53]">
+                        <p className="text-xs text-ssf-muted">
                           Expires 2 hours after program ends ({formatTime(activeProgram.end_time)} + 2h).
                         </p>
                       </div>
@@ -734,17 +734,17 @@ export function UnitAdminPage() {
                     </div>
 
                     {checkInCode && (
-                      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-4">
+                      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-[12px] border border-ssf-border bg-ssf-subtle p-4">
                         <QRCodeSVG
                           value={`${window.location.origin}/u/${unit.slug}/programs/${activeProgram.id}?code=${checkInCode.code}`}
                           size={96}
                         />
                         <div>
-                          <p className="text-xs text-[#4E5D53]">Share this code at the venue:</p>
-                          <p className="mt-0.5 font-mono text-2xl font-extrabold tracking-widest text-[#1B4D3E]">
+                          <p className="text-xs text-ssf-muted">Share this code at the venue:</p>
+                          <p className="mt-0.5 font-mono text-2xl font-extrabold tracking-widest text-ssf-green">
                             {checkInCode.code}
                           </p>
-                          <p className="mt-1 text-[11px] text-[#4E5D53]">
+                          <p className="mt-1 text-[11px] text-ssf-muted">
                             Expires: {new Date(checkInCode.expires_at).toLocaleString('en-IN')}
                           </p>
                         </div>
@@ -752,13 +752,13 @@ export function UnitAdminPage() {
                     )}
 
                     {checkInSubs.length > 0 && (
-                      <div className="mt-4 border-t border-[#E7ECE8] pt-3">
-                        <p className="text-xs font-bold uppercase text-[#4E5D53]">Venue Check-In Requests</p>
+                      <div className="mt-4 border-t border-ssf-divider pt-3">
+                        <p className="text-xs font-bold uppercase text-ssf-muted">Venue Check-In Requests</p>
                         <div className={`mt-2 ${ui.dividerList}`}>
                           {checkInSubs.map((sub) => (
                             <div key={sub.id} className="flex items-center justify-between py-2.5 text-xs">
                               <span>
-                                <strong className="text-[#111A14]">
+                                <strong className="text-ssf-ink">
                                   {sub.user_name || memberNameById[sub.user_id] || sub.user_id}
                                 </strong>{' '}
                                 entered <code>{sub.code_entered}</code> ({sub.status})
@@ -768,14 +768,14 @@ export function UnitAdminPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleConfirmSubmission(sub.id)}
-                                    className="min-h-[36px] rounded-[8px] bg-[#1B4D3E] px-3 py-1 font-semibold text-white"
+                                    className="min-h-[36px] rounded-[8px] bg-ssf-green px-3 py-1 font-semibold text-white"
                                   >
                                     Confirm
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleRejectSubmission(sub.id)}
-                                    className="min-h-[36px] rounded-[8px] border border-[#DCE3DD] bg-white px-3 py-1 font-semibold text-[#111A14]"
+                                    className="min-h-[36px] rounded-[8px] border border-ssf-border bg-ssf-card px-3 py-1 font-semibold text-ssf-ink"
                                   >
                                     Reject
                                   </button>
@@ -790,7 +790,7 @@ export function UnitAdminPage() {
 
                   {/* Checklist Attendance */}
                   <div>
-                    <h4 className="text-sm font-bold text-[#111A14]">
+                    <h4 className="text-sm font-bold text-ssf-ink">
                       Mark Attendance Checklist (+10 pts, +5 if RSVP&apos;d)
                     </h4>
                     <div className={`mt-3 ${ui.dividerList}`}>
@@ -799,13 +799,13 @@ export function UnitAdminPage() {
                         return (
                           <div key={m.user_id} className="flex items-center justify-between py-3">
                             <div>
-                              <p className="text-sm font-bold text-[#111A14]">{m.full_name}</p>
-                              <p className="text-[11px] tabular-nums text-[#4E5D53]">
+                              <p className="text-sm font-bold text-ssf-ink">{m.full_name}</p>
+                              <p className="text-[11px] tabular-nums text-ssf-muted">
                                 {m.level}, {m.total_points ?? 0} pts
                               </p>
                             </div>
                             {marked ? (
-                              <span className="inline-flex min-h-[40px] items-center gap-1 rounded-[8px] border border-[#DCE3DD] bg-[#F7F9F7] px-3 py-1.5 text-xs font-bold text-[#1B4D3E]">
+                              <span className="inline-flex min-h-[40px] items-center gap-1 rounded-[8px] border border-ssf-border bg-ssf-subtle px-3 py-1.5 text-xs font-bold text-ssf-green">
                                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                 Attended
                               </span>
@@ -833,7 +833,7 @@ export function UnitAdminPage() {
         {tab === 'circulars' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <form onSubmit={handleCreateCircular} className={`${ui.panel} space-y-4 p-6 lg:col-span-5`}>
-              <h3 className="font-display text-lg font-bold text-[#111A14]">Publish Circular or Notice</h3>
+              <h3 className="font-display text-lg font-bold text-ssf-ink">Publish Circular or Notice</h3>
               <div>
                 <label htmlFor="circ-title" className={ui.label}>
                   Circular Title *
@@ -887,15 +887,15 @@ export function UnitAdminPage() {
                   description="Use the form on the left to publish an official circular or notice for your unit."
                 />
               ) : (
-                <div className={`${ui.dividerList} border-y border-[#E7ECE8]`}>
+                <div className={`${ui.dividerList} border-y border-ssf-divider`}>
                   {circulars.map((c) => (
                     <div key={c.id} className="flex items-start justify-between gap-3 py-5">
                       <div className="min-w-0">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                           {c.category}
                         </span>
-                        <h4 className="mt-1 break-words font-bold text-[#111A14]">{c.title}</h4>
-                        <p className="mt-1 break-words text-xs leading-relaxed text-[#4E5D53]">{c.body}</p>
+                        <h4 className="mt-1 break-words font-bold text-ssf-ink">{c.title}</h4>
+                        <p className="mt-1 break-words text-xs leading-relaxed text-ssf-muted">{c.body}</p>
                       </div>
                       <button
                         type="button"
@@ -905,7 +905,7 @@ export function UnitAdminPage() {
                           await loadAdminData();
                           showToast('Circular deleted.');
                         }}
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#992B2B] hover:bg-[#FDF7F7]"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-ssf-danger hover:bg-ssf-danger-bg"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -921,14 +921,14 @@ export function UnitAdminPage() {
         {tab === 'members' && (
           <div className="space-y-8">
             {pendingMembers.length > 0 && (
-              <section className="rounded-[12px] border border-[#DEC88D] bg-[#FBF7EB] p-6">
-                <h3 className="font-display text-lg font-bold text-[#705412]">
+              <section className="rounded-[16px] border border-ssf-amber-border bg-ssf-amber-bg p-6">
+                <h3 className="font-display text-lg font-bold text-ssf-amber-text">
                   Pending Join Requests ({pendingMembers.length})
                 </h3>
                 <div className={`mt-3 ${ui.dividerList}`}>
                   {pendingMembers.map((m) => (
                     <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
-                      <span className="text-sm font-bold text-[#111A14]">{m.full_name}</span>
+                      <span className="text-sm font-bold text-ssf-ink">{m.full_name}</span>
                       <div className="flex gap-2">
                         <button
                           type="button"
@@ -962,7 +962,7 @@ export function UnitAdminPage() {
             )}
 
             <section>
-              <h3 className="font-display text-lg font-bold text-[#111A14]">
+              <h3 className="font-display text-lg font-bold text-ssf-ink">
                 Approved Members ({approvedMembers.length})
               </h3>
               <div className={`mt-4 overflow-x-auto ${ui.panel}`}>
@@ -970,12 +970,12 @@ export function UnitAdminPage() {
                   {approvedMembers.map((m) => (
                     <div
                       key={m.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 transition-colors hover:bg-[#F7F9F7]"
+                      className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 transition-colors hover:bg-ssf-subtle"
                     >
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="text-sm font-bold text-[#111A14]">{m.full_name}</span>
+                        <span className="text-sm font-bold text-ssf-ink">{m.full_name}</span>
                         {m.level && <LevelBadge level={m.level} />}
-                        <span className="text-xs font-semibold uppercase text-[#4E5D53]">{m.role}</span>
+                        <span className="text-xs font-semibold uppercase text-ssf-muted">{m.role}</span>
                       </div>
                       {m.user_id !== user.id && (
                         <div className="flex flex-wrap gap-2">
@@ -1026,7 +1026,7 @@ export function UnitAdminPage() {
         {tab === 'points' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <form onSubmit={handleAwardPoints} className={`${ui.panel} space-y-4 p-6 lg:col-span-5`}>
-              <h3 className="font-display text-lg font-bold text-[#111A14]">Award Points (Admin Only)</h3>
+              <h3 className="font-display text-lg font-bold text-ssf-ink">Award Points (Admin Only)</h3>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -1046,7 +1046,7 @@ export function UnitAdminPage() {
                     setPtAmount('30');
                     setPtReason('Led program / Performed');
                   }}
-                  className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#DEC88D] bg-[#FBF7EB] px-3.5 py-2 text-xs font-semibold text-[#705412] hover:border-[#705412]"
+                  className="inline-flex min-h-[44px] items-center rounded-[12px] border border-ssf-amber-border bg-ssf-amber-bg px-3.5 py-2 text-xs font-semibold text-ssf-amber-text hover:border-ssf-amber-text"
                 >
                   +30 Led / Won
                 </button>
@@ -1129,8 +1129,8 @@ export function UnitAdminPage() {
             </form>
 
             <div className="lg:col-span-7">
-              <h3 className="font-display text-lg font-bold text-[#111A14]">Points Audit Log</h3>
-              <p className="text-xs text-[#4E5D53]">Every point award records the member, reason, and awarding admin.</p>
+              <h3 className="font-display text-lg font-bold text-ssf-ink">Points Audit Log</h3>
+              <p className="text-xs text-ssf-muted">Every point award records the member, reason, and awarding admin.</p>
               {pointsLog.length === 0 ? (
                 <div className="mt-4">
                   <EmptyState
@@ -1141,7 +1141,7 @@ export function UnitAdminPage() {
               ) : (
                 <div className={`mt-4 max-h-[460px] overflow-y-auto ${ui.panel}`}>
                   <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 border-b border-[#E7ECE8] bg-white font-bold uppercase text-[#4E5D53]">
+                    <thead className="sticky top-0 border-b border-ssf-divider bg-ssf-card font-bold uppercase text-ssf-muted">
                       <tr>
                         <th className="px-4 py-3">Member</th>
                         <th className="px-4 py-3">Reason</th>
@@ -1150,21 +1150,21 @@ export function UnitAdminPage() {
                     </thead>
                     <tbody className={ui.dividerList}>
                       {pointsLog.map((log) => (
-                        <tr key={log.id} className="hover:bg-[#F7F9F7]">
+                        <tr key={log.id} className="hover:bg-ssf-subtle">
                           <td className="px-4 py-3 align-top">
-                            <p className="font-bold text-[#111A14]">
+                            <p className="font-bold text-ssf-ink">
                               {log.user_name || memberNameById[log.user_id] || log.user_id}
                             </p>
-                            <p className="text-[11px] capitalize text-[#4E5D53]">{log.source_type}</p>
+                            <p className="text-[11px] capitalize text-ssf-muted">{log.source_type}</p>
                           </td>
                           <td className="px-4 py-3 align-top">
-                            <p className="text-[#111A14]">{log.reason}</p>
-                            <p className="text-[11px] text-[#4E5D53]">
+                            <p className="text-ssf-ink">{log.reason}</p>
+                            <p className="text-[11px] text-ssf-muted">
                               {formatDate(log.created_at)}, By{' '}
                               {log.awarded_by_name || memberNameById[log.awarded_by] || 'Admin'}
                             </p>
                           </td>
-                          <td className="font-display px-4 py-3 text-right align-top text-sm font-bold tabular-nums text-[#1B4D3E]">
+                          <td className="font-display px-4 py-3 text-right align-top text-sm font-bold tabular-nums text-ssf-green">
                             +{log.points}
                           </td>
                         </tr>
@@ -1180,7 +1180,7 @@ export function UnitAdminPage() {
         {/* UNIT SETTINGS TAB */}
         {tab === 'settings' && (
           <form onSubmit={handleSaveSettings} className={`max-w-2xl space-y-4 p-6 ${ui.panel}`}>
-            <h3 className="font-display text-lg font-bold text-[#111A14]">Unit Settings</h3>
+            <h3 className="font-display text-lg font-bold text-ssf-ink">Unit Settings</h3>
             <div>
               <label htmlFor="set-name" className={ui.label}>
                 Unit Name
@@ -1223,7 +1223,7 @@ export function UnitAdminPage() {
                     onClick={() => setSColour(c.value)}
                     aria-label={c.name}
                     className={`h-8 w-8 rounded-full border-2 ${
-                      sColour === c.value ? 'scale-110 border-[#111A14]' : 'border-transparent'
+                      sColour === c.value ? 'scale-110 border-ssf-ink' : 'border-transparent'
                     }`}
                     style={{ backgroundColor: c.value }}
                     title={c.name}
@@ -1245,8 +1245,8 @@ export function UnitAdminPage() {
 
         {tab === 'settings' && (
           <div className={`max-w-2xl space-y-3 p-6 ${ui.panel}`}>
-            <h3 className="font-display text-base font-bold text-[#111A14]">SSF Hub Directory</h3>
-            <p className="text-sm text-[#4E5D53]">
+            <h3 className="font-display text-base font-bold text-ssf-ink">SSF Hub Directory</h3>
+            <p className="text-sm text-ssf-muted">
               Need to check other autonomous SSF units across Kerala? Browse the public unit directory without changing
               your home dashboard.
             </p>

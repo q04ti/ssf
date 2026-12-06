@@ -94,10 +94,10 @@ export function DashboardPage() {
     <main className="mx-auto max-w-6xl space-y-12 px-4 py-10">
       <div className={`flex flex-wrap items-center justify-between gap-4 ${ui.sectionHeader} pb-6`}>
         <div>
-          <h1 className="font-display break-words text-[30px] font-extrabold text-[#111A14]">
+          <h1 className="font-display break-words text-[30px] font-bold text-ssf-ink">
             Welcome, {user?.full_name}
           </h1>
-          <p className="mt-1 text-[15px] text-[#4E5D53]">
+          <p className="mt-1 text-[15px] text-ssf-muted">
             {primaryUnit
               ? `${primaryUnit.name} updates, programs, verified points, and certificates.`
               : 'Track your unit, upcoming RSVPs, verified points, badges, and certificates.'}
@@ -128,27 +128,27 @@ export function DashboardPage() {
       {/* Submitted Units Status (pending / rejected only; approved appears in My Unit below) */}
       {data.createdUnits.some((u) => u.status !== 'approved') && (
         <section>
-          <h2 className="font-display text-xl font-extrabold text-[#111A14]">Unit Submissions</h2>
-          <div className={`mt-3 ${ui.dividerList} border-y border-[#E7ECE8]`}>
+          <h2 className="font-display text-xl font-bold text-ssf-ink">Unit Submissions</h2>
+          <div className={`mt-3 ${ui.dividerList} border-y border-ssf-divider`}>
             {data.createdUnits
               .filter((u) => u.status !== 'approved')
               .map((u) => (
                 <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <div>
-                    <p className="font-bold text-[#111A14]">{u.name}</p>
-                    <p className="text-xs text-[#4E5D53]">
+                    <p className="font-bold text-ssf-ink">{u.name}</p>
+                    <p className="text-xs text-ssf-muted">
                       /u/{u.slug}, {u.district}
                     </p>
                     {u.status === 'rejected' && u.rejection_reason && (
-                      <p className="mt-1 text-xs font-medium text-[#992B2B]">Reason: {u.rejection_reason}</p>
+                      <p className="mt-1 text-xs font-medium text-ssf-danger">Reason: {u.rejection_reason}</p>
                     )}
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <span className="rounded-full border border-[#DEC88D] bg-[#FBF7EB] px-3 py-1 text-xs font-bold uppercase text-[#705412]">
+                    <span className="rounded-full border border-ssf-amber-border bg-ssf-amber-bg px-3 py-1 text-xs font-bold uppercase text-ssf-amber-text">
                       {u.status}
                     </span>
                     {u.status === 'rejected' && !hasUnit && (
-                      <Link to="/create-unit" className="text-xs font-semibold text-[#1B4D3E] hover:underline">
+                      <Link to="/create-unit" className="text-xs font-semibold text-ssf-green hover:underline">
                         Edit and Resubmit
                       </Link>
                     )}
@@ -160,20 +160,20 @@ export function DashboardPage() {
       )}
 
       {actionError && (
-        <div role="alert" className="rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]">
+        <div role="alert" className="rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
           {actionError}
         </div>
       )}
 
       {/* Pending Join Request Banner */}
       {!approvedMembership && pendingMembership && (
-        <section className="rounded-[12px] border border-[#DEC88D] bg-[#FBF7EB] p-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#705412]">Join Request Pending</p>
-          <h2 className="font-display mt-1 text-xl font-extrabold text-[#111A14]">
+        <section className="rounded-[16px] border border-ssf-amber-border bg-ssf-amber-bg p-6">
+          <p className="text-xs font-bold uppercase tracking-wider text-ssf-amber-text">Join Request Pending</p>
+          <h2 className="font-display mt-1 text-xl font-bold text-ssf-ink">
             Waiting for approval from {pendingMembership.unit.name}
           </h2>
-          <p className="mt-1.5 text-sm text-[#4E5D53]">
-            Your request to join <strong className="text-[#111A14]">{pendingMembership.unit.name}</strong> has been sent
+          <p className="mt-1.5 text-sm text-ssf-muted">
+            Your request to join <strong className="text-ssf-ink">{pendingMembership.unit.name}</strong> has been sent
             to its Unit Admin. Once approved, your unit updates, programs, and points will appear here.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -195,7 +195,7 @@ export function DashboardPage() {
       {/* My Unit Summary */}
       {approvedMembership ? (
         <section>
-          <h2 className="font-display text-[26px] font-extrabold text-[#111A14]">My Unit and Points</h2>
+          <h2 className="font-display text-[26px] font-bold text-ssf-ink">My Unit and Points</h2>
           <div className="mt-5 grid gap-8 lg:grid-cols-12">
             {/* Unit Card */}
             <div className={`${ui.panel} p-6 lg:col-span-5`}>
@@ -203,11 +203,11 @@ export function DashboardPage() {
                 <div>
                   <Link
                     to={`/u/${approvedMembership.unit.slug}`}
-                    className="font-display text-xl font-extrabold text-[#111A14] hover:text-[#1B4D3E]"
+                    className="font-display text-xl font-bold text-ssf-ink hover:text-ssf-green"
                   >
                     {approvedMembership.unit.name}
                   </Link>
-                  <p className="mt-0.5 text-xs text-[#4E5D53]">
+                  <p className="mt-0.5 text-xs text-ssf-muted">
                     {approvedMembership.unit.district},{' '}
                     <span className="capitalize">{approvedMembership.role}</span>
                   </p>
@@ -215,20 +215,20 @@ export function DashboardPage() {
                 <LevelBadge level={approvedMembership.level} />
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-y border-[#E7ECE8] py-4">
+              <div className="mt-5 flex items-center justify-between border-y border-ssf-divider py-4">
                 <div>
-                  <p className="font-display text-3xl font-extrabold tabular-nums text-[#1B4D3E]">
+                  <p className="font-display text-3xl font-bold tabular-nums text-ssf-green">
                     {approvedMembership.total_points}
                   </p>
-                  <p className="text-xs font-medium text-[#4E5D53]">Verified Points</p>
+                  <p className="text-xs font-medium text-ssf-muted">Verified Points</p>
                 </div>
-                <Trophy className="h-7 w-7 text-[#1B4D3E]" aria-hidden="true" />
+                <Trophy className="h-7 w-7 text-ssf-green" aria-hidden="true" />
               </div>
 
               <div className="mt-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#4E5D53]">My Badges</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-ssf-muted">My Badges</p>
                 {approvedMembership.badges.length === 0 ? (
-                  <p className="mt-1.5 text-xs text-[#4E5D53]">Attend your first program to earn a badge.</p>
+                  <p className="mt-1.5 text-xs text-ssf-muted">Attend your first program to earn a badge.</p>
                 ) : (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {approvedMembership.badges.map((b) => (
@@ -238,7 +238,7 @@ export function DashboardPage() {
                 )}
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#E7ECE8] pt-4">
+              <div className="mt-5 flex flex-wrap gap-2.5 border-t border-ssf-divider pt-4">
                 <Link to={`/u/${approvedMembership.unit.slug}`} className={ui.btnSecondary}>
                   Unit Hub
                 </Link>
@@ -251,7 +251,7 @@ export function DashboardPage() {
                 {(approvedMembership.level === 'Silver' || approvedMembership.level === 'Gold') && (
                   <Link
                     to={`/certificate/${approvedMembership.unit.slug}`}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[#DEC88D] bg-[#FBF7EB] px-4 py-2 text-xs font-semibold text-[#705412] hover:border-[#705412]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-ssf-amber-border bg-ssf-amber-bg px-4 py-2 text-xs font-semibold text-ssf-amber-text hover:border-ssf-amber-text"
                   >
                     <FileBadge className="h-3.5 w-3.5" aria-hidden="true" />
                     Download {approvedMembership.level} Certificate
@@ -272,40 +272,40 @@ export function DashboardPage() {
             <div className="space-y-8 lg:col-span-7">
               <div>
                 <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
-                  <h3 className="font-display text-lg font-extrabold text-[#111A14]">
+                  <h3 className="font-display text-lg font-bold text-ssf-ink">
                     Upcoming at {approvedMembership.unit.name}
                   </h3>
                   <Link
                     to={`/u/${approvedMembership.unit.slug}/programs`}
-                    className="text-xs font-semibold text-[#1B4D3E] hover:underline"
+                    className="text-xs font-semibold text-ssf-green hover:underline"
                   >
                     All programs
                   </Link>
                 </div>
                 {unitPrograms.length === 0 ? (
-                  <p className="mt-3 text-sm text-[#4E5D53]">No upcoming programs posted yet.</p>
+                  <p className="mt-3 text-sm text-ssf-muted">No upcoming programs posted yet.</p>
                 ) : (
                   <div className={ui.dividerList}>
                     {unitPrograms.map((p) => (
                       <Link
                         key={p.id}
                         to={`/u/${approvedMembership.unit.slug}/programs/${p.id}`}
-                        className="flex items-center justify-between gap-3 py-3.5 transition-colors hover:bg-[#F7F9F7] sm:px-2"
+                        className="flex items-center justify-between gap-3 py-3.5 transition-colors hover:bg-ssf-subtle sm:px-2"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[#111A14]">{p.title}</p>
-                          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4E5D53]">
+                          <p className="truncate text-sm font-bold text-ssf-ink">{p.title}</p>
+                          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ssf-muted">
                             <span className="inline-flex items-center gap-1">
-                              <Calendar className="h-3 w-3 text-[#1B4D3E]" aria-hidden="true" />
+                              <Calendar className="h-3 w-3 text-ssf-green" aria-hidden="true" />
                               {formatDate(p.date)}, {formatTime(p.start_time)}
                             </span>
                             <span className="inline-flex items-center gap-1">
-                              <MapPin className="h-3 w-3 text-[#1B4D3E]" aria-hidden="true" />
+                              <MapPin className="h-3 w-3 text-ssf-green" aria-hidden="true" />
                               {p.venue}
                             </span>
                           </p>
                         </div>
-                        <span className="shrink-0 text-xs font-bold text-[#1B4D3E]">
+                        <span className="shrink-0 text-xs font-bold text-ssf-green">
                           {p.user_rsvp_status === 'going' ? 'Going' : 'RSVP'}
                         </span>
                       </Link>
@@ -317,21 +317,21 @@ export function DashboardPage() {
               {(unitUpdates.length > 0 || unitCirculars.length > 0) && (
                 <div className="grid gap-6 sm:grid-cols-2">
                   <div>
-                    <h3 className={`font-display text-base font-extrabold text-[#111A14] ${ui.sectionHeader}`}>
+                    <h3 className={`font-display text-base font-bold text-ssf-ink ${ui.sectionHeader}`}>
                       Unit Updates
                     </h3>
                     {unitUpdates.length === 0 ? (
-                      <p className="mt-3 text-xs text-[#4E5D53]">No updates posted yet.</p>
+                      <p className="mt-3 text-xs text-ssf-muted">No updates posted yet.</p>
                     ) : (
                       <div className={ui.dividerList}>
                         {unitUpdates.map((u) => (
                           <div key={u.id} className="py-3">
-                            <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
+                            <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                               <Megaphone className="h-3 w-3" aria-hidden="true" />
                               {u.update_type}
                             </p>
-                            <p className="mt-0.5 text-sm font-bold text-[#111A14]">{u.title}</p>
-                            <p className="mt-0.5 line-clamp-2 text-xs text-[#4E5D53]">{u.body}</p>
+                            <p className="mt-0.5 text-sm font-bold text-ssf-ink">{u.title}</p>
+                            <p className="mt-0.5 line-clamp-2 text-xs text-ssf-muted">{u.body}</p>
                           </div>
                         ))}
                       </div>
@@ -340,30 +340,30 @@ export function DashboardPage() {
 
                   <div>
                     <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
-                      <h3 className="font-display text-base font-extrabold text-[#111A14]">Latest Circulars</h3>
+                      <h3 className="font-display text-base font-bold text-ssf-ink">Latest Circulars</h3>
                       <Link
                         to={`/u/${approvedMembership.unit.slug}/circulars`}
-                        className="text-xs font-semibold text-[#1B4D3E] hover:underline"
+                        className="text-xs font-semibold text-ssf-green hover:underline"
                       >
                         All circulars
                       </Link>
                     </div>
                     {unitCirculars.length === 0 ? (
-                      <p className="mt-3 text-xs text-[#4E5D53]">No circulars published yet.</p>
+                      <p className="mt-3 text-xs text-ssf-muted">No circulars published yet.</p>
                     ) : (
                       <div className={ui.dividerList}>
                         {unitCirculars.map((c) => (
                           <Link
                             key={c.id}
                             to={`/u/${approvedMembership.unit.slug}/circulars`}
-                            className="block py-3 hover:bg-[#F7F9F7]"
+                            className="block py-3 hover:bg-ssf-subtle"
                           >
-                            <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
+                            <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                               <FileText className="h-3 w-3" aria-hidden="true" />
                               {c.category}
                             </p>
-                            <p className="mt-0.5 text-sm font-bold text-[#111A14]">{c.title}</p>
-                            <p className="mt-0.5 text-[11px] text-[#4E5D53]">{formatDate(c.published_at)}</p>
+                            <p className="mt-0.5 text-sm font-bold text-ssf-ink">{c.title}</p>
+                            <p className="mt-0.5 text-[11px] text-ssf-muted">{formatDate(c.published_at)}</p>
                           </Link>
                         ))}
                       </div>
@@ -376,7 +376,7 @@ export function DashboardPage() {
         </section>
       ) : !pendingMembership ? (
         <section>
-          <h2 className="font-display text-[26px] font-extrabold text-[#111A14]">My Unit and Points</h2>
+          <h2 className="font-display text-[26px] font-bold text-ssf-ink">My Unit and Points</h2>
           <div className="mt-4">
             <EmptyState
               title="You have not joined a unit yet"
@@ -397,27 +397,27 @@ export function DashboardPage() {
       ) : null}
 
       {/* Open Two-Column Split for RSVPs & Attendance */}
-      <div className="grid gap-10 border-t border-[#E7ECE8] pt-10 lg:grid-cols-2">
+      <div className="grid gap-10 border-t border-ssf-divider pt-10 lg:grid-cols-2">
         <section>
-          <h2 className="font-display text-xl font-extrabold text-[#111A14]">My Upcoming RSVPs</h2>
+          <h2 className="font-display text-xl font-bold text-ssf-ink">My Upcoming RSVPs</h2>
           {data.rsvps.length === 0 ? (
-            <p className="mt-3 text-sm text-[#4E5D53]">No active RSVPs yet.</p>
+            <p className="mt-3 text-sm text-ssf-muted">No active RSVPs yet.</p>
           ) : (
-            <div className={`mt-3 ${ui.dividerList} border-y border-[#E7ECE8]`}>
+            <div className={`mt-3 ${ui.dividerList} border-y border-ssf-divider`}>
               {data.rsvps.map(({ program, unit }) =>
                 program && unit ? (
                   <Link
                     key={program.id}
                     to={`/u/${unit.slug}/programs/${program.id}`}
-                    className="flex items-center justify-between py-3.5 transition-colors hover:bg-[#F7F9F7]"
+                    className="flex items-center justify-between py-3.5 transition-colors hover:bg-ssf-subtle"
                   >
                     <div>
-                      <p className="text-sm font-bold text-[#111A14]">{program.title}</p>
-                      <p className="text-xs text-[#4E5D53]">
+                      <p className="text-sm font-bold text-ssf-ink">{program.title}</p>
+                      <p className="text-xs text-ssf-muted">
                         {unit.name}, {formatDate(program.date)} at {formatTime(program.start_time)}
                       </p>
                     </div>
-                    <span className="text-xs font-bold text-[#1B4D3E]">Going</span>
+                    <span className="text-xs font-bold text-ssf-green">Going</span>
                   </Link>
                 ) : null
               )}
@@ -426,21 +426,21 @@ export function DashboardPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-xl font-extrabold text-[#111A14]">My Attendance History</h2>
+          <h2 className="font-display text-xl font-bold text-ssf-ink">My Attendance History</h2>
           {data.attendanceHistory.length === 0 ? (
-            <p className="mt-3 text-sm text-[#4E5D53]">No confirmed attendances yet.</p>
+            <p className="mt-3 text-sm text-ssf-muted">No confirmed attendances yet.</p>
           ) : (
-            <div className={`mt-3 ${ui.dividerList} border-y border-[#E7ECE8]`}>
+            <div className={`mt-3 ${ui.dividerList} border-y border-ssf-divider`}>
               {data.attendanceHistory.map(({ attendance, program, unit }) =>
                 program && unit ? (
                   <div key={attendance.id} className="flex items-center justify-between py-3.5">
                     <div>
-                      <p className="text-sm font-bold text-[#111A14]">{program.title}</p>
-                      <p className="text-xs text-[#4E5D53]">
+                      <p className="text-sm font-bold text-ssf-ink">{program.title}</p>
+                      <p className="text-xs text-ssf-muted">
                         {unit.name}, {formatDate(program.date)}
                       </p>
                     </div>
-                    <span className="text-xs font-semibold text-[#1B4D3E]">Verified</span>
+                    <span className="text-xs font-semibold text-ssf-green">Verified</span>
                   </div>
                 ) : null
               )}
@@ -450,18 +450,18 @@ export function DashboardPage() {
       </div>
 
       {/* My Points Log */}
-      <section className="border-t border-[#E7ECE8] pt-10">
+      <section className="border-t border-ssf-divider pt-10">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-xl font-extrabold text-[#111A14]">My Points History</h2>
-          <span className="text-xs text-[#4E5D53]">Points are awarded only by Unit Admins.</span>
+          <h2 className="font-display text-xl font-bold text-ssf-ink">My Points History</h2>
+          <span className="text-xs text-ssf-muted">Points are awarded only by Unit Admins.</span>
         </div>
 
         {data.pointsHistory.length === 0 ? (
-          <p className="mt-3 text-sm text-[#4E5D53]">No points recorded yet.</p>
+          <p className="mt-3 text-sm text-ssf-muted">No points recorded yet.</p>
         ) : (
           <div className={`mt-4 overflow-x-auto ${ui.panel}`}>
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E7ECE8] bg-white text-xs uppercase text-[#4E5D53]">
+              <thead className="border-b border-ssf-divider bg-ssf-card text-xs uppercase text-ssf-muted">
                 <tr>
                   <th className="px-4 py-3.5">Date</th>
                   <th className="px-4 py-3.5">Unit</th>
@@ -472,12 +472,12 @@ export function DashboardPage() {
               </thead>
               <tbody className={ui.dividerList}>
                 {data.pointsHistory.map((log) => (
-                  <tr key={log.id} className="transition-colors hover:bg-[#F7F9F7]">
-                    <td className="px-4 py-3.5 text-xs text-[#4E5D53]">{formatDate(log.created_at)}</td>
-                    <td className="px-4 py-3.5 text-xs font-medium text-[#111A14]">{log.unit_name}</td>
-                    <td className="px-4 py-3.5 text-xs text-[#111A14]">{log.reason}</td>
-                    <td className="px-4 py-3.5 text-xs capitalize text-[#4E5D53]">{log.source_type}</td>
-                    <td className="font-display px-4 py-3.5 text-right text-sm font-bold tabular-nums text-[#1B4D3E]">
+                  <tr key={log.id} className="transition-colors hover:bg-ssf-subtle">
+                    <td className="px-4 py-3.5 text-xs text-ssf-muted">{formatDate(log.created_at)}</td>
+                    <td className="px-4 py-3.5 text-xs font-medium text-ssf-ink">{log.unit_name}</td>
+                    <td className="px-4 py-3.5 text-xs text-ssf-ink">{log.reason}</td>
+                    <td className="px-4 py-3.5 text-xs capitalize text-ssf-muted">{log.source_type}</td>
+                    <td className="font-display px-4 py-3.5 text-right text-sm font-bold tabular-nums text-ssf-green">
                       +{log.points}
                     </td>
                   </tr>
@@ -489,18 +489,18 @@ export function DashboardPage() {
       </section>
 
       {/* Account & Hub Directory Settings */}
-      <section className="flex flex-col justify-between gap-4 border-t border-[#E7ECE8] pt-8 sm:flex-row sm:items-center">
+      <section className="flex flex-col justify-between gap-4 border-t border-ssf-divider pt-8 sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-2 text-sm font-bold text-[#111A14]">
-            <Award className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-sm font-bold text-ssf-ink">
+            <Award className="h-4 w-4 text-ssf-green" aria-hidden="true" />
             Account &amp; SSF Hub Directory
           </div>
-          <p className="mt-1 text-xs text-[#4E5D53]">
+          <p className="mt-1 text-xs text-ssf-muted">
             One person can belong to one SSF unit. Need to look up another unit&apos;s public page in Kerala?
           </p>
         </div>
         <Link to="/units" className={`${ui.btnSecondary} shrink-0 text-xs`}>
-          <Compass className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
+          <Compass className="h-4 w-4 text-ssf-green" aria-hidden="true" />
           Browse all SSF units
         </Link>
       </section>

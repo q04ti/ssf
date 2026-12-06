@@ -103,7 +103,7 @@ export function UnitHomePage() {
     return (
       <main className="mx-auto max-w-xl px-4 py-12">
         <ErrorNotice message={error || 'Unit not found.'} onRetry={() => void reload()} />
-        <Link to="/" className="mt-4 inline-block text-sm font-semibold text-[#1B4D3E] hover:underline">
+        <Link to="/" className="mt-4 inline-block text-sm font-semibold text-ssf-green hover:underline">
           Back to all units
         </Link>
       </main>
@@ -121,14 +121,14 @@ export function UnitHomePage() {
             <div className={`${ui.panel} p-6`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#1B4D3E]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-ssf-green">
                     Member of the Month
                   </p>
-                  <p className="mt-1 break-words text-xl font-extrabold text-[#111A14]">
+                  <p className="mt-1 break-words text-xl font-extrabold text-ssf-ink">
                     {memberOfMonth.display_name}
                   </p>
-                  <p className="mt-0.5 text-sm text-[#4E5D53]">
-                    <span className="font-semibold tabular-nums text-[#1B4D3E]">{memberOfMonth.points} pts</span> this
+                  <p className="mt-0.5 text-sm text-ssf-muted">
+                    <span className="font-semibold tabular-nums text-ssf-green">{memberOfMonth.points} pts</span> this
                     month across {memberOfMonth.programs_attended} attended programs
                   </p>
                 </div>
@@ -140,43 +140,43 @@ export function UnitHomePage() {
           {/* Upcoming Programs */}
           <section>
             <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
-              <h2 className="font-display text-xl font-extrabold text-[#111A14]">Upcoming Programs</h2>
+              <h2 className="font-display text-xl font-bold text-ssf-ink">Upcoming Programs</h2>
               <Link
                 to={`/u/${unit.slug}/programs`}
-                className="text-xs font-semibold text-[#1B4D3E] hover:underline"
+                className="text-xs font-semibold text-ssf-green hover:underline"
               >
                 View all
               </Link>
             </div>
             {upcomingPrograms.length === 0 ? (
-              <p className="mt-4 text-sm text-[#4E5D53]">No upcoming programs posted yet.</p>
+              <p className="mt-4 text-sm text-ssf-muted">No upcoming programs posted yet.</p>
             ) : (
               <div className={ui.dividerList}>
                 {upcomingPrograms.map((p) => (
                   <Link
                     key={p.id}
                     to={`/u/${unit.slug}/programs/${p.id}`}
-                    className="flex flex-col justify-between gap-3 py-4 transition-colors hover:bg-[#F7F9F7] sm:flex-row sm:items-center sm:px-2"
+                    className="flex flex-col justify-between gap-3 py-4 transition-colors hover:bg-ssf-subtle sm:flex-row sm:items-center sm:px-2"
                   >
                     <div className="min-w-0">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                         {p.category}
                       </span>
-                      <h3 className="mt-0.5 break-words text-base font-bold text-[#111A14]">{p.title}</h3>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4E5D53]">
+                      <h3 className="mt-0.5 break-words text-base font-bold text-ssf-ink">{p.title}</h3>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ssf-muted">
                         <span className="inline-flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
+                          <Calendar className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                           {formatDate(p.date)}, {formatTime(p.start_time)}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
+                          <MapPin className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                           {p.venue}
                         </span>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-4">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-[#4E5D53]">
-                        <Users className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-ssf-muted">
+                        <Users className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                         {p.rsvp_count ?? 0} going
                       </span>
                       <span className={ui.btnPrimary}>Open</span>
@@ -189,7 +189,7 @@ export function UnitHomePage() {
 
           {/* Unit Feed / Timeline */}
           <section>
-            <h2 className={`font-display text-xl font-extrabold text-[#111A14] ${ui.sectionHeader}`}>
+            <h2 className={`font-display text-xl font-bold text-ssf-ink ${ui.sectionHeader}`}>
               Unit Feed and Timeline
             </h2>
             {feedItems.length === 0 ? (
@@ -207,7 +207,7 @@ export function UnitHomePage() {
                   return (
                     <article key={item.id} className="py-6">
                       {item.imageUrl && (
-                        <div className="mb-4 aspect-[16/9] overflow-hidden rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7]">
+                        <div className="mb-4 aspect-[16/9] overflow-hidden rounded-[12px] border border-ssf-border bg-ssf-subtle">
                           <img
                             src={item.imageUrl}
                             alt={item.title}
@@ -217,20 +217,20 @@ export function UnitHomePage() {
                         </div>
                       )}
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                           <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                           {item.tag}
                         </span>
-                        <span className="text-xs text-[#4E5D53]">{item.subtitle}</span>
+                        <span className="text-xs text-ssf-muted">{item.subtitle}</span>
                       </div>
-                      <h3 className="mt-2 break-words text-lg font-bold text-[#111A14]">{item.title}</h3>
-                      <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-[#4E5D53]">
+                      <h3 className="mt-2 break-words text-lg font-bold text-ssf-ink">{item.title}</h3>
+                      <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
                         {item.body}
                       </p>
                       {item.href && (
                         <Link
                           to={item.href}
-                          className="mt-3 inline-block text-xs font-semibold text-[#1B4D3E] hover:underline"
+                          className="mt-3 inline-block text-xs font-semibold text-ssf-green hover:underline"
                         >
                           View details
                         </Link>
@@ -247,10 +247,10 @@ export function UnitHomePage() {
         <aside className="space-y-8 lg:col-span-4">
           <section className={`${ui.panel} p-6`}>
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-extrabold text-[#111A14]">Monthly Top 5</h2>
+              <h2 className="font-display text-lg font-bold text-ssf-ink">Monthly Top 5</h2>
               <Link
                 to={`/u/${unit.slug}/leaderboard`}
-                className="text-xs font-semibold text-[#1B4D3E] hover:underline"
+                className="text-xs font-semibold text-ssf-green hover:underline"
               >
                 Full board
               </Link>
@@ -261,39 +261,39 @@ export function UnitHomePage() {
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={`font-display w-7 shrink-0 tabular-nums ${
-                        entry.rank === 1 ? 'text-lg font-extrabold text-[#1B4D3E]' : 'text-sm font-bold text-[#4E5D53]'
+                        entry.rank === 1 ? 'text-lg font-extrabold text-ssf-green' : 'text-sm font-bold text-ssf-muted'
                       }`}
                     >
                       #{entry.rank}
                     </span>
                     <div className="min-w-0">
-                      <p className={`truncate text-[#111A14] ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
+                      <p className={`truncate text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
                         {entry.display_name}
                       </p>
-                      <p className="text-[11px] text-[#4E5D53]">{entry.level}</p>
+                      <p className="text-[11px] text-ssf-muted">{entry.level}</p>
                     </div>
                   </div>
-                  <span className="font-display shrink-0 text-sm font-extrabold tabular-nums text-[#1B4D3E]">
+                  <span className="font-display shrink-0 text-sm font-bold tabular-nums text-ssf-green">
                     {entry.points} pts
                   </span>
                 </div>
               ))}
               {leaderboard.length === 0 && (
-                <p className="py-3 text-sm text-[#4E5D53]">No points recorded this month yet.</p>
+                <p className="py-3 text-sm text-ssf-muted">No points recorded this month yet.</p>
               )}
             </div>
           </section>
 
-          <section className="border-t border-[#E7ECE8] pt-6">
-            <h2 className="font-display text-lg font-extrabold text-[#111A14]">About {unit.name}</h2>
-            <p className="mt-2.5 break-words text-[15px] leading-relaxed text-[#4E5D53]">{unit.description}</p>
-            <div className="mt-4 space-y-1.5 text-xs text-[#4E5D53]">
+          <section className="border-t border-ssf-divider pt-6">
+            <h2 className="font-display text-lg font-bold text-ssf-ink">About {unit.name}</h2>
+            <p className="mt-2.5 break-words text-[15px] leading-relaxed text-ssf-muted">{unit.description}</p>
+            <div className="mt-4 space-y-1.5 text-xs text-ssf-muted">
               <p>
-                <strong className="text-[#111A14]">District:</strong> {unit.district}
+                <strong className="text-ssf-ink">District:</strong> {unit.district}
               </p>
               {unit.division && (
                 <p>
-                  <strong className="text-[#111A14]">Division / Sector:</strong> {unit.division}
+                  <strong className="text-ssf-ink">Division / Sector:</strong> {unit.division}
                 </p>
               )}
               {unit.whatsapp_number && (
@@ -309,27 +309,27 @@ export function UnitHomePage() {
             </div>
           </section>
 
-          <section className="border-t border-[#E7ECE8] pt-6">
-            <h2 className="font-display text-base font-extrabold text-[#111A14]">How Points Work</h2>
-            <ul className="mt-3 space-y-2 text-xs text-[#4E5D53]">
+          <section className="border-t border-ssf-divider pt-6">
+            <h2 className="font-display text-base font-bold text-ssf-ink">How Points Work</h2>
+            <ul className="mt-3 space-y-2 text-xs text-ssf-muted">
               <li className="flex justify-between">
                 <span>Attend a program</span>
-                <strong className="tabular-nums text-[#111A14]">+10 pts</strong>
+                <strong className="tabular-nums text-ssf-ink">+10 pts</strong>
               </li>
               <li className="flex justify-between">
                 <span>RSVP and attend</span>
-                <strong className="tabular-nums text-[#111A14]">+5 bonus pts</strong>
+                <strong className="tabular-nums text-ssf-ink">+5 bonus pts</strong>
               </li>
               <li className="flex justify-between">
                 <span>Volunteer or help organise</span>
-                <strong className="tabular-nums text-[#111A14]">+20 pts</strong>
+                <strong className="tabular-nums text-ssf-ink">+20 pts</strong>
               </li>
               <li className="flex justify-between">
                 <span>Lead, win, or perform</span>
-                <strong className="tabular-nums text-[#111A14]">+30 pts</strong>
+                <strong className="tabular-nums text-ssf-ink">+30 pts</strong>
               </li>
             </ul>
-            <p className="mt-3 text-[11px] leading-relaxed text-[#4E5D53]">
+            <p className="mt-3 text-[11px] leading-relaxed text-ssf-muted">
               Reach 150 points for a Silver certificate or 300 points for Gold priority seats and certificate.
             </p>
           </section>

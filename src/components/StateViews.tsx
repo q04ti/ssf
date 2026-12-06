@@ -1,6 +1,7 @@
 import { WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ui } from '../lib/ui';
+import { MotifCluster } from './Motifs';
 
 export function OfflineBanner() {
   const [offline, setOffline] = useState(() =>
@@ -24,7 +25,7 @@ export function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="no-print border-b border-[#E5C9C5] bg-[#FDF7F7] px-4 py-2 text-center text-xs font-medium text-[#992B2B]"
+      className="no-print border-b border-ssf-danger-border bg-ssf-danger-bg px-4 py-2 text-center text-xs font-medium text-ssf-danger"
     >
       <span className="inline-flex items-center gap-1.5">
         <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -44,10 +45,10 @@ export function ErrorNotice({
   return (
     <div
       role="alert"
-      className="rounded-[12px] border border-[#E5C9C5] bg-white p-5 text-sm text-[#992B2B]"
+      className="rounded-[16px] border border-ssf-danger-border bg-ssf-danger-bg p-5 text-sm text-ssf-danger"
     >
       <p className="font-semibold">Something went wrong</p>
-      <p className="mt-1 text-xs leading-relaxed text-[#4E5D53]">{message}</p>
+      <p className="mt-1 text-xs leading-relaxed text-ssf-muted">{message}</p>
       {onRetry && (
         <button type="button" onClick={onRetry} className={`${ui.btnSecondary} mt-3 text-xs`}>
           Try again
@@ -67,9 +68,10 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[12px] border border-[#DCE3DD] bg-white p-8 text-center">
-      <p className="text-sm font-bold text-[#111A14]">{title}</p>
-      <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#4E5D53]">{description}</p>
+    <div className="rounded-[16px] border border-dashed border-ssf-line-strong bg-ssf-card/70 px-6 py-10 text-center">
+      <MotifCluster className="mb-4" />
+      <p className="font-display text-lg font-bold text-ssf-ink">{title}</p>
+      <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-ssf-muted">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -78,10 +80,10 @@ export function EmptyState({
 export function PageSkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-10" aria-busy="true" aria-label="Loading content">
-      <div className="h-8 w-56 rounded-lg bg-[#EDF1EE]" />
+      <div className="h-8 w-56 rounded-lg bg-ssf-skeleton" />
       <div className="space-y-3">
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="h-20 rounded-[12px] border border-[#E7ECE8] bg-[#F7F9F7]" />
+          <div key={i} className="h-20 rounded-[16px] border border-ssf-divider bg-ssf-subtle" />
         ))}
       </div>
     </div>
