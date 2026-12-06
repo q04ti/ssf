@@ -22,6 +22,7 @@ import { UnitHomePage } from './pages/unit/UnitHomePage';
 import { UnitLeaderboardPage } from './pages/unit/UnitLeaderboardPage';
 import { UnitMembersPage } from './pages/unit/UnitMembersPage';
 import { UnitProgramDetailPage } from './pages/unit/UnitProgramDetailPage';
+import { SiteLogo } from './components/SiteLogo';
 import { UnitProgramsPage } from './pages/unit/UnitProgramsPage';
 
 function SubdomainVerifiedRedirect({ slug }: { slug: string }) {
@@ -66,18 +67,16 @@ export function App() {
     <BrowserRouter>
       <ScrollToTop />
       <AuthProvider>
-        <div className="relative min-h-screen bg-ssf-cream text-ssf-muted">
-          <div className="ssf-ambient" aria-hidden="true" />
-          <div className="ssf-noise-overlay" aria-hidden="true" />
+        <div className="relative flex min-h-screen flex-col bg-white text-ssf-muted">
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[12px] focus:bg-ssf-green focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ssf-green focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
           >
             Skip to main content
           </a>
           <OfflineBanner />
           <Navbar />
-          <div id="main-content" tabIndex={-1} className="relative z-[1]">
+          <div id="main-content" tabIndex={-1} className="flex-1">
             <Routes>
               <Route path="/" element={<RootRoute />} />
               <Route path="/units" element={<HomePage />} />
@@ -139,6 +138,12 @@ export function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
+          <footer className="no-print mt-16 border-t border-ssf-border bg-white">
+            <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+              <SiteLogo size="sm" />
+              <p className="text-xs text-ssf-muted">Sunni Students Federation, Kerala</p>
+            </div>
+          </footer>
         </div>
       </AuthProvider>
     </BrowserRouter>

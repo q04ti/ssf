@@ -30,7 +30,7 @@ export function UnitMembersPage() {
         title="Unit Members"
         subtitle="First names, levels, and badges only. Phone numbers and emails are always kept private."
         actions={
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFCF6]/90 px-3.5 py-1.5 text-xs font-semibold text-ssf-green shadow-md">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-ssf-green ">
           <ShieldCheck className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
           Privacy Protected
         </span>
@@ -47,7 +47,7 @@ export function UnitMembersPage() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {members.map((m, idx) => (
-            <div key={m.user_id} className={`flex flex-col justify-between gap-2 sm:flex-row sm:items-center ${["bg-[#E3EDDD]","bg-[#FBE3D0]","bg-[#FBEBC0]","bg-[#F9DDDA]"][idx % 4]} rounded-[20px] p-4`}>
+            <div key={m.user_id} className={`flex flex-col justify-between gap-2 sm:flex-row sm:items-center ${["bg-ssf-green-tint","bg-ssf-blue-tint","bg-ssf-subtle","bg-ssf-subtle"][idx % 4]} rounded-xl p-4`}>
               <div className="flex items-center gap-3">
                 <p className="text-base font-bold text-ssf-ink">{m.first_name}</p>
                 <LevelBadge level={m.level} />

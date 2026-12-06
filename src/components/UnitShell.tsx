@@ -14,7 +14,6 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { ui } from '../lib/ui';
-import { BannerArt } from './Motifs';
 import type { UnitSummary } from '../types';
 
 interface UnitShellProps {
@@ -74,35 +73,18 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-ssf-cream pb-16">
-      <section className="ssf-grain relative overflow-hidden bg-[#F3E4D3]">
-        <div aria-hidden="true" className="absolute inset-0">
-          <BannerArt variant="ribbon" />
-        </div>
-        <div className="relative mx-auto max-w-6xl px-4 pb-1 pt-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="min-h-screen bg-white pb-16">
+      <section className="border-b border-ssf-border bg-white">
+        <div className="mx-auto max-w-6xl px-4 pt-10">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4 sm:items-center">
-              {unit.logo_url ? (
-                <img
-                  src={unit.logo_url}
-                  alt={`${unit.name} logo`}
-                  width={56}
-                  height={56}
-                  className="h-14 w-14 shrink-0 rounded-[20px] object-cover ring-2 ring-white"
-                />
-              ) : (
-                <div className="font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-[20px] bg-ssf-green text-lg ring-2 ring-white font-bold text-white">
-                  {unit.name.slice(0, 2).toUpperCase()}
-                </div>
-              )}
-
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="font-display break-words text-2xl font-bold text-ssf-ink sm:text-4xl">
+                  <h1 className="break-words text-2xl font-bold text-ssf-ink sm:text-4xl">
                     {unit.name}
                   </h1>
                   {unit.status !== 'approved' && (
-                    <span className="rounded-full border border-ssf-amber-border bg-ssf-amber-bg px-2.5 py-0.5 text-xs font-semibold text-ssf-amber-text">
+                    <span className="rounded-full border border-ssf-blue-border bg-ssf-blue-tint px-2.5 py-0.5 text-xs font-semibold text-ssf-blue-dark">
                       {unit.status.toUpperCase()}
                     </span>
                   )}
@@ -136,14 +118,14 @@ export function UnitShell({ unit, children }: UnitShellProps) {
               {inAnotherUnit && activeUnit && (
                 <Link
                   to="/dashboard"
-                  className="inline-flex min-h-[44px] items-center rounded-[12px] border border-ssf-border bg-ssf-subtle px-4 py-2 text-xs font-semibold text-ssf-muted hover:text-ssf-ink"
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-ssf-border bg-ssf-subtle px-4 py-2 text-xs font-semibold text-ssf-muted hover:text-ssf-ink"
                 >
                   Member of {activeUnit.name}
                 </Link>
               )}
               {membership?.status === 'pending' && (
                 <>
-                  <span className="inline-flex min-h-[44px] items-center rounded-[12px] border border-ssf-amber-border bg-ssf-amber-bg px-4 py-2 text-xs font-semibold text-ssf-amber-text">
+                  <span className="inline-flex min-h-[44px] items-center rounded-lg border border-ssf-blue-border bg-ssf-blue-tint px-4 py-2 text-xs font-semibold text-ssf-blue-dark">
                     Join Request Pending
                   </span>
                   <button
@@ -158,7 +140,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
               )}
               {membership?.status === 'rejected' && !inAnotherUnit && (
                 <>
-                  <span className="inline-flex min-h-[44px] items-center rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-2 text-xs font-semibold text-ssf-danger">
+                  <span className="inline-flex min-h-[44px] items-center rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-2 text-xs font-semibold text-ssf-danger">
                     Request Declined
                   </span>
                   <button
@@ -173,7 +155,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                 </>
               )}
               {membership?.status === 'approved' && (
-                <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-ssf-border bg-ssf-subtle px-4 py-2 text-xs font-semibold text-ssf-green">
+                <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ssf-border bg-ssf-subtle px-4 py-2 text-xs font-semibold text-ssf-green">
                   <UserCheck className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   {membership.role === 'admin' ? 'Unit Admin' : 'Unit Member'}
                 </span>
@@ -190,14 +172,14 @@ export function UnitShell({ unit, children }: UnitShellProps) {
           {joinMsg && (
             <p
               role="status"
-              className="mt-3 rounded-[12px] border border-ssf-border bg-ssf-subtle px-4 py-2.5 text-xs font-medium text-ssf-green"
+              className="mt-3 rounded-lg border border-ssf-border bg-ssf-subtle px-4 py-2.5 text-xs font-medium text-ssf-green"
             >
               {joinMsg}
             </p>
           )}
 
           {/* Unit Sub-navigation */}
-          <nav aria-label={`${unit.name} sections`} className="no-print -mx-4 mt-6 flex gap-2 overflow-x-auto rounded-t-[24px] bg-[#FFFCF6]/85 px-4 pt-2 backdrop-blur-sm">
+          <nav aria-label={`${unit.name} sections`} className="no-print -mx-4 mt-8 flex gap-1 overflow-x-auto px-4">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -206,10 +188,10 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-t-[14px] border-b-4 px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                       isActive
-                        ? 'border-ssf-orange bg-[#FBE3D0] text-ssf-orange'
-                        : 'border-transparent text-ssf-muted hover:bg-[#FBEBD8] hover:text-ssf-ink'
+                        ? 'border-ssf-green text-ssf-green'
+                        : 'border-transparent text-ssf-muted hover:text-ssf-ink'
                     }`
                   }
                 >
@@ -222,7 +204,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
         </div>
       </section>
 
-      <main className="mx-auto max-w-6xl px-4 pt-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 pt-10">{children}</main>
     </div>
   );
 }

@@ -38,14 +38,14 @@ export function UnitProgramsPage() {
         title="Programs and Events"
         subtitle="RSVP with one tap to reserve your seat and earn 5 bonus points when you attend."
         actions={
-        <div className="inline-flex rounded-[18px] bg-[#FFFCF6]/90 p-1 shadow-md">
+        <div className="inline-flex rounded-xl bg-white p-1 ">
           {(['upcoming', 'past', 'all'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`min-h-[38px] rounded-[14px] px-4 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                filter === tab ? 'bg-ssf-orange text-white' : 'text-ssf-muted hover:text-ssf-ink'
+              className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                filter === tab ? 'bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
               }`}
             >
               {tab}
@@ -72,15 +72,15 @@ export function UnitProgramsPage() {
               <Link
                 key={p.id}
                 to={`/u/${unit.slug}/programs/${p.id}`}
-                className={`${ui.panel} group relative flex flex-col justify-between gap-4 overflow-hidden border-l-8 border-ssf-amber transition hover:-translate-y-0.5 hover:shadow-xl sm:flex-row sm:items-center`}
+                className={`${ui.panel} group relative flex flex-col justify-between gap-4 overflow-hidden border-l-2 border-ssf-blue transition sm:flex-row sm:items-center`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-[#FBE3D0] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ssf-orange">
+                    <span className="rounded-full bg-ssf-blue-tint px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ssf-blue">
                       {p.category}
                     </span>
                     {seatsLeft !== null && (
-                      <span className="text-xs font-semibold tabular-nums text-ssf-amber-text">
+                      <span className="text-xs font-semibold tabular-nums text-ssf-blue-dark">
                         {seatsLeft} seats left{priorityReserved > 0 ? ` (${priorityReserved} Gold priority)` : ''}
                       </span>
                     )}

@@ -1,10 +1,7 @@
-# Art assets
+# Assets
 
-All decorative art in SSF Unit Hub is generated in code. No external image, SVG file or font artwork is bundled.
+The design is flat and minimal: white canvas, SSF green and blue, neutral greys. There is no decorative art, texture or background imagery.
 
-- Gradient orbs, ribbon, mosaic dissolve, daisy, arches, suns, waves, stars, sparkles, dot grids: inline SVG in `src/components/Motifs.tsx` (SVG gradients, `feGaussianBlur`, `feTurbulence` grain).
-- Ambient page background and grain overlay: CSS radial gradients and an inline `feTurbulence` data-URI in `src/index.css`.
-- Composition inspiration comes from four reference images supplied by the project owner (pixel-mosaic daisy, soft green blobs, retro geometric sun pattern, grainy gradient ribbon). None of their pixels or vector data are reused.
-- Fonts (Fraunces, Inter, Noto Sans Malayalam) are loaded from Google Fonts under the SIL Open Font License.
-
-License: the generated art is part of this repository and covered by the repository license.
+- Logo: rendered only by `src/components/SiteLogo.tsx`. The official SSF logo file is not in the repository yet, so a plain text wordmark is shown. To switch, add the image to `public/` and set `LOGO_SRC` in that file. Units have no logos.
+- Colours: defined once in `src/index.css` (`@theme`).
+- Fonts (Inter, Noto Sans Malayalam) are loaded from Google Fonts under the SIL Open Font License.

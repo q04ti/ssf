@@ -2,7 +2,6 @@ import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lu
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ErrorNotice, PageSkeleton } from '../../components/StateViews';
-import { ArchStack, SectionMarker, Sparkle } from '../../components/Motifs';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
@@ -136,10 +135,6 @@ export function UnitProgramDetailPage() {
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-8">
           <article className={`${ui.panel} overflow-hidden !p-0`}>
-            <div className="ssf-grain relative h-24 overflow-hidden bg-[#F7DC9B] sm:h-32" aria-hidden="true">
-              <ArchStack className="absolute -bottom-1 right-6 h-24 w-48 sm:h-32 sm:w-64" />
-              <Sparkle className="absolute left-[45%] top-5 h-5 w-5" color="#9C3A22" />
-            </div>
             {program.image_url && (
               <div className="aspect-[16/9] w-full overflow-hidden border-b border-ssf-divider bg-ssf-subtle">
                 <img src={program.image_url} alt={program.title} className="h-full w-full object-cover" />
@@ -147,22 +142,22 @@ export function UnitProgramDetailPage() {
             )}
             <div className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-full bg-[#FBE3D0] px-3 py-1 text-xs font-bold uppercase tracking-wider text-ssf-orange">
+                <span className="rounded-full bg-ssf-blue-tint px-3 py-1 text-xs font-bold uppercase tracking-wider text-ssf-blue">
                   {program.category}
                 </span>
                 {seatsLeft !== null && (
-                  <span className="rounded-full border border-ssf-amber-border bg-ssf-amber-bg px-3 py-0.5 text-xs font-semibold tabular-nums text-ssf-amber-text">
+                  <span className="rounded-full border border-ssf-blue-border bg-ssf-blue-tint px-3 py-0.5 text-xs font-semibold tabular-nums text-ssf-blue-dark">
                     {seatsLeft} of {program.max_seats} seats left
                     {reserved > 0 ? ` (${reserved} reserved for Gold members)` : ''}
                   </span>
                 )}
               </div>
 
-              <h2 className="font-display mt-3 break-words text-[26px] font-bold text-ssf-ink sm:text-3xl">
+              <h2 className="mt-3 break-words text-[26px] font-bold text-ssf-ink sm:text-3xl">
                 {program.title}
               </h2>
 
-              <div className="mt-5 grid gap-3 rounded-[20px] bg-[#FBE3D0] p-4 text-sm text-ssf-ink sm:grid-cols-3">
+              <div className="mt-5 grid gap-3 rounded-xl bg-ssf-blue-tint p-4 text-sm text-ssf-ink sm:grid-cols-3">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   <span>{formatDate(program.date)}</span>
@@ -184,7 +179,7 @@ export function UnitProgramDetailPage() {
               </p>
 
               {rsvpError && (
-                <div role="alert" className="mt-4 rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
+                <div role="alert" className="mt-4 rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
                   {rsvpError}
                 </div>
               )}
@@ -227,10 +222,10 @@ export function UnitProgramDetailPage() {
 
           {program.photos && program.photos.length > 0 && (
             <section>
-              <h3 className="font-display flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><SectionMarker variant={2} />Event Photos</h3>
+              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">Event Photos</h3>
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 {program.photos.map((src, i) => (
-                  <div key={i} className="aspect-[16/9] overflow-hidden rounded-[12px] border border-ssf-border bg-ssf-subtle">
+                  <div key={i} className="aspect-[16/9] overflow-hidden rounded-lg border border-ssf-border bg-ssf-subtle">
                     <img
                       src={src}
                       alt={`${program.title} photo ${i + 1}`}
@@ -248,7 +243,7 @@ export function UnitProgramDetailPage() {
           <section className={ui.panelSage}>
             <div className="flex items-center gap-2">
               <QrCode className="h-5 w-5 text-ssf-green" aria-hidden="true" />
-              <h3 className="font-display text-lg font-bold text-ssf-ink">Venue Check-In</h3>
+              <h3 className="text-lg font-bold text-ssf-ink">Venue Check-In</h3>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-ssf-muted">
               At the venue, enter the Check-In Code shown by your Unit Admin. Your admin confirms attendance before
@@ -256,19 +251,19 @@ export function UnitProgramDetailPage() {
             </p>
 
             {!user ? (
-              <div className="mt-4 rounded-[16px] bg-white/70 p-3 text-xs text-ssf-muted">
+              <div className="mt-4 rounded-lg bg-white/70 p-3 text-xs text-ssf-muted">
                 Log in as an approved member of {unit.name} to submit a venue check-in code.
               </div>
             ) : !isApprovedMember ? (
-              <div className="mt-4 rounded-[16px] bg-white/70 p-3 text-xs text-ssf-muted">
+              <div className="mt-4 rounded-lg bg-white/70 p-3 text-xs text-ssf-muted">
                 Only approved members of {unit.name} can submit a venue check-in code.
               </div>
             ) : program.user_attended ? (
-              <div className="mt-4 rounded-[16px] bg-white/70 p-3 text-xs font-semibold text-ssf-green">
+              <div className="mt-4 rounded-lg bg-white/70 p-3 text-xs font-semibold text-ssf-green">
                 Attendance confirmed and points awarded.
               </div>
             ) : submission?.status === 'pending' ? (
-              <div className="mt-4 rounded-[12px] border border-ssf-amber-border bg-ssf-amber-bg p-3 text-xs font-medium text-ssf-amber-text">
+              <div className="mt-4 rounded-lg border border-ssf-blue-border bg-ssf-blue-tint p-3 text-xs font-medium text-ssf-blue-dark">
                 Code <strong>{submission.code_entered}</strong> submitted. Waiting for Unit Admin confirmation.
               </div>
             ) : (
@@ -302,7 +297,7 @@ export function UnitProgramDetailPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-ssf-green" aria-hidden="true" />
-                <h3 className="font-display text-lg font-bold text-ssf-ink">Who&apos;s Coming</h3>
+                <h3 className="text-lg font-bold text-ssf-ink">Who&apos;s Coming</h3>
               </div>
               <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold tabular-nums text-ssf-green">
                 {rsvpCount}

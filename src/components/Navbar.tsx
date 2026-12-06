@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ui } from '../lib/ui';
+import { SiteLogo } from './SiteLogo';
 
 export function Navbar() {
   const { user, memberships, activeUnit, hasUnit, signOut } = useAuth();
@@ -49,7 +50,7 @@ export function Navbar() {
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex min-h-[44px] items-center border-b-2 px-1 text-sm transition-colors ${
       isActive
-        ? 'border-ssf-orange font-semibold text-ssf-ink'
+        ? 'border-ssf-green font-semibold text-ssf-ink'
         : 'border-transparent font-medium text-ssf-muted hover:text-ssf-ink'
     }`;
 
@@ -57,21 +58,11 @@ export function Navbar() {
   const brandHref = inUnitMemberMode ? '/dashboard' : '/';
 
   return (
-    <header className="no-print sticky top-0 z-40 bg-[#FBEBD8]/90 shadow-[0_8px_24px_-16px_rgba(122,74,12,0.5)] backdrop-blur">
-      <div className="ssf-stripe" aria-hidden="true" />
+    <header className="no-print sticky top-0 z-40 border-b border-ssf-border bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link to={brandHref} className="flex items-center gap-3 text-ssf-ink">
-          <span className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ssf-green text-xs font-bold tracking-wide text-white ring-2 ring-ssf-amber ring-offset-2 ring-offset-ssf-cream">
-            SSF
-          </span>
-          <div className="leading-tight">
-            <span className="font-display block text-base font-bold tracking-tight text-ssf-ink">
-              SSF Unit Hub
-            </span>
-            <span className="block text-[11px] font-medium text-ssf-muted">
-              Sunni Students Federation, Kerala
-            </span>
-          </div>
+        <Link to={brandHref} className="flex items-center gap-3" aria-label="SSF Unit Hub home">
+          <SiteLogo size="sm" />
+          <span className="hidden text-sm font-medium text-ssf-muted sm:block">Unit Hub</span>
         </Link>
 
         {/* Desktop navigation */}
@@ -124,7 +115,7 @@ export function Navbar() {
                   {committeeMenuOpen && (
                     <div
                       role="menu"
-                      className="absolute right-0 mt-2 w-56 rounded-[16px] border border-ssf-border bg-ssf-card py-1.5 shadow-[0_12px_32px_rgba(17,26,20,0.1)]"
+                      className="absolute right-0 mt-2 w-56 rounded-lg border border-ssf-border bg-ssf-card py-1.5 "
                     >
                       <p className="px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-ssf-muted">
                         Your Units
@@ -177,7 +168,7 @@ export function Navbar() {
           aria-label="Toggle navigation menu"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] border border-ssf-border bg-ssf-card text-ssf-ink md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-ssf-border bg-ssf-card text-ssf-ink md:hidden"
         >
           {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
         </button>
@@ -192,14 +183,14 @@ export function Navbar() {
                 <Link
                   to="/"
                   onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-[12px] px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
+                  className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
                 >
                   Find Units
                 </Link>
                 <Link
                   to="/create-unit"
                   onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-[12px] border border-ssf-border bg-ssf-card px-3 py-2 text-sm font-semibold text-ssf-green"
+                  className="flex min-h-[44px] items-center rounded-lg border border-ssf-border bg-ssf-card px-3 py-2 text-sm font-semibold text-ssf-green"
                 >
                   Create a Unit
                 </Link>
@@ -210,7 +201,7 @@ export function Navbar() {
                 <Link
                   to="/dashboard"
                   onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center gap-2 rounded-[12px] px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
+                  className="flex min-h-[44px] items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
                 >
                   <User className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   My Dashboard ({user.full_name.split(' ')[0]})
@@ -220,7 +211,7 @@ export function Navbar() {
                   <Link
                     to={`/u/${activeUnit.slug}`}
                     onClick={() => setOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-[12px] px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
+                    className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
                   >
                     {activeUnit.name}
                   </Link>
@@ -238,7 +229,7 @@ export function Navbar() {
                 )}
 
                 {adminUnits.length > 1 && (
-                  <div className="rounded-[12px] border border-ssf-border bg-ssf-card p-2.5">
+                  <div className="rounded-lg border border-ssf-border bg-ssf-card p-2.5">
                     <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-ssf-muted">
                       Committee Panel
                     </p>
@@ -268,7 +259,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="flex min-h-[44px] items-center rounded-[12px] border border-ssf-border bg-ssf-card px-3.5 py-2 text-left text-sm font-medium text-ssf-muted"
+                  className="flex min-h-[44px] items-center rounded-lg border border-ssf-border bg-ssf-card px-3.5 py-2 text-left text-sm font-medium text-ssf-muted"
                 >
                   Log out
                 </button>

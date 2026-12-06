@@ -28,19 +28,19 @@ export function ForgotPasswordPage() {
   return (
     <AuthShell variant="orbs" heading="It happens" blurb="We will email you a link to set a new password.">
       <div className={`${ui.panel} sm:!p-8`}>
-        <h1 className="font-display text-2xl font-bold text-ssf-ink">Reset password</h1>
+        <h1 className="text-2xl font-bold text-ssf-ink">Reset password</h1>
         <p className="mt-1.5 text-sm text-ssf-muted">
           Enter your email address and we will send you a password reset link.
         </p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
+          <div role="alert" className="mt-4 rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
             {error}
           </div>
         )}
 
         {sent ? (
-          <div role="status" className="mt-5 rounded-[12px] border border-ssf-border bg-ssf-subtle p-4 text-sm text-ssf-green">
+          <div role="status" className="mt-5 rounded-lg border border-ssf-border bg-ssf-subtle p-4 text-sm text-ssf-green">
             Password reset link sent. Please check your inbox.
           </div>
         ) : (

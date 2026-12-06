@@ -1,7 +1,7 @@
-import { ArchStack, Sparkle } from '../components/Motifs';
-import { Award, Printer } from 'lucide-react';
+import { Printer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { SiteLogo } from '../components/SiteLogo';
 import { PageSkeleton } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
@@ -41,7 +41,7 @@ export function CertificatePage() {
     return (
       <main className="mx-auto max-w-xl px-4 py-12 text-center">
         <div className={`${ui.panel} p-6`}>
-          <h1 className="font-display text-xl font-bold text-ssf-ink">Certificate Not Yet Unlocked</h1>
+          <h1 className="text-xl font-bold text-ssf-ink">Certificate Not Yet Unlocked</h1>
           <p className="mt-2 text-sm text-ssf-muted">
             Reach Silver (150 or more points) or Gold (300 or more points) in this unit to unlock your official
             downloadable certificate.
@@ -66,23 +66,17 @@ export function CertificatePage() {
         </button>
       </div>
 
-      <div className="relative overflow-hidden rounded-[16px] border-8 border-double border-ssf-green bg-ssf-card p-8 text-center sm:p-14">
-        <div aria-hidden="true" className="no-print pointer-events-none absolute inset-0">
-          <ArchStack className="absolute -bottom-1 left-6 h-16 w-32 sm:h-24 sm:w-48" />
-          <Sparkle className="absolute right-10 top-10 h-6 w-6" />
-        </div>
+      <div className="rounded-lg border-2 border-ssf-green bg-white p-8 text-center sm:p-14 print:break-inside-avoid">
         <div className="relative">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[16px] bg-ssf-green text-white">
-          <Award className="h-8 w-8" aria-hidden="true" />
-        </div>
+        <SiteLogo size="md" />
         <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-ssf-green">
           SSF Unit Hub, Certificate of Achievement
         </p>
-        <h1 className="font-display mt-3 text-3xl font-bold text-ssf-ink sm:text-4xl">
+        <h1 className="mt-3 text-3xl font-bold text-ssf-ink sm:text-4xl">
           {level} Member Award
         </h1>
         <p className="mt-6 text-sm text-ssf-muted">This certificate is proudly presented to</p>
-        <p className="font-display mt-2 break-words text-2xl font-bold text-ssf-green sm:text-3xl">
+        <p className="mt-2 break-words text-2xl font-bold text-ssf-green sm:text-3xl">
           {user?.full_name}
         </p>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ssf-muted sm:text-base">

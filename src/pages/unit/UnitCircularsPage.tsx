@@ -52,7 +52,7 @@ export function UnitCircularsPage() {
         title="Circulars and Notices"
         subtitle="Every official notice in one searchable archive so nothing gets buried in chat threads."
         actions={
-        <div className="flex flex-wrap gap-3 rounded-[20px] bg-[#FFFCF6]/90 p-3 shadow-md">
+        <div className="flex flex-wrap gap-3 rounded-xl bg-white p-3 ">
           <div>
             <label htmlFor="circ-search" className={ui.label}>
               Keyword
@@ -110,9 +110,9 @@ export function UnitCircularsPage() {
       ) : (
         <div className="grid gap-4">
           {filtered.map((c) => (
-            <article key={c.id} className={`${ui.panel} border-l-8 border-[#E9836B]`}>
+            <article key={c.id} className={`${ui.panel} border-l-2 border-ssf-blue`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full bg-[#F9DDDA] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ssf-rust">
+                <span className="rounded-full bg-ssf-subtle px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ssf-blue">
                   {c.category}
                 </span>
                 <span className="text-xs font-medium text-ssf-muted">{formatDate(c.published_at)}</span>

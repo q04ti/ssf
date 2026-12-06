@@ -95,12 +95,12 @@ export function CreateUnitPage() {
       <div className="mx-auto -mt-8 max-w-2xl px-4 pb-12">
       <div className={`${ui.panel} relative sm:!p-9`}>
         {rejectedUnits.length > 0 && !editingRejected && (
-          <div className="mt-6 space-y-2 rounded-[20px] bg-[#FBEBC0] p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-ssf-amber-text">Rejected Unit Requests</p>
+          <div className="mt-6 space-y-2 rounded-xl bg-ssf-subtle p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-ssf-blue-dark">Rejected Unit Requests</p>
             {rejectedUnits.map((ru) => (
               <div
                 key={ru.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-white/60 p-3"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/60 p-3"
               >
                 <div>
                   <p className="text-sm font-bold text-ssf-ink">{ru.name}</p>
@@ -116,8 +116,8 @@ export function CreateUnitPage() {
         )}
 
         {hasUnit && !submittedUnit && !editingRejected && activeUnit ? (
-          <div className="mt-6 rounded-[20px] bg-[#E3EDDD] p-6">
-            <h2 className="font-display text-lg font-bold text-ssf-ink">
+          <div className="mt-6 rounded-xl bg-ssf-green-tint p-6">
+            <h2 className="text-lg font-bold text-ssf-ink">
               You already belong to {activeUnit.name}
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-ssf-muted">
@@ -136,11 +136,11 @@ export function CreateUnitPage() {
             </div>
           </div>
         ) : submittedUnit ? (
-          <div className="mt-6 rounded-[20px] bg-[#E3EDDD] p-6 text-center">
+          <div className="mt-6 rounded-xl bg-ssf-green-tint p-6 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-ssf-green" aria-hidden="true" />
             {submittedUnit.status === 'approved' ? (
               <>
-                <h2 className="font-display mt-3 text-xl font-bold text-ssf-ink">Unit Hub Created</h2>
+                <h2 className="mt-3 text-xl font-bold text-ssf-ink">Unit Hub Created</h2>
                 <p className="mt-1.5 text-sm text-ssf-muted">
                   <strong className="text-ssf-ink">{submittedUnit.name}</strong> is live at{' '}
                   <code>/u/{submittedUnit.slug}</code>. You are its Unit Admin and can now publish programs, circulars,
@@ -157,7 +157,7 @@ export function CreateUnitPage() {
               </>
             ) : (
               <>
-                <h2 className="font-display mt-3 text-xl font-bold text-ssf-ink">Unit Submitted for Approval</h2>
+                <h2 className="mt-3 text-xl font-bold text-ssf-ink">Unit Submitted for Approval</h2>
                 <p className="mt-1.5 text-sm text-ssf-muted">
                   <strong className="text-ssf-ink">{submittedUnit.name}</strong> has status{' '}
                   <strong className="text-ssf-ink">Pending Approval</strong>. Once approved, it will go live at{' '}
@@ -179,7 +179,7 @@ export function CreateUnitPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger"
+                className="rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger"
               >
                 {error}
               </div>
@@ -204,7 +204,7 @@ export function CreateUnitPage() {
               <label htmlFor="unit-slug" className={ui.label}>
                 Public URL Slug *
               </label>
-              <div className="flex items-center rounded-[12px] border border-ssf-border bg-ssf-card focus-within:border-ssf-green focus-within:ring-2 focus-within:ring-ssf-green/20">
+              <div className="flex items-center rounded-lg border border-ssf-border bg-ssf-card focus-within:border-ssf-green focus-within:ring-2 focus-within:ring-ssf-green/20">
                 <span className="pl-3.5 text-xs font-medium text-ssf-muted">/u/</span>
                 <input
                   id="unit-slug"

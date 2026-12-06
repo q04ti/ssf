@@ -2,7 +2,6 @@ import { Award, Calendar, Compass, FileBadge, FileText, MapPin, Megaphone, Plus,
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../components/LevelBadge';
-import { SectionMarker, Sparkle, MosaicDissolve } from '../components/Motifs';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState, ErrorNotice, PageSkeleton } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
@@ -130,7 +129,7 @@ export function DashboardPage() {
       {/* Submitted Units Status (pending / rejected only; approved appears in My Unit below) */}
       {data.createdUnits.some((u) => u.status !== 'approved') && (
         <section>
-          <h2 className="font-display flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><SectionMarker variant={3} />Unit Submissions</h2>
+          <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">Unit Submissions</h2>
           <div className={`mt-3 ${ui.dividerList}`}>
             {data.createdUnits
               .filter((u) => u.status !== 'approved')
@@ -146,7 +145,7 @@ export function DashboardPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <span className="rounded-full border border-ssf-amber-border bg-ssf-amber-bg px-3 py-1 text-xs font-bold uppercase text-ssf-amber-text">
+                    <span className="rounded-full border border-ssf-blue-border bg-ssf-blue-tint px-3 py-1 text-xs font-bold uppercase text-ssf-blue-dark">
                       {u.status}
                     </span>
                     {u.status === 'rejected' && !hasUnit && (
@@ -162,16 +161,16 @@ export function DashboardPage() {
       )}
 
       {actionError && (
-        <div role="alert" className="rounded-[18px] bg-ssf-danger-bg px-4 py-3 text-sm font-medium text-ssf-danger">
+        <div role="alert" className="rounded-xl bg-ssf-danger-bg px-4 py-3 text-sm font-medium text-ssf-danger">
           {actionError}
         </div>
       )}
 
       {/* Pending Join Request Banner */}
       {!approvedMembership && pendingMembership && (
-        <section className="relative overflow-hidden rounded-[28px] bg-[#FBEBC0] p-6 sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-wider text-ssf-amber-text">Join Request Pending</p>
-          <h2 className="font-display mt-1 text-xl font-bold text-ssf-ink">
+        <section className="relative overflow-hidden rounded-xl bg-ssf-subtle p-6 sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-wider text-ssf-blue-dark">Join Request Pending</p>
+          <h2 className="mt-1 text-xl font-bold text-ssf-ink">
             Waiting for approval from {pendingMembership.unit.name}
           </h2>
           <p className="mt-1.5 text-sm text-ssf-muted">
@@ -197,17 +196,16 @@ export function DashboardPage() {
       {/* My Unit Summary */}
       {approvedMembership ? (
         <section>
-          <h2 className="font-display flex items-center gap-2.5 text-[26px] font-bold text-ssf-ink"><SectionMarker variant={0} />My Unit and Points</h2>
+          <h2 className="flex items-center gap-2.5 text-[26px] font-bold text-ssf-ink">My Unit and Points</h2>
           <div className="mt-5 grid gap-8 lg:grid-cols-12">
             {/* Unit Card */}
-            <div className="ssf-grain relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1F5A43] via-[#2F6B47] to-[#174534] p-6 text-white shadow-[0_18px_40px_-18px_rgba(31,90,67,0.7)] sm:p-7 lg:col-span-5">
-              <Sparkle className="pointer-events-none absolute right-6 bottom-28 h-6 w-6" color="#F7DC9B" />
+            <div className="rounded-xl bg-ssf-green p-6 text-white sm:p-7 lg:col-span-5">
               <div className="relative">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <Link
                     to={`/u/${approvedMembership.unit.slug}`}
-                    className="font-display text-2xl font-bold text-white hover:underline"
+                    className="text-2xl font-bold text-white hover:underline"
                   >
                     {approvedMembership.unit.name}
                   </Link>
@@ -219,14 +217,14 @@ export function DashboardPage() {
                 <LevelBadge level={approvedMembership.level} />
               </div>
 
-              <div className="mt-6 flex items-end justify-between rounded-[20px] bg-white/15 px-5 py-4 backdrop-blur-sm">
+              <div className="mt-6 flex items-end justify-between rounded-xl bg-white/15 px-5 py-4">
                 <div>
-                  <p className="font-display text-6xl font-bold tabular-nums text-white">
+                  <p className="text-6xl font-bold tabular-nums text-white">
                     {approvedMembership.total_points}
                   </p>
                   <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Verified Points</p>
                 </div>
-                <Trophy className="h-9 w-9 text-[#F7DC9B]" aria-hidden="true" />
+                <Trophy className="h-9 w-9 text-white" aria-hidden="true" />
               </div>
 
               <div className="mt-4">
@@ -255,7 +253,7 @@ export function DashboardPage() {
                 {(approvedMembership.level === 'Silver' || approvedMembership.level === 'Gold') && (
                   <Link
                     to={`/certificate/${approvedMembership.unit.slug}`}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-ssf-amber-border bg-ssf-amber-bg px-4 py-2 text-xs font-semibold text-ssf-amber-text hover:border-ssf-amber-text"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ssf-blue-border bg-ssf-blue-tint px-4 py-2 text-xs font-semibold text-ssf-blue-dark hover:border-ssf-blue-dark"
                   >
                     <FileBadge className="h-3.5 w-3.5" aria-hidden="true" />
                     Download {approvedMembership.level} Certificate
@@ -277,8 +275,7 @@ export function DashboardPage() {
             <div className="space-y-8 lg:col-span-7">
               <div className={ui.panelPeach}>
                 <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
-                  <h3 className="font-display flex items-center gap-2.5 text-lg font-bold text-ssf-ink">
-                    <SectionMarker variant={0} />
+                  <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">
                     Upcoming at {approvedMembership.unit.name}
                   </h3>
                   <Link
@@ -289,14 +286,14 @@ export function DashboardPage() {
                   </Link>
                 </div>
                 {unitPrograms.length === 0 ? (
-                  <p className="rounded-[16px] bg-white/60 px-4 py-4 text-sm text-ssf-ink/80">No upcoming programs posted yet.</p>
+                  <p className="rounded-lg bg-white/60 px-4 py-4 text-sm text-ssf-ink/80">No upcoming programs posted yet.</p>
                 ) : (
                   <div className={ui.dividerList}>
                     {unitPrograms.map((p) => (
                       <Link
                         key={p.id}
                         to={`/u/${approvedMembership.unit.slug}/programs/${p.id}`}
-                        className={`${ui.row} flex items-center justify-between gap-3 transition hover:bg-white hover:shadow-md`}
+                        className={`${ui.row} flex items-center justify-between gap-3 transition hover:bg-white hover:`}
                       >
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-ssf-ink">{p.title}</p>
@@ -323,8 +320,7 @@ export function DashboardPage() {
               {(unitUpdates.length > 0 || unitCirculars.length > 0) && (
                 <div className="grid gap-6 sm:grid-cols-2">
                   <div className={ui.panelSage}>
-                    <h3 className={`font-display text-base font-bold text-ssf-ink ${ui.sectionHeader}`}>
-                      <SectionMarker variant={1} />
+                    <h3 className={`text-base font-bold text-ssf-ink ${ui.sectionHeader}`}>
                       Unit Updates
                     </h3>
                     {unitUpdates.length === 0 ? (
@@ -347,7 +343,7 @@ export function DashboardPage() {
 
                   <div className={ui.panelBlush}>
                     <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
-                      <h3 className="font-display flex items-center gap-2.5 text-base font-bold text-ssf-ink"><SectionMarker variant={2} />Latest Circulars</h3>
+                      <h3 className="flex items-center gap-2.5 text-base font-bold text-ssf-ink">Latest Circulars</h3>
                       <Link
                         to={`/u/${approvedMembership.unit.slug}/circulars`}
                         className="text-xs font-semibold text-ssf-green hover:underline"
@@ -383,7 +379,7 @@ export function DashboardPage() {
         </section>
       ) : !pendingMembership ? (
         <section>
-          <h2 className="font-display flex items-center gap-2.5 text-[26px] font-bold text-ssf-ink"><SectionMarker variant={0} />My Unit and Points</h2>
+          <h2 className="flex items-center gap-2.5 text-[26px] font-bold text-ssf-ink">My Unit and Points</h2>
           <div className="mt-4">
             <EmptyState
               title="You have not joined a unit yet"
@@ -406,10 +402,9 @@ export function DashboardPage() {
       {/* Open Two-Column Split for RSVPs & Attendance */}
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={`relative overflow-hidden ${ui.panelAmber}`}>
-          <h2 className="font-display relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><SectionMarker variant={0} />My Upcoming RSVPs</h2>
+          <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">My Upcoming RSVPs</h2>
           {data.rsvps.length === 0 ? (
-            <div className="relative mt-4 rounded-[18px] bg-white/60 px-4 py-8 text-center">
-              <MosaicDissolve className="mx-auto mb-3 h-12 w-20" />
+            <div className="relative mt-4 rounded-xl bg-white/60 px-4 py-8 text-center">
               <p className="text-sm font-medium text-ssf-ink">No active RSVPs yet.</p>
             </div>
           ) : (
@@ -436,10 +431,9 @@ export function DashboardPage() {
         </section>
 
         <section className={`relative overflow-hidden ${ui.panelSage}`}>
-          <h2 className="font-display relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><SectionMarker variant={1} />My Attendance History</h2>
+          <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">My Attendance History</h2>
           {data.attendanceHistory.length === 0 ? (
-            <div className="relative mt-4 rounded-[18px] bg-white/60 px-4 py-8 text-center">
-              <MosaicDissolve className="mx-auto mb-3 h-12 w-20" />
+            <div className="relative mt-4 rounded-xl bg-white/60 px-4 py-8 text-center">
               <p className="text-sm font-medium text-ssf-ink">No confirmed attendances yet.</p>
             </div>
           ) : (
@@ -465,17 +459,16 @@ export function DashboardPage() {
       {/* My Points Log */}
       <section className={ui.panelBlush}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><SectionMarker variant={3} />My Points History</h2>
+          <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">My Points History</h2>
           <span className="text-xs text-ssf-ink/80">Points are awarded only by Unit Admins.</span>
         </div>
 
         {data.pointsHistory.length === 0 ? (
-          <div className="mt-4 rounded-[18px] bg-white/60 px-4 py-8 text-center">
-            <MosaicDissolve className="mx-auto mb-3 h-12 w-20" />
+          <div className="mt-4 rounded-xl bg-white/60 px-4 py-8 text-center">
             <p className="text-sm font-medium text-ssf-ink">No points recorded yet.</p>
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-[18px] bg-white/70">
+          <div className="mt-4 overflow-x-auto rounded-xl bg-white/70">
             <table className="w-full text-left text-sm">
               <thead className="bg-white/80 text-xs uppercase text-ssf-ink/80">
                 <tr>
@@ -486,14 +479,14 @@ export function DashboardPage() {
                   <th className="px-4 py-3.5 text-right">Points</th>
                 </tr>
               </thead>
-              <tbody className="[&>tr:nth-child(even)]:bg-[#FBE3D0]/50">
+              <tbody className="[&>tr:nth-child(even)]:bg-ssf-blue-tint">
                 {data.pointsHistory.map((log) => (
                   <tr key={log.id} className="transition-colors hover:bg-white">
                     <td className="px-4 py-3.5 text-xs text-ssf-muted">{formatDate(log.created_at)}</td>
                     <td className="px-4 py-3.5 text-xs font-medium text-ssf-ink">{log.unit_name}</td>
                     <td className="px-4 py-3.5 text-xs text-ssf-ink">{log.reason}</td>
                     <td className="px-4 py-3.5 text-xs capitalize text-ssf-muted">{log.source_type}</td>
-                    <td className="font-display px-4 py-3.5 text-right text-sm font-bold tabular-nums text-ssf-green">
+                    <td className="px-4 py-3.5 text-right text-sm font-bold tabular-nums text-ssf-green">
                       +{log.points}
                     </td>
                   </tr>
@@ -505,7 +498,7 @@ export function DashboardPage() {
       </section>
 
       {/* Account & Hub Directory Settings */}
-      <section className="ssf-grain relative flex flex-col justify-between gap-4 overflow-hidden rounded-[28px] bg-[#F7DC9B] p-6 sm:flex-row sm:items-center sm:p-8">
+      <section className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-xl bg-ssf-subtle p-6 sm:flex-row sm:items-center sm:p-8">
         <div>
           <div className="flex items-center gap-2 text-sm font-bold text-ssf-ink">
             <Award className="h-4 w-4 text-ssf-green" aria-hidden="true" />

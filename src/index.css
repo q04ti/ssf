@@ -1,47 +1,44 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ssf-cream: #FBF5EA;
-  --color-ssf-stone: #F1E8D8;
-  --color-ssf-card: #FFFCF6;
-  --color-ssf-subtle: #F6EEDD;
-  --color-ssf-skeleton: #EADFC8;
-  --color-ssf-ink: #2A2118;
-  --color-ssf-muted: #5C4E3F;
-  --color-ssf-green: #1F5A43;
-  --color-ssf-green-dark: #174534;
-  --color-ssf-sage: #CFE0D0;
-  --color-ssf-orange: #A63F14;
-  --color-ssf-rust: #9C3A22;
-  --color-ssf-amber: #E3A53B;
-  --color-ssf-border: #E4D6BE;
-  --color-ssf-divider: #EBDFCB;
-  --color-ssf-line-strong: #C9B58F;
-  --color-ssf-danger: #A32E22;
-  --color-ssf-danger-border: #E3B9AE;
-  --color-ssf-danger-bg: #FBEDE8;
-  --color-ssf-amber-text: #7A4A0C;
-  --color-ssf-amber-border: #E8C77A;
-  --color-ssf-amber-bg: #FDF1D6;
-  --font-display: 'Fraunces', 'Noto Sans Malayalam', Georgia, serif;
+  --color-ssf-white: #FFFFFF;
+  --color-ssf-card: #FFFFFF;
+  --color-ssf-subtle: #F8FAFC;
+  --color-ssf-skeleton: #E5E7EB;
+  --color-ssf-ink: #111827;
+  --color-ssf-muted: #4B5563;
+  --color-ssf-green: #15803D;
+  --color-ssf-green-dark: #166534;
+  --color-ssf-green-tint: #F0FDF4;
+  --color-ssf-green-border: #BBF7D0;
+  --color-ssf-blue: #1D4ED8;
+  --color-ssf-blue-dark: #1E40AF;
+  --color-ssf-blue-tint: #EFF6FF;
+  --color-ssf-blue-border: #BFDBFE;
+  --color-ssf-border: #E5E7EB;
+  --color-ssf-divider: #F1F5F9;
+  --color-ssf-line-strong: #D1D5DB;
+  --color-ssf-danger: #B91C1C;
+  --color-ssf-danger-border: #FECACA;
+  --color-ssf-danger-bg: #FEF2F2;
 }
 
 @layer base {
   :root {
-    --ssf-ink: #2A2118;
-    --ssf-muted: #5C4E3F;
-    --ssf-accent: #1F5A43;
+    --ssf-ink: #111827;
+    --ssf-muted: #4B5563;
+    --ssf-accent: #15803D;
   }
 
   html {
     font-family: 'Inter', 'Noto Sans Malayalam', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: var(--color-ssf-cream);
+    background-color: #FFFFFF;
     color: var(--ssf-muted);
   }
 
   body {
     overflow-x: hidden;
-    background-color: var(--color-ssf-cream);
+    background-color: #FFFFFF;
     color: var(--ssf-muted);
     line-height: 1.65;
   }
@@ -50,100 +47,21 @@
   h2,
   h3,
   .font-display {
-    font-family: 'Fraunces', 'Noto Sans Malayalam', Georgia, serif;
-    font-optical-sizing: auto;
-    letter-spacing: -0.015em;
-    line-height: 1.15;
+    font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
     color: var(--ssf-ink);
   }
 
   ::selection {
-    background: #F2C58A;
+    background: #BFDBFE;
     color: var(--ssf-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--ssf-accent);
+    outline: 2px solid var(--color-ssf-blue);
     outline-offset: 2px;
   }
-}
-
-/* Grain texture used on gradient surfaces */
-.ssf-grain {
-  position: relative;
-  isolation: isolate;
-}
-.ssf-grain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.28;
-  mix-blend-mode: multiply;
-  border-radius: inherit;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-
-/* Warm gradient primary button with grain */
-.ssf-btn-warm {
-  position: relative;
-  isolation: isolate;
-  background-image: linear-gradient(135deg, #B4461A 0%, #A63F14 55%, #8F3320 100%);
-}
-.ssf-btn-warm:hover { filter: brightness(1.06); }
-
-/* Ambient page background: soft blurred gradient blobs (reference 2) */
-.ssf-ambient {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(40rem 32rem at 8% 6%, rgba(157, 195, 162, 0.55), transparent 70%),
-    radial-gradient(36rem 30rem at 96% 22%, rgba(248, 190, 150, 0.5), transparent 70%),
-    radial-gradient(34rem 28rem at 70% 98%, rgba(247, 220, 155, 0.5), transparent 70%),
-    radial-gradient(28rem 24rem at 0% 80%, rgba(243, 185, 164, 0.35), transparent 70%);
-}
-
-/* Warm grainy gradient surface (cta bands, hero accents) */
-.ssf-sunset {
-  background-image: linear-gradient(135deg, #1F5A43 0%, #2F6B47 38%, #A63F14 100%);
-}
-
-/* Thin retro stripe under the navbar */
-.ssf-stripe {
-  height: 9px;
-  background-image: linear-gradient(
-    90deg,
-    #6E7FD0 0 12%,
-    #C7503A 12% 30%,
-    #E88A2D 30% 48%,
-    #F2C14E 48% 64%,
-    #E98FA0 64% 80%,
-    #6FAE7B 80% 100%
-  );
-}
-
-@keyframes ssf-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-.ssf-float {
-  animation: ssf-float 9s ease-in-out infinite;
-}
-
-.ssf-noise-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.07;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 200px 200px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -158,8 +76,6 @@
 }
 
 @media print {
-  .ssf-noise-overlay,
-  .ssf-ambient,
   .no-print {
     display: none !important;
   }
@@ -168,9 +84,5 @@
   }
   body {
     background: white !important;
-  }
-  .ssf-grain::after,
-  .ssf-stripe {
-    display: none !important;
   }
 }

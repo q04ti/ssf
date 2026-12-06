@@ -59,21 +59,21 @@ export function SignupPage() {
   return (
     <AuthShell variant="daisy" heading="Find your unit" blurb="Create an account to join programs and earn points.">
       <div className={`${ui.panel} sm:!p-8`}>
-        <h1 className="font-display text-2xl font-bold text-ssf-ink">Create your account</h1>
+        <h1 className="text-2xl font-bold text-ssf-ink">Create your account</h1>
         <p className="mt-1.5 text-sm text-ssf-muted">
           Join your local SSF unit or register a new unit hub for your committee.
         </p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
+          <div role="alert" className="mt-4 rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
             {error}
           </div>
         )}
 
         {confirmationSent ? (
-          <div role="status" className="mt-6 rounded-[12px] border border-ssf-border bg-ssf-subtle p-5">
+          <div role="status" className="mt-6 rounded-lg border border-ssf-border bg-ssf-subtle p-5">
             <CheckCircle2 className="h-7 w-7 text-ssf-green" aria-hidden="true" />
-            <h2 className="font-display mt-3 text-lg font-bold text-ssf-ink">Check your email</h2>
+            <h2 className="mt-3 text-lg font-bold text-ssf-ink">Check your email</h2>
             <p className="mt-1 text-sm leading-relaxed text-ssf-muted">
               Your account has been created. Open the confirmation link sent to{' '}
               <strong className="text-ssf-ink">{email}</strong>, then log in to access your dashboard or create a unit.

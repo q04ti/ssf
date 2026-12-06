@@ -1,4 +1,3 @@
-import { SectionMarker } from '../components/Motifs';
 import { PageHeader } from '../components/PageHeader';
 import { Ban, CheckCircle2, RefreshCw, Shield, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -59,15 +58,14 @@ export function PlatformAdminPage() {
       {error && <ErrorNotice message={error} onRetry={() => void loadUnits()} />}
 
       {message && (
-        <div role="status" className="rounded-[18px] bg-[#E3EDDD] px-4 py-3 text-sm font-medium text-ssf-green">
+        <div role="status" className="rounded-xl bg-ssf-green-tint px-4 py-3 text-sm font-medium text-ssf-green">
           {message}
         </div>
       )}
 
       {/* Pending Approvals */}
       <section className={`relative overflow-hidden ${ui.panelAmber}`}>
-        <h2 className="font-display relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
-          <SectionMarker variant={0} />
+        <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
           Pending Unit Approvals ({pendingUnits.length})
         </h2>
         {pendingUnits.length === 0 ? (
@@ -122,7 +120,7 @@ export function PlatformAdminPage() {
 
       {/* All Units Directory */}
       <section>
-        <h2 className="font-display flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><SectionMarker variant={1} />All Units ({units.length})</h2>
+        <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">All Units ({units.length})</h2>
         <div className={`mt-4 overflow-x-auto ${ui.panelSage}`}>
           <div className={ui.dividerList}>
             {units.map((u) => (
@@ -137,7 +135,7 @@ export function PlatformAdminPage() {
                       className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                         u.status === 'approved'
                           ? 'border-ssf-line-strong bg-ssf-subtle text-ssf-green'
-                          : 'border-ssf-amber-border bg-ssf-amber-bg text-ssf-amber-text'
+                          : 'border-ssf-blue-border bg-ssf-blue-tint text-ssf-blue-dark'
                       }`}
                     >
                       {u.status}

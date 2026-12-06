@@ -111,21 +111,21 @@ export function ResetPasswordPage() {
   return (
     <AuthShell variant="arches" heading="A fresh start" blurb="Choose a new password to get back in.">
       <div className={`${ui.panel} sm:!p-8`}>
-        <h1 className="font-display text-2xl font-bold text-ssf-ink">Set new password</h1>
+        <h1 className="text-2xl font-bold text-ssf-ink">Set new password</h1>
         <p className="mt-1.5 text-sm text-ssf-muted">
           Choose a new password for your SSF Unit Hub account.
         </p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
+          <div role="alert" className="mt-4 rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
             {error}
           </div>
         )}
 
         {done ? (
-          <div role="status" className="mt-6 rounded-[12px] border border-ssf-border bg-ssf-subtle p-5">
+          <div role="status" className="mt-6 rounded-lg border border-ssf-border bg-ssf-subtle p-5">
             <CheckCircle2 className="h-7 w-7 text-ssf-green" aria-hidden="true" />
-            <h2 className="font-display mt-3 text-lg font-bold text-ssf-ink">Password updated</h2>
+            <h2 className="mt-3 text-lg font-bold text-ssf-ink">Password updated</h2>
             <p className="mt-1 text-sm text-ssf-muted">
               Your password has been changed. You can now log in with your new password.
             </p>

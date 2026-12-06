@@ -56,19 +56,19 @@ export function LoginPage() {
   return (
     <AuthShell variant="ribbon" heading="Welcome back" blurb="Pick up where your unit left off.">
       <div className={`${ui.panel} sm:!p-8`}>
-        <h1 className="font-display text-2xl font-bold text-ssf-ink">Log in</h1>
+        <h1 className="text-2xl font-bold text-ssf-ink">Log in</h1>
         <p className="mt-1.5 text-sm text-ssf-muted">
           Sign in to RSVP for unit programs, track your points, or manage your unit.
         </p>
 
         {error && (
-          <div role="alert" className="mt-4 rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
+          <div role="alert" className="mt-4 rounded-lg border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm text-ssf-danger">
             {error}
           </div>
         )}
 
         {resendMsg && (
-          <div role="status" className="mt-4 rounded-[12px] border border-ssf-border bg-ssf-subtle px-4 py-3 text-sm text-ssf-green">
+          <div role="status" className="mt-4 rounded-lg border border-ssf-border bg-ssf-subtle px-4 py-3 text-sm text-ssf-green">
             {resendMsg}
           </div>
         )}
