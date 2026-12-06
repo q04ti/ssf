@@ -1,7 +1,7 @@
 import { WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ui } from '../lib/ui';
-import { MotifCluster } from './Motifs';
+import { ArchStack, MosaicDissolve, Orb, Sparkle } from './Motifs';
 
 export function OfflineBanner() {
   const [offline, setOffline] = useState(() =>
@@ -45,7 +45,7 @@ export function ErrorNotice({
   return (
     <div
       role="alert"
-      className="rounded-[16px] border border-ssf-danger-border bg-ssf-danger-bg p-5 text-sm text-ssf-danger"
+      className="rounded-[24px] border border-ssf-danger-border bg-ssf-danger-bg p-5 text-sm text-ssf-danger"
     >
       <p className="font-semibold">Something went wrong</p>
       <p className="mt-1 text-xs leading-relaxed text-ssf-muted">{message}</p>
@@ -68,11 +68,19 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[16px] border border-dashed border-ssf-line-strong bg-ssf-card/70 px-6 py-10 text-center">
-      <MotifCluster className="mb-4" />
+    <div className="relative overflow-hidden rounded-[24px] bg-[#FBEBD8] px-6 py-12 text-center">
+      <Orb tone="peach" className="pointer-events-none absolute -left-16 -top-20 h-56 w-56 opacity-70" />
+      <Orb tone="green" className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-64 opacity-60" />
+      <MosaicDissolve className="pointer-events-none absolute right-0 top-0 hidden h-16 w-28 opacity-80 sm:block" />
+      <div className="relative mx-auto mb-4 h-16 w-28" aria-hidden="true">
+        <ArchStack className="h-full w-full" />
+        <Sparkle className="absolute -right-3 -top-2 h-5 w-5" />
+      </div>
+      <div className="relative">
       <p className="font-display text-lg font-bold text-ssf-ink">{title}</p>
       <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-ssf-muted">{description}</p>
       {action && <div className="mt-4">{action}</div>}
+      </div>
     </div>
   );
 }
@@ -83,7 +91,7 @@ export function PageSkeleton({ rows = 3 }: { rows?: number }) {
       <div className="h-8 w-56 rounded-lg bg-ssf-skeleton" />
       <div className="space-y-3">
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="h-20 rounded-[16px] border border-ssf-divider bg-ssf-subtle" />
+          <div key={i} className="h-20 rounded-[24px] bg-ssf-skeleton/60" />
         ))}
       </div>
     </div>

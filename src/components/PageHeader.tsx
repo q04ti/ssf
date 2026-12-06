@@ -1,0 +1,47 @@
+import type { ReactNode } from 'react';
+import { BannerArt, type BannerVariant } from './Motifs';
+
+const BG: Record<BannerVariant, string> = {
+  ribbon: 'bg-[#F3E4D3]',
+  sun: 'bg-[#F8DDB8]',
+  mosaic: 'bg-[#F6D3C8]',
+  arches: 'bg-[#F7E3B4]',
+  orbs: 'bg-[#DDE9D6]',
+  daisy: 'bg-[#F4E1D2]',
+};
+
+interface PageHeaderProps {
+  eyebrow?: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+  variant?: BannerVariant;
+  /** Wider bottom padding so content can overlap. */
+  className?: string;
+}
+
+/** Colour-blocked page banner with abstract art. Text sits on the solid tint, art on the far side. */
+export function PageHeader({
+  eyebrow,
+  title,
+  subtitle,
+  actions,
+  variant = 'sun',
+  className = '',
+}: PageHeaderProps) {
+  return (
+    <section className={`ssf-grain relative overflow-hidden ${BG[variant]} ${className}`}>
+      <div aria-hidden="true" className="absolute inset-0">
+        <BannerArt variant={variant} />
+      </div>
+      <div className="relative mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-12 pt-10 sm:pb-16 sm:pt-14 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-xl rounded-[24px] bg-[#FFFCF6]/70 px-5 py-4 backdrop-blur-sm sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+          {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.16em] text-ssf-orange">{eyebrow}</p>}
+          <h1 className="font-display mt-2 break-words text-3xl font-bold text-ssf-ink sm:text-5xl">{title}</h1>
+          {subtitle && <p className="mt-3 text-sm leading-relaxed text-ssf-ink/80 sm:text-base">{subtitle}</p>}
+        </div>
+        {actions && <div className="relative flex flex-wrap items-center gap-2.5">{actions}</div>}
+      </div>
+    </section>
+  );
+}

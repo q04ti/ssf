@@ -57,7 +57,7 @@ export function Navbar() {
   const brandHref = inUnitMemberMode ? '/dashboard' : '/';
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-ssf-border bg-ssf-cream/90 backdrop-blur">
+    <header className="no-print sticky top-0 z-40 bg-[#FBEBD8]/90 shadow-[0_8px_24px_-16px_rgba(122,74,12,0.5)] backdrop-blur">
       <div className="ssf-stripe" aria-hidden="true" />
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to={brandHref} className="flex items-center gap-3 text-ssf-ink">

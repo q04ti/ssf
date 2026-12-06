@@ -66,7 +66,8 @@ export function App() {
     <BrowserRouter>
       <ScrollToTop />
       <AuthProvider>
-        <div className="min-h-screen bg-ssf-cream text-ssf-muted">
+        <div className="relative min-h-screen bg-ssf-cream text-ssf-muted">
+          <div className="ssf-ambient" aria-hidden="true" />
           <div className="ssf-noise-overlay" aria-hidden="true" />
           <a
             href="#main-content"
@@ -76,7 +77,7 @@ export function App() {
           </a>
           <OfflineBanner />
           <Navbar />
-          <div id="main-content" tabIndex={-1}>
+          <div id="main-content" tabIndex={-1} className="relative z-[1]">
             <Routes>
               <Route path="/" element={<RootRoute />} />
               <Route path="/units" element={<HomePage />} />

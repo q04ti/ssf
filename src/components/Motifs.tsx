@@ -228,3 +228,187 @@ export function MotifCluster({ className = '' }: MotifProps) {
     </div>
   );
 }
+
+/** Large blurred gradient orb(s). `tone` picks the colour family. */
+export function Orb({
+  className = '',
+  tone = 'green',
+}: MotifProps & { tone?: 'green' | 'peach' | 'amber' | 'blush' }) {
+  const id = useId().replace(/:/g, '');
+  const tones = {
+    green: ['#9DC3A2', '#2F6B47'],
+    peach: ['#FAD3B5', '#E9836B'],
+    amber: ['#F7DC9B', '#E3A53B'],
+    blush: ['#F8D2D6', '#E98FA0'],
+  } as const;
+  const [a, b] = tones[tone];
+  return (
+    <svg viewBox="0 0 300 300" className={`pointer-events-none ${className}`} aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id={`${id}-g`} cx="35%" cy="30%" r="75%">
+          <stop offset="0" stopColor={a} />
+          <stop offset="1" stopColor={b} />
+        </radialGradient>
+        <filter id={`${id}-b`} x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="14" />
+        </filter>
+      </defs>
+      <circle cx="150" cy="150" r="105" fill={`url(#${id}-g)`} filter={`url(#${id}-b)`} />
+    </svg>
+  );
+}
+
+/** Four-point sparkle. */
+export function Sparkle({ className = '', color = C.amber }: MotifProps & { color?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={`pointer-events-none ${className}`} aria-hidden="true" focusable="false">
+      <path d="M20 0c2 12 8 18 20 20-12 2-18 8-20 20-2-12-8-18-20-20C12 18 18 12 20 0z" fill={color} />
+    </svg>
+  );
+}
+
+/** Pastel pixel squares dissolving from a solid corner (reference 1). */
+export function MosaicDissolve({ className = '' }: MotifProps) {
+  const palette = ['#F6C9BD', '#F3B9A4', '#F8D9C0', '#CFE0D0', '#E9836B', '#F7DC9B', '#EBC3D0'];
+  const cells: Array<[number, number, number]> = [];
+  // deterministic pseudo-random dissolve: density falls off with distance from the right edge
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  for (let x = 0; x < 14; x++) {
+    for (let y = 0; y < 8; y++) {
+      const keep = rnd() < 0.15 + (x / 13) * 0.85;
+      if (keep) cells.push([x, y, Math.floor(rnd() * palette.length)]);
+    }
+  }
+  return (
+    <svg viewBox="0 0 280 160" className={`pointer-events-none ${className}`} aria-hidden="true" focusable="false">
+      {cells.map(([x, y, c], i) => (
+        <rect key={i} x={x * 20} y={y * 20} width="18" height="18" fill={palette[c]} />
+      ))}
+    </svg>
+  );
+}
+
+/** Stacked half-circle arches (retro rainbow). */
+export function ArchStack({
+  className = '',
+  colors = ['#9C3A22', '#C8561C', '#E3A53B', '#F7DC9B'],
+}: MotifProps & { colors?: string[] }) {
+  const n = colors.length;
+  return (
+    <svg viewBox="0 0 200 100" className={`pointer-events-none ${className}`} aria-hidden="true" focusable="false">
+      {colors.map((c, i) => (
+        <path key={i} d={`M${100 - (n - i) * 22} 100a${(n - i) * 22} ${(n - i) * 22} 0 0 1 ${(n - i) * 44} 0z`} fill={c} />
+      ))}
+    </svg>
+  );
+}
+
+/** Scalloped edge strip, used as a section divider. */
+export function ScallopDivider({ className = '', color = '#F1E8D8' }: MotifProps & { color?: string }) {
+  return (
+    <svg
+      viewBox="0 0 80 12"
+      preserveAspectRatio="none"
+      className={`pointer-events-none block w-full ${className}`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <pattern id="ssf-scallop" width="20" height="12" patternUnits="userSpaceOnUse">
+          <path d="M0 0h20v2a10 10 0 0 1-20 0z" fill={color} />
+        </pattern>
+      </defs>
+      <rect width="80" height="12" fill="url(#ssf-scallop)" />
+    </svg>
+  );
+}
+
+/** Small coloured marker placed before section titles. */
+export function SectionMarker({ className = '', variant = 0 }: MotifProps & { variant?: number }) {
+  const v = variant % 4;
+  return (
+    <svg viewBox="0 0 28 28" className={`pointer-events-none h-6 w-6 shrink-0 ${className}`} aria-hidden="true" focusable="false">
+      {v === 0 && (
+        <>
+          <path d="M3 18a11 11 0 0 1 22 0z" fill={C.orange} />
+          <path d="M8 18a6 6 0 0 1 12 0z" fill={C.amber} />
+        </>
+      )}
+      {v === 1 && (
+        <>
+          <circle cx="14" cy="14" r="11" fill={C.sage} />
+          <circle cx="14" cy="14" r="5" fill={C.green} />
+        </>
+      )}
+      {v === 2 && (
+        <>
+          <rect x="3" y="3" width="10" height="10" fill={C.coral} />
+          <rect x="15" y="3" width="10" height="10" fill={C.blush} />
+          <rect x="3" y="15" width="10" height="10" fill={C.blush} />
+          <rect x="15" y="15" width="10" height="10" fill={C.amber} />
+        </>
+      )}
+      {v === 3 && <path d="M14 0c1.4 8 5.6 12.6 14 14-8.4 1.4-12.6 6-14 14-1.4-8-5.6-12.6-14-14C8.4 12.6 12.6 8 14 0z" fill={C.rust} />}
+    </svg>
+  );
+}
+
+export type BannerVariant = 'ribbon' | 'sun' | 'mosaic' | 'arches' | 'orbs' | 'daisy';
+
+/** Full-bleed art composition for page banners. Sits on the right/top; text stays on solid colour. */
+export function BannerArt({ variant }: { variant: BannerVariant }) {
+  switch (variant) {
+    case 'ribbon':
+      return (
+        <>
+          <GrainRibbon className="absolute -right-10 bottom-[-20px] h-44 w-[75%] opacity-95 sm:h-56" />
+          <Sparkle className="absolute right-[12%] top-6 h-6 w-6" color="#FFFCF6" />
+          <Orb tone="peach" className="absolute -left-20 -top-24 h-72 w-72 opacity-70" />
+        </>
+      );
+    case 'sun':
+      return (
+        <>
+          <Sun className="absolute -bottom-2 right-4 h-44 w-64 sm:h-56 sm:w-80" />
+          <DotGrid className="absolute right-6 top-5 h-12 w-28 opacity-80" color="#9C3A22" />
+          <Waves className="absolute bottom-3 left-[38%] hidden h-6 w-40 sm:block" color="#C8561C" />
+          <Star className="absolute right-[34%] top-8 h-6 w-6" />
+        </>
+      );
+    case 'mosaic':
+      return (
+        <>
+          <MosaicDissolve className="absolute right-0 top-0 h-full w-[70%] min-w-[280px] opacity-95" />
+          <Sparkle className="absolute right-[40%] bottom-6 h-5 w-5" color="#C8561C" />
+        </>
+      );
+    case 'arches':
+      return (
+        <>
+          <ArchStack className="absolute -bottom-1 right-6 h-36 w-72 sm:h-44 sm:w-96" />
+          <Star className="absolute right-[44%] top-8 h-6 w-6" color="#9C3A22" />
+          <DotGrid className="absolute left-[46%] top-4 hidden h-10 w-24 sm:block" color="#C8561C" />
+        </>
+      );
+    case 'orbs':
+      return (
+        <>
+          <Orb tone="green" className="absolute -right-16 -top-16 h-80 w-80" />
+          <Orb tone="amber" className="absolute right-40 top-16 h-48 w-48 opacity-90" />
+          <Orb tone="blush" className="absolute -bottom-20 right-4 h-56 w-56 opacity-90" />
+          <Sparkle className="absolute right-[26%] top-6 h-6 w-6" color="#1F5A43" />
+        </>
+      );
+    case 'daisy':
+      return (
+        <>
+          <PixelDaisy className="absolute -bottom-6 right-4 h-56 w-44 sm:h-72 sm:w-56" />
+          <Orb tone="green" className="absolute -left-24 -top-24 h-72 w-72 opacity-60" />
+        </>
+      );
+  }
+}

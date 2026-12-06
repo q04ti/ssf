@@ -14,7 +14,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { ui } from '../lib/ui';
-import { DotGrid, GreenBlobs, Star } from './Motifs';
+import { BannerArt } from './Motifs';
 import type { UnitSummary } from '../types';
 
 interface UnitShellProps {
@@ -75,11 +75,11 @@ export function UnitShell({ unit, children }: UnitShellProps) {
 
   return (
     <div className="min-h-screen bg-ssf-cream pb-16">
-      <section className="relative overflow-hidden border-b border-ssf-border bg-ssf-stone/60">
-        <GreenBlobs className="absolute -right-24 -top-16 h-72 w-[30rem] opacity-60" />
-        <DotGrid className="absolute right-6 top-5 hidden h-10 w-24 opacity-60 sm:block" color="#A63F14" />
-        <Star className="absolute right-40 top-12 hidden h-5 w-5 sm:block" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-1 pt-7">
+      <section className="ssf-grain relative overflow-hidden bg-[#F3E4D3]">
+        <div aria-hidden="true" className="absolute inset-0">
+          <BannerArt variant="ribbon" />
+        </div>
+        <div className="relative mx-auto max-w-6xl px-4 pb-1 pt-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4 sm:items-center">
               {unit.logo_url ? (
@@ -88,10 +88,10 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                   alt={`${unit.name} logo`}
                   width={56}
                   height={56}
-                  className="h-14 w-14 shrink-0 rounded-[16px] border border-ssf-border object-cover"
+                  className="h-14 w-14 shrink-0 rounded-[20px] object-cover ring-2 ring-white"
                 />
               ) : (
-                <div className="font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-ssf-green text-lg ring-2 ring-ssf-amber ring-offset-2 ring-offset-ssf-stone font-bold text-white">
+                <div className="font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-[20px] bg-ssf-green text-lg ring-2 ring-white font-bold text-white">
                   {unit.name.slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -197,7 +197,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
           )}
 
           {/* Unit Sub-navigation */}
-          <nav aria-label={`${unit.name} sections`} className="no-print -mx-4 mt-5 flex gap-5 overflow-x-auto border-t border-ssf-border px-4 pt-1">
+          <nav aria-label={`${unit.name} sections`} className="no-print -mx-4 mt-6 flex gap-2 overflow-x-auto rounded-t-[24px] bg-[#FFFCF6]/85 px-4 pt-2 backdrop-blur-sm">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -206,10 +206,10 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-b-2 px-1 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-t-[14px] border-b-4 px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                       isActive
-                        ? 'border-ssf-orange text-ssf-orange'
-                        : 'border-transparent text-ssf-muted hover:border-ssf-line-strong hover:text-ssf-ink'
+                        ? 'border-ssf-orange bg-[#FBE3D0] text-ssf-orange'
+                        : 'border-transparent text-ssf-muted hover:bg-[#FBEBD8] hover:text-ssf-ink'
                     }`
                   }
                 >
