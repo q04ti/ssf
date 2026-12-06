@@ -217,8 +217,8 @@ export function UnitShell({ unit, children }: UnitShellProps) {
             ref={navRef}
             onScroll={updateEdge}
             aria-label={`${unit.name} sections`}
-            className={`no-print scrollbar-none flex snap-x snap-mandatory gap-1 overflow-x-auto scroll-px-4 px-4 pb-4 ${
-              atEnd ? '' : '[-webkit-mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)] [mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)]'
+            className={`no-print scrollbar-none grid grid-cols-3 gap-1 px-4 pb-4 sm:flex sm:snap-x sm:snap-mandatory sm:overflow-x-auto sm:scroll-px-4 ${
+              atEnd ? '' : 'sm:[-webkit-mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)] sm:[mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)]'
             }`}
           >
             {navItems.map((item) => {
@@ -229,7 +229,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `inline-flex min-h-[44px] shrink-0 snap-start items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition duration-200 sm:text-sm ${
+                    `inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-full px-2 py-2 sm:shrink-0 sm:snap-start sm:justify-start sm:px-4 text-xs font-semibold transition duration-200 sm:text-sm ${
                       isActive
                         ? 'bg-ssf-green-tint text-ssf-green ring-1 ring-inset ring-ssf-green-border'
                         : 'text-ssf-muted hover:bg-ssf-subtle hover:text-ssf-ink'

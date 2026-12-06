@@ -6,29 +6,31 @@
   --color-ssf-subtle: #F8FAFC;
   --color-ssf-skeleton: #E5E7EB;
   --color-ssf-ink: #111827;
-  --color-ssf-muted: #4B5563;
-  --color-ssf-green: #15803D;
-  --color-ssf-green-dark: #166534;
-  --color-ssf-green-tint: #F0FDF4;
-  --color-ssf-green-border: #BBF7D0;
-  --color-ssf-blue: #1D4ED8;
-  --color-ssf-blue-dark: #1E40AF;
-  --color-ssf-blue-tint: #EFF6FF;
-  --color-ssf-blue-border: #BFDBFE;
+  --color-ssf-muted: #374151;
+  --color-ssf-brand-green: #3AB14F;
+  --color-ssf-green: #17562A;
+  --color-ssf-green-dark: #0F4220;
+  --color-ssf-green-tint: #EEF8F0;
+  --color-ssf-green-border: #BFE5C6;
+  --color-ssf-brand-blue: #2471B5;
+  --color-ssf-blue: #175283;
+  --color-ssf-blue-dark: #123F66;
+  --color-ssf-blue-tint: #EEF6FC;
+  --color-ssf-blue-border: #B8DDF5;
   --color-ssf-border: #E5E7EB;
   --color-ssf-divider: #F1F5F9;
   --color-ssf-line-strong: #D1D5DB;
   --color-ssf-danger: #B91C1C;
   --color-ssf-danger-border: #FECACA;
   --color-ssf-danger-bg: #FEF2F2;
-  --font-wordmark: 'Montserrat', 'Inter', system-ui, sans-serif;
+  --font-wordmark: 'Alfa Slab One', 'Roboto Slab', Georgia, serif;
 }
 
 @layer base {
   :root {
     --ssf-ink: #111827;
-    --ssf-muted: #4B5563;
-    --ssf-accent: #15803D;
+    --ssf-muted: #374151;
+    --ssf-accent: #17562A;
   }
 
   html {
@@ -60,10 +62,10 @@
     inset: 0;
     z-index: 60;
     pointer-events: none;
-    opacity: 0.05;
+    opacity: 0.32;
     mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 200px 200px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' color-interpolation-filters='sRGB' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0.9 0.9 0.9 0 -0.9 0.9 0.9 0.9 0 -0.9 0.9 0.9 0.9 0 -0.9 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 220px 220px;
   }
 
   html {
@@ -72,7 +74,7 @@
   }
 
   ::selection {
-    background: #BFDBFE;
+    background: #B8DDF5;
     color: var(--ssf-ink);
   }
 

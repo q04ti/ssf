@@ -24,9 +24,9 @@ export function StripeBand({
       className={`${printable ? '' : 'no-print '}h-4 w-[120px] shrink-0 ${className}`}
     >
       <rect x="0" y="1" width="22" height="3.5" rx="1.75" className="fill-ssf-blue-border" />
-      <rect x="0" y="6.25" width="34" height="3.5" rx="1.75" className="fill-ssf-blue" />
+      <rect x="0" y="6.25" width="34" height="3.5" rx="1.75" className="fill-ssf-brand-blue" />
       <rect x="0" y="11.5" width="46" height="3.5" rx="1.75" className="fill-ssf-blue-dark" />
-      <rect x="58" y="4" width="62" height="8" rx="4" className="fill-ssf-green" />
+      <rect x="58" y="4" width="62" height="8" rx="4" className="fill-ssf-brand-green" />
     </svg>
   );
 }
@@ -46,11 +46,11 @@ export function HeroBackdrop({ className = '' }: { className?: string }) {
         maskComposite: 'intersect',
       }}
     >
-      <div className="absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-ssf-green/15 to-ssf-blue/10 blur-3xl" />
-      <div className="absolute -left-32 top-24 h-[280px] w-[280px] rounded-full bg-ssf-blue/5 blur-3xl" />
+      <div className="absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-ssf-brand-green/15 to-ssf-brand-blue/10 blur-3xl" />
+      <div className="absolute -left-32 top-24 h-[280px] w-[280px] rounded-full bg-ssf-brand-blue/5 blur-3xl" />
       <svg
         viewBox="0 0 400 400"
-        className="absolute right-6 top-6 hidden h-[260px] w-auto text-ssf-blue opacity-[0.07] md:block"
+        className="absolute right-6 top-6 hidden h-[260px] w-auto text-ssf-brand-blue opacity-[0.07] md:block"
         style={{
           WebkitMaskImage: 'radial-gradient(closest-side, #000 40%, transparent 100%)',
           maskImage: 'radial-gradient(closest-side, #000 40%, transparent 100%)',

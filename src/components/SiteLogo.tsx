@@ -1,9 +1,9 @@
 /**
  * The one place the SSF logo is rendered.
- * To use the official logo, set LOGO_SRC to the image path (for example '/ssf-logo.png')
- * after adding the file to public/. Until then a plain text wordmark is shown.
+ * The official logo lives at public/ssf-logo.jpg (153x148, white background).
+ * If LOGO_SRC is set to null, a plain text wordmark is shown instead.
  */
-const LOGO_SRC: string | null = null;
+const LOGO_SRC: string | null = '/ssf-logo.jpg';
 
 type LogoSize = 'sm' | 'md' | 'lg';
 
@@ -14,9 +14,9 @@ const TEXT_SIZE: Record<LogoSize, string> = {
 };
 
 const IMG_SIZE: Record<LogoSize, string> = {
-  sm: 'h-7',
-  md: 'h-9',
-  lg: 'h-16 sm:h-20',
+  sm: 'h-12',
+  md: 'h-14',
+  lg: 'h-28 sm:h-36',
 };
 
 export function SiteLogo({ size = 'md', className = '' }: { size?: LogoSize; className?: string }) {
@@ -29,7 +29,7 @@ export function SiteLogo({ size = 'md', className = '' }: { size?: LogoSize; cla
     <span
       role="img"
       aria-label="SSF"
-      className={`inline-block font-wordmark font-extrabold leading-none tracking-tight text-ssf-ink ${TEXT_SIZE[size]} ${className}`}
+      className={`inline-block font-wordmark font-normal leading-none tracking-wide text-ssf-ink ${TEXT_SIZE[size]} ${className}`}
     >
       SSF
     </span>
