@@ -2,7 +2,7 @@ import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lu
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ErrorNotice, PageSkeleton } from '../../components/StateViews';
-import { ArchStack, Orb, SectionMarker, Sparkle } from '../../components/Motifs';
+import { ArchStack, SectionMarker, Sparkle } from '../../components/Motifs';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
@@ -138,7 +138,6 @@ export function UnitProgramDetailPage() {
           <article className={`${ui.panel} overflow-hidden !p-0`}>
             <div className="ssf-grain relative h-24 overflow-hidden bg-[#F7DC9B] sm:h-32" aria-hidden="true">
               <ArchStack className="absolute -bottom-1 right-6 h-24 w-48 sm:h-32 sm:w-64" />
-              <Orb tone="peach" className="absolute -left-12 -top-16 h-48 w-48" />
               <Sparkle className="absolute left-[45%] top-5 h-5 w-5" color="#9C3A22" />
             </div>
             {program.image_url && (

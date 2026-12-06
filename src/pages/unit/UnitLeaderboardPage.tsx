@@ -64,7 +64,7 @@ export function UnitLeaderboardPage() {
         </div>
       ) : (
         <>
-        <ol className="grid gap-4 sm:grid-cols-3" aria-label="Top three">
+        <ol className="grid gap-4 sm:grid-cols-3" aria-hidden="true">
           {entries.slice(0, 3).map((entry, i) => {
             const tones = [
               'bg-gradient-to-br from-[#F7DC9B] to-[#E3A53B] sm:order-2 sm:-mt-4',

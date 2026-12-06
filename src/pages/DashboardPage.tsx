@@ -2,7 +2,7 @@ import { Award, Calendar, Compass, FileBadge, FileText, MapPin, Megaphone, Plus,
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../components/LevelBadge';
-import { Orb, SectionMarker, Sparkle, MosaicDissolve } from '../components/Motifs';
+import { SectionMarker, Sparkle, MosaicDissolve } from '../components/Motifs';
 import { PageHeader } from '../components/PageHeader';
 import { EmptyState, ErrorNotice, PageSkeleton } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
@@ -170,7 +170,6 @@ export function DashboardPage() {
       {/* Pending Join Request Banner */}
       {!approvedMembership && pendingMembership && (
         <section className="relative overflow-hidden rounded-[28px] bg-[#FBEBC0] p-6 sm:p-8">
-          <Orb tone="amber" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64" />
           <p className="text-xs font-bold uppercase tracking-wider text-ssf-amber-text">Join Request Pending</p>
           <h2 className="font-display mt-1 text-xl font-bold text-ssf-ink">
             Waiting for approval from {pendingMembership.unit.name}
@@ -202,8 +201,6 @@ export function DashboardPage() {
           <div className="mt-5 grid gap-8 lg:grid-cols-12">
             {/* Unit Card */}
             <div className="ssf-grain relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1F5A43] via-[#2F6B47] to-[#174534] p-6 text-white shadow-[0_18px_40px_-18px_rgba(31,90,67,0.7)] sm:p-7 lg:col-span-5">
-              <Orb tone="amber" className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 opacity-80" />
-              <Orb tone="peach" className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 opacity-50" />
               <Sparkle className="pointer-events-none absolute right-6 bottom-28 h-6 w-6" color="#F7DC9B" />
               <div className="relative">
               <div className="flex items-start justify-between gap-3">
@@ -409,7 +406,6 @@ export function DashboardPage() {
       {/* Open Two-Column Split for RSVPs & Attendance */}
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={`relative overflow-hidden ${ui.panelAmber}`}>
-          <Orb tone="amber" className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 opacity-80" />
           <h2 className="font-display relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><SectionMarker variant={0} />My Upcoming RSVPs</h2>
           {data.rsvps.length === 0 ? (
             <div className="relative mt-4 rounded-[18px] bg-white/60 px-4 py-8 text-center">
@@ -440,7 +436,6 @@ export function DashboardPage() {
         </section>
 
         <section className={`relative overflow-hidden ${ui.panelSage}`}>
-          <Orb tone="green" className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 opacity-80" />
           <h2 className="font-display relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><SectionMarker variant={1} />My Attendance History</h2>
           {data.attendanceHistory.length === 0 ? (
             <div className="relative mt-4 rounded-[18px] bg-white/60 px-4 py-8 text-center">

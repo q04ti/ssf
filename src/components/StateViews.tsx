@@ -1,7 +1,7 @@
 import { WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ui } from '../lib/ui';
-import { ArchStack, MosaicDissolve, Orb, Sparkle } from './Motifs';
+import { ArchStack, Sparkle } from './Motifs';
 
 export function OfflineBanner() {
   const [offline, setOffline] = useState(() =>
@@ -69,9 +69,6 @@ export function EmptyState({
 }) {
   return (
     <div className="relative overflow-hidden rounded-[24px] bg-[#FBEBD8] px-6 py-12 text-center">
-      <Orb tone="peach" className="pointer-events-none absolute -left-16 -top-20 h-56 w-56 opacity-70" />
-      <Orb tone="green" className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-64 opacity-60" />
-      <MosaicDissolve className="pointer-events-none absolute right-0 top-0 hidden h-16 w-28 opacity-80 sm:block" />
       <div className="relative mx-auto mb-4 h-16 w-28" aria-hidden="true">
         <ArchStack className="h-full w-full" />
         <Sparkle className="absolute -right-3 -top-2 h-5 w-5" />

@@ -1,4 +1,4 @@
-import { Orb, SectionMarker } from '../components/Motifs';
+import { SectionMarker } from '../components/Motifs';
 import { PageHeader } from '../components/PageHeader';
 import { Ban, CheckCircle2, RefreshCw, Shield, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -66,7 +66,6 @@ export function PlatformAdminPage() {
 
       {/* Pending Approvals */}
       <section className={`relative overflow-hidden ${ui.panelAmber}`}>
-        <Orb tone="amber" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48" />
         <h2 className="font-display relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
           <SectionMarker variant={0} />
           Pending Unit Approvals ({pendingUnits.length})

@@ -35,7 +35,7 @@ export function PageHeader({
         <BannerArt variant={variant} />
       </div>
       <div className="relative mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-12 pt-10 sm:pb-16 sm:pt-14 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-xl rounded-[24px] bg-[#FFFCF6]/70 px-5 py-4 backdrop-blur-sm sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <div className="max-w-xl rounded-[24px] bg-[#FFFCF6]/70 px-5 py-4 backdrop-blur-sm md:bg-transparent md:p-0 md:backdrop-blur-none">
           {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.16em] text-ssf-orange">{eyebrow}</p>}
           <h1 className="font-display mt-2 break-words text-3xl font-bold text-ssf-ink sm:text-5xl">{title}</h1>
           {subtitle && <p className="mt-3 text-sm leading-relaxed text-ssf-ink/80 sm:text-base">{subtitle}</p>}
@@ -59,7 +59,7 @@ export function SectionHero({
         <BannerArt variant={variant} />
       </div>
       <div className="relative flex flex-col gap-4 px-5 py-8 sm:px-8 sm:py-10 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-xl rounded-[20px] bg-[#FFFCF6]/70 px-4 py-3 backdrop-blur-sm sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <div className="max-w-xl rounded-[20px] bg-[#FFFCF6]/70 px-4 py-3 backdrop-blur-sm md:bg-transparent md:p-0 md:backdrop-blur-none">
           <h2 className="font-display break-words text-2xl font-bold text-ssf-ink sm:text-4xl">{title}</h2>
           {subtitle && <p className="mt-2 text-sm leading-relaxed text-ssf-ink/80 sm:text-[15px]">{subtitle}</p>}
         </div>

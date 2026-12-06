@@ -2,7 +2,7 @@ import { Calendar, FileText, MapPin, Megaphone, Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
-import { Orb, SectionMarker, MosaicDissolve } from '../../components/Motifs';
+import { SectionMarker, MosaicDissolve } from '../../components/Motifs';
 import { EmptyState, ErrorNotice, PageSkeleton } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
@@ -120,7 +120,6 @@ export function UnitHomePage() {
         <div className="space-y-10 lg:col-span-8">
           {memberOfMonth && (
             <div className="ssf-grain relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#F7DC9B] to-[#F3B9A4] p-6 shadow-[0_14px_30px_-16px_rgba(122,74,12,0.45)] sm:p-8">
-              <Orb tone="peach" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56" />
               <div className="relative flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-ssf-rust">
@@ -316,7 +315,6 @@ export function UnitHomePage() {
           </section>
 
           <section className={`relative overflow-hidden ${ui.panelAmber}`}>
-            <Orb tone="amber" className="pointer-events-none absolute -right-14 -top-14 h-40 w-40" />
             <h2 className="font-display relative flex items-center gap-2.5 text-base font-bold text-ssf-ink"><SectionMarker variant={0} />How Points Work</h2>
             <ul className="relative mt-3 space-y-2 text-xs text-ssf-ink/85">
               <li className="flex justify-between">
