@@ -31,43 +31,6 @@ export function StripeBand({
   );
 }
 
-/** Soft green and blue wash with faint diagonal stripes, used behind heroes. */
-export function HeroBackdrop({ className = '' }: { className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`no-print pointer-events-none absolute inset-0 -z-10 overflow-hidden ${className}`}
-      style={{
-        WebkitMaskImage:
-          'linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%), linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%)',
-        WebkitMaskComposite: 'source-in',
-        maskImage:
-          'linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%), linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%)',
-        maskComposite: 'intersect',
-      }}
-    >
-      <div className="absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-ssf-brand-green/15 to-ssf-brand-blue/10 blur-3xl" />
-      <div className="absolute -left-32 top-24 h-[280px] w-[280px] rounded-full bg-ssf-brand-blue/5 blur-3xl" />
-      <svg
-        viewBox="0 0 400 400"
-        className="absolute right-6 top-6 hidden h-[260px] w-auto text-ssf-brand-blue opacity-[0.07] md:block"
-        style={{
-          WebkitMaskImage: 'radial-gradient(closest-side, #000 40%, transparent 100%)',
-          maskImage: 'radial-gradient(closest-side, #000 40%, transparent 100%)',
-        }}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="14"
-        strokeLinecap="round"
-      >
-        <path d="M180 360 L260 40" />
-        <path d="M240 360 L320 40" />
-        <path d="M300 360 L380 40" />
-      </svg>
-    </div>
-  );
-}
-
 /** Rounded square tint tile holding a lucide icon. One size and shape everywhere. */
 export function IconTile({
   icon: Icon,
@@ -102,11 +65,10 @@ export function BandDivider({ className = '' }: { className?: string }) {
   );
 }
 
-/** Wrapper that places the hero backdrop behind its children. */
+/** Plain wrapper for hero content. The page grid and grain are the only background. */
 export function HeroSurface({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div className={`relative isolate ${className}`}>
-      <HeroBackdrop />
       {children}
     </div>
   );
