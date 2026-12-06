@@ -27,7 +27,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const navRef = useRef<HTMLElement | null>(null);
-  const [atEnd, setAtEnd] = useState(false);
+  const [atEnd, setAtEnd] = useState(true);
   const [joining, setJoining] = useState(false);
   const [joinMsg, setJoinMsg] = useState<string | null>(null);
 
@@ -84,6 +84,15 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     }
     updateEdge();
   }, [location.pathname]);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    updateEdge();
+    const ro = new ResizeObserver(updateEdge);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const navItems = [
     { to: `/u/${unit.slug}`, label: 'Home', icon: Home, end: true },
@@ -209,7 +218,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
             onScroll={updateEdge}
             aria-label={`${unit.name} sections`}
             className={`no-print scrollbar-none flex snap-x snap-mandatory gap-1 overflow-x-auto scroll-px-4 px-4 pb-4 ${
-              atEnd ? '' : '[mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)]'
+              atEnd ? '' : '[-webkit-mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)] [mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)]'
             }`}
           >
             {navItems.map((item) => {

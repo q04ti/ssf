@@ -3,25 +3,30 @@ import type { ReactNode } from 'react';
 
 /**
  * Generated decorative assets. Pure SVG/CSS in SSF green, SSF blue, white and greys.
- * They echo the idea of a leaf and diagonal stripes without reproducing the SSF mark.
- * All are aria-hidden and hidden in print.
+ * They are generic bars, pills and washes and do not reproduce the SSF mark.
+ * All are aria-hidden and hidden in print, except StripeBand with `printable`.
  */
 
-/** Three diagonal stripes (light to deep blue) followed by a green leaf curve. */
-export function StripeBand({ className = '' }: { className?: string }) {
+/** Three rounded bars of rising length in blue tones, then a green pill. Colours come from theme tokens. */
+export function StripeBand({
+  className = '',
+  printable = false,
+}: {
+  className?: string;
+  /** Keep the band in print. Only for assets that are part of a printed document. */
+  printable?: boolean;
+}) {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
       viewBox="0 0 120 16"
-      className={`no-print h-4 w-[120px] shrink-0 ${className}`}
+      className={`${printable ? '' : 'no-print '}h-4 w-[120px] shrink-0 ${className}`}
     >
-      <g fill="none" strokeLinecap="round" strokeWidth="3">
-        <path d="M6 14 L14 2" stroke="#BFDBFE" />
-        <path d="M18 14 L26 2" stroke="#60A5FA" />
-        <path d="M30 14 L38 2" stroke="#1D4ED8" />
-      </g>
-      <path d="M50 8 C62 -2 86 -2 110 8 C86 18 62 18 50 8 Z" fill="#15803D" />
+      <rect x="0" y="1" width="22" height="3.5" rx="1.75" className="fill-ssf-blue-border" />
+      <rect x="0" y="6.25" width="34" height="3.5" rx="1.75" className="fill-ssf-blue" />
+      <rect x="0" y="11.5" width="46" height="3.5" rx="1.75" className="fill-ssf-blue-dark" />
+      <rect x="58" y="4" width="62" height="8" rx="4" className="fill-ssf-green" />
     </svg>
   );
 }

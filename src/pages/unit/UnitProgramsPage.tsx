@@ -72,7 +72,7 @@ export function UnitProgramsPage() {
               <Link
                 key={p.id}
                 to={`/u/${unit.slug}/programs/${p.id}`}
-                className={`${ui.panel} group relative flex flex-col justify-between gap-4 overflow-hidden border-l-2 border-ssf-blue transition sm:flex-row sm:items-center`}
+                className={`${ui.panel} ${ui.panelHover} group relative flex flex-col justify-between gap-4 overflow-hidden border-l-2 border-ssf-blue transition sm:flex-row sm:items-center`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-3">
