@@ -1,4 +1,4 @@
-import { KeyRound, Mail, Phone, User } from 'lucide-react';
+import { CheckCircle2, KeyRound, Mail, Phone, User } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -13,6 +13,7 @@ export function SignupPage() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -24,8 +25,12 @@ export function SignupPage() {
     }
     setSubmitting(true);
     try {
-      await signUp(email, password, fullName, phone);
-      navigate('/dashboard', { replace: true });
+      const { needsEmailConfirmation } = await signUp(email, password, fullName, phone);
+      if (needsEmailConfirmation) {
+        setConfirmationSent(true);
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Signup failed.');
     } finally {
@@ -38,7 +43,7 @@ export function SignupPage() {
       <div className={`${ui.panel} p-6 sm:p-8`}>
         <h1 className="font-display text-2xl font-extrabold text-[#111A14]">Create your account</h1>
         <p className="mt-1.5 text-sm text-[#4E5D53]">
-          Join your local SSF unit, RSVP in one tap, and earn points and badges.
+          Join your local SSF unit or register a new unit hub for your committee.
         </p>
 
         {error && (
@@ -47,83 +52,97 @@ export function SignupPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="signup-name" className={ui.label}>
-              Full Name
-            </label>
-            <div className="relative">
-              <User className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
-              <input
-                id="signup-name"
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Muhammed Bilal"
-                className={`${ui.input} pl-10`}
-              />
-            </div>
+        {confirmationSent ? (
+          <div role="status" className="mt-6 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-5">
+            <CheckCircle2 className="h-7 w-7 text-[#1B4D3E]" aria-hidden="true" />
+            <h2 className="font-display mt-3 text-lg font-bold text-[#111A14]">Check your email</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[#4E5D53]">
+              Your account has been created. Open the confirmation link sent to <strong className="text-[#111A14]">{email}</strong>,
+              then log in to access your dashboard or create a unit.
+            </p>
+            <Link to="/auth/login" className={`${ui.btnPrimary} mt-5 w-full text-center`}>
+              Go to Log in
+            </Link>
           </div>
-
-          <div>
-            <label htmlFor="signup-email" className={ui.label}>
-              Email
-            </label>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
-              <input
-                id="signup-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className={`${ui.input} pl-10`}
-              />
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label htmlFor="signup-name" className={ui.label}>
+                Full Name
+              </label>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <input
+                  id="signup-name"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your full name"
+                  className={`${ui.input} pl-10`}
+                />
+              </div>
             </div>
-          </div>
 
-          <div>
-            <label htmlFor="signup-phone" className={ui.label}>
-              Phone <span className="text-xs font-normal text-[#4E5D53]">(optional, kept private)</span>
-            </label>
-            <div className="relative">
-              <Phone className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
-              <input
-                id="signup-phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+91 98..."
-                className={`${ui.input} pl-10`}
-              />
+            <div>
+              <label htmlFor="signup-email" className={ui.label}>
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <input
+                  id="signup-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email address"
+                  className={`${ui.input} pl-10`}
+                />
+              </div>
             </div>
-          </div>
 
-          <div>
-            <label htmlFor="signup-password" className={ui.label}>
-              Password
-            </label>
-            <div className="relative">
-              <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
-              <input
-                id="signup-password"
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 6 characters"
-                className={`${ui.input} pl-10`}
-              />
+            <div>
+              <label htmlFor="signup-phone" className={ui.label}>
+                Phone <span className="text-xs font-normal text-[#4E5D53]">(optional, kept private)</span>
+              </label>
+              <div className="relative">
+                <Phone className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <input
+                  id="signup-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Phone number"
+                  className={`${ui.input} pl-10`}
+                />
+              </div>
             </div>
-          </div>
 
-          <button type="submit" disabled={submitting} className={`${ui.btnPrimary} w-full`}>
-            {submitting ? 'Creating account...' : 'Sign up'}
-          </button>
-        </form>
+            <div>
+              <label htmlFor="signup-password" className={ui.label}>
+                Password
+              </label>
+              <div className="relative">
+                <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                <input
+                  id="signup-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 6 characters"
+                  className={`${ui.input} pl-10`}
+                />
+              </div>
+            </div>
+
+            <button type="submit" disabled={submitting} className={`${ui.btnPrimary} w-full`}>
+              {submitting ? 'Creating account...' : 'Sign up'}
+            </button>
+          </form>
+        )}
 
         <p className="mt-5 text-center text-sm text-[#4E5D53]">
           Already have an account?{' '}

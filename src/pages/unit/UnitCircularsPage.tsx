@@ -94,7 +94,14 @@ export function UnitCircularsPage() {
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {circulars.length === 0 ? (
+        <div className="mt-8">
+          <EmptyState
+            title="No circulars published yet"
+            description="Official notices published by this unit's committee will appear here."
+          />
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="mt-8">
           <EmptyState
             title="No circulars match your search"

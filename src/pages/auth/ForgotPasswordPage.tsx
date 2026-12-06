@@ -40,9 +40,7 @@ export function ForgotPasswordPage() {
 
         {sent ? (
           <div role="status" className="mt-5 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-4 text-sm text-[#1B4D3E]">
-            {api.isDemoMode
-              ? 'Local preview mode: Password reset links are handled via Supabase Auth when connected.'
-              : 'Password reset link sent. Please check your inbox.'}
+            Password reset link sent. Please check your inbox.
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -58,7 +56,7 @@ export function ForgotPasswordPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder="Email address"
                   className={`${ui.input} pl-10`}
                 />
               </div>

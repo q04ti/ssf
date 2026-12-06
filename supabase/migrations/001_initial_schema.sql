@@ -26,7 +26,7 @@ create table if not exists public.units (
   logo_url text,
   theme_colour text not null default '#059669',
   whatsapp_number text,
-  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected', 'suspended')),
+  status text not null default 'approved' check (status in ('pending', 'approved', 'rejected', 'suspended')),
   rejection_reason text,
   created_by uuid not null references public.profiles(id) on delete restrict,
   created_at timestamptz not null default now()
@@ -807,7 +807,7 @@ create policy "units_select_public_or_authorized" on public.units
 create policy "units_insert_authenticated" on public.units
   for insert with check (
     auth.uid() = created_by
-    and status = 'pending'
+    and status in ('approved', 'pending')
   );
 
 create policy "units_update_unit_admin_or_platform_admin" on public.units

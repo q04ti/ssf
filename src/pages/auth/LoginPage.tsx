@@ -2,15 +2,7 @@ import { KeyRound, Mail } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
-
-const DEMO_ACCOUNTS = [
-  { label: 'Unit Admin (Karimbam)', email: 'admin@karimbam.demo', role: 'Unit Admin' },
-  { label: 'Fahad Rahman (Gold)', email: 'fahad@karimbam.demo', role: 'Member' },
-  { label: 'Anas K (Silver)', email: 'anas@karimbam.demo', role: 'Member' },
-  { label: 'Platform Admin', email: 'platform@ssfhub.demo', role: 'Platform Owner' },
-];
 
 export function LoginPage() {
   const { signIn } = useAuth();
@@ -38,25 +30,12 @@ export function LoginPage() {
     }
   };
 
-  const quickLogin = async (demoEmail: string) => {
-    setError(null);
-    setSubmitting(true);
-    try {
-      await signIn(demoEmail, 'DemoPass123!');
-      navigate(next, { replace: true });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Demo login failed.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
     <main className="mx-auto max-w-md px-4 py-12">
       <div className={`${ui.panel} p-6 sm:p-8`}>
-        <h1 className="font-display text-2xl font-extrabold text-[#111A14]">Welcome back</h1>
+        <h1 className="font-display text-2xl font-extrabold text-[#111A14]">Log in</h1>
         <p className="mt-1.5 text-sm text-[#4E5D53]">
-          Log in to RSVP for unit programs, track your points, or manage your unit.
+          Sign in to RSVP for unit programs, track your points, or manage your unit.
         </p>
 
         {error && (
@@ -78,7 +57,7 @@ export function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder="Email address"
                 className={`${ui.input} pl-10`}
               />
             </div>
@@ -101,7 +80,7 @@ export function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
+                placeholder="Password"
                 className={`${ui.input} pl-10`}
               />
             </div>
@@ -118,28 +97,6 @@ export function LoginPage() {
             Create an account
           </Link>
         </p>
-
-        {api.isDemoMode && (
-          <div className="mt-6 border-t border-[#E7ECE8] pt-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#4E5D53]">
-              Demo Accounts (Password: DemoPass123!)
-            </p>
-            <div className="mt-3 grid gap-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => quickLogin(acc.email)}
-                  className="flex min-h-[44px] items-center justify-between rounded-[10px] border border-[#DCE3DD] bg-white px-3.5 py-2 text-left text-xs font-medium text-[#111A14] hover:border-[#1B4D3E] hover:bg-[#F7F9F7]"
-                >
-                  <span>{acc.label}</span>
-                  <span className="text-[11px] font-semibold text-[#1B4D3E]">{acc.role}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </main>
   );

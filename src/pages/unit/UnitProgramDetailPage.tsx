@@ -251,7 +251,7 @@ export function UnitProgramDetailPage() {
                     type="text"
                     value={checkInCode}
                     onChange={(e) => setCheckInCode(e.target.value.toUpperCase())}
-                    placeholder="e.g. A7K92B"
+                    placeholder="Enter check-in code"
                     aria-label="Check-in code"
                     required
                     className={`${ui.input} uppercase tracking-wider`}

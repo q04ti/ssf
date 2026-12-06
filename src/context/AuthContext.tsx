@@ -10,7 +10,12 @@ interface AuthContextValue {
   createdUnits: Unit[];
   refreshAuth: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<Profile>;
-  signUp: (email: string, password: string, fullName: string, phone?: string) => Promise<Profile>;
+  signUp: (
+    email: string,
+    password: string,
+    fullName: string,
+    phone?: string
+  ) => Promise<{ profile: Profile; needsEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;
   isUnitAdmin: (unitId: string) => boolean;
   getMembershipForUnit: (unitId: string) => (UnitMember & { unit: Unit }) | undefined;
@@ -58,9 +63,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signUp = async (email: string, password: string, fullName: string, phone?: string) => {
-    const profile = await api.signUp(email, password, fullName, phone);
-    await refreshAuth();
-    return profile;
+    const result = await api.signUp(email, password, fullName, phone);
+    if (!result.needsEmailConfirmation) {
+      await refreshAuth();
+    }
+    return result;
   };
 
   const signOut = async () => {

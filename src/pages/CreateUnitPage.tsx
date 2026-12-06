@@ -1,4 +1,4 @@
-import { CheckCircle2, RefreshCw, Upload } from 'lucide-react';
+import { CheckCircle2, RefreshCw } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -17,8 +17,6 @@ export function CreateUnitPage() {
   const [description, setDescription] = useState('');
   const [themeColour, setThemeColour] = useState<string>(THEME_COLOURS[0].value);
   const [whatsapp, setWhatsapp] = useState('');
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedUnit, setSubmittedUnit] = useState<Unit | null>(null);
@@ -42,22 +40,7 @@ export function CreateUnitPage() {
     setDescription(unit.description);
     setThemeColour(unit.theme_colour);
     setWhatsapp(unit.whatsapp_number || '');
-    setLogoUrl(unit.logo_url || null);
     setSubmittedUnit(null);
-  };
-
-  const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const url = await api.uploadAsset(file, 'logos');
-      setLogoUrl(url);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Logo upload failed');
-    } finally {
-      setUploading(false);
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -78,7 +61,6 @@ export function CreateUnitPage() {
           division,
           theme_colour: themeColour,
           whatsapp_number: whatsapp,
-          logo_url: logoUrl,
         });
       } else {
         unit = await api.createUnit({
@@ -89,14 +71,13 @@ export function CreateUnitPage() {
           division,
           theme_colour: themeColour,
           whatsapp_number: whatsapp,
-          logo_url: logoUrl,
         });
       }
       await refreshAuth();
       setSubmittedUnit(unit);
       setEditingRejected(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to submit unit');
+      setError(err instanceof Error ? err.message : 'Failed to create unit');
     } finally {
       setSubmitting(false);
     }
@@ -115,20 +96,17 @@ export function CreateUnitPage() {
 
         {rejectedUnits.length > 0 && !editingRejected && (
           <div className="mt-6 space-y-2 rounded-[10px] border border-[#DEC88D] bg-white p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#705412]">
-              Rejected Unit Requests
-            </p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#705412]">Rejected Unit Requests</p>
             {rejectedUnits.map((ru) => (
-              <div key={ru.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E7ECE8] pt-3">
+              <div
+                key={ru.id}
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E7ECE8] pt-3"
+              >
                 <div>
                   <p className="text-sm font-bold text-[#111A14]">{ru.name}</p>
-                  <p className="text-xs text-[#992B2B]">Reason: {ru.rejection_reason || 'Needs more info'}</p>
+                  <p className="text-xs text-[#992B2B]">Reason: {ru.rejection_reason || 'Needs more details'}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => startResubmit(ru)}
-                  className={ui.btnPrimary}
-                >
+                <button type="button" onClick={() => startResubmit(ru)} className={ui.btnPrimary}>
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   Edit and Resubmit
                 </button>
@@ -140,25 +118,49 @@ export function CreateUnitPage() {
         {submittedUnit ? (
           <div className="mt-6 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-6 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-[#1B4D3E]" aria-hidden="true" />
-            <h2 className="font-display mt-3 text-xl font-bold text-[#111A14]">Unit Submitted for Approval</h2>
-            <p className="mt-1.5 text-sm text-[#4E5D53]">
-              <strong className="text-[#111A14]">{submittedUnit.name}</strong> has status{' '}
-              <strong className="text-[#111A14]">Pending Approval</strong>. Once the Platform Admin approves it, it will
-              go live at <code>/u/{submittedUnit.slug}</code> and you will become its first Unit Admin.
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Link to="/dashboard" className={ui.btnPrimary}>
-                Go to My Dashboard
-              </Link>
-              <Link to="/" className={ui.btnSecondary}>
-                Back to Home
-              </Link>
-            </div>
+            {submittedUnit.status === 'approved' ? (
+              <>
+                <h2 className="font-display mt-3 text-xl font-bold text-[#111A14]">Unit Hub Created</h2>
+                <p className="mt-1.5 text-sm text-[#4E5D53]">
+                  <strong className="text-[#111A14]">{submittedUnit.name}</strong> is live at{' '}
+                  <code>/u/{submittedUnit.slug}</code>. You are its Unit Admin and can now publish programs, circulars,
+                  and approve members.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  <Link to={`/u/${submittedUnit.slug}/admin`} className={ui.btnPrimary}>
+                    Open Committee Panel
+                  </Link>
+                  <Link to={`/u/${submittedUnit.slug}`} className={ui.btnSecondary}>
+                    View Unit Hub
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="font-display mt-3 text-xl font-bold text-[#111A14]">Unit Submitted for Approval</h2>
+                <p className="mt-1.5 text-sm text-[#4E5D53]">
+                  <strong className="text-[#111A14]">{submittedUnit.name}</strong> has status{' '}
+                  <strong className="text-[#111A14]">Pending Approval</strong>. Once approved, it will go live at{' '}
+                  <code>/u/{submittedUnit.slug}</code> and you will become its first Unit Admin.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  <Link to="/dashboard" className={ui.btnPrimary}>
+                    Go to My Dashboard
+                  </Link>
+                  <Link to="/" className={ui.btnSecondary}>
+                    Back to Home
+                  </Link>
+                </div>
+              </>
+            )}
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             {error && (
-              <div role="alert" className="rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]">
+              <div
+                role="alert"
+                className="rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]"
+              >
                 {error}
               </div>
             )}
@@ -173,7 +175,7 @@ export function CreateUnitPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Pattuvam Unit"
+                placeholder="Unit name"
                 className={ui.input}
               />
             </div>
@@ -194,7 +196,7 @@ export function CreateUnitPage() {
                     setSlugTouched(true);
                     setSlug(slugify(e.target.value));
                   }}
-                  placeholder="pattuvam-unit"
+                  placeholder="url-slug"
                   className="min-h-[44px] w-full rounded-r-[10px] bg-white px-2.5 py-2.5 text-sm text-[#111A14] outline-none disabled:bg-[#F7F9F7]"
                 />
               </div>
@@ -227,7 +229,7 @@ export function CreateUnitPage() {
                   type="text"
                   value={division}
                   onChange={(e) => setDivision(e.target.value)}
-                  placeholder="e.g. Taliparamba"
+                  placeholder="Division or sector"
                   className={ui.input}
                 />
               </div>
@@ -243,7 +245,7 @@ export function CreateUnitPage() {
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe your unit's weekly study circles, library, or community programs"
+                placeholder="Describe your unit and regular activities"
                 className={ui.textarea}
               />
             </div>
@@ -277,38 +279,14 @@ export function CreateUnitPage() {
                   type="tel"
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
-                  placeholder="919876543210"
+                  placeholder="WhatsApp number with country code"
                   className={ui.input}
                 />
               </div>
             </div>
 
-            <div>
-              <span className={ui.label}>Unit Logo (optional)</span>
-              <div className="flex items-center gap-3">
-                {logoUrl && (
-                  <img
-                    src={logoUrl}
-                    alt="Unit logo preview"
-                    width={48}
-                    height={48}
-                    className="h-12 w-12 rounded-[10px] border border-[#DCE3DD] object-cover"
-                  />
-                )}
-                <label className={`${ui.btnSecondary} cursor-pointer text-xs`}>
-                  <Upload className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
-                  {uploading ? 'Uploading...' : 'Upload Logo'}
-                  <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
-                </label>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting || uploading}
-              className={`${ui.btnPrimary} w-full`}
-            >
-              {submitting ? 'Submitting...' : editingRejected ? 'Resubmit Unit' : 'Submit Unit for Approval'}
+            <button type="submit" disabled={submitting} className={`${ui.btnPrimary} w-full`}>
+              {submitting ? 'Creating unit...' : editingRejected ? 'Resubmit Unit' : 'Create Unit'}
             </button>
           </form>
         )}

@@ -10,7 +10,6 @@ import {
   Settings,
   ShieldAlert,
   Trash2,
-  Upload,
   Users,
   X,
 } from 'lucide-react';
@@ -68,12 +67,10 @@ export function UnitAdminPage() {
   const [pEnd, setPEnd] = useState('20:00');
   const [pVenue, setPVenue] = useState('');
   const [pMaxSeats, setPMaxSeats] = useState('');
-  const [pImageUrl, setPImageUrl] = useState<string | null>(null);
 
   const [cTitle, setCTitle] = useState('');
   const [cBody, setCBody] = useState('');
   const [cCat, setCCat] = useState('Notice');
-  const [cAttachUrl, setCAttachUrl] = useState<string | null>(null);
 
   const [uTitle, setUTitle] = useState('');
   const [uBody, setUBody] = useState('');
@@ -91,7 +88,6 @@ export function UnitAdminPage() {
   const [sDivision, setSDivision] = useState('');
   const [sColour, setSColour] = useState('#059669');
   const [sWhatsapp, setSWhatsapp] = useState('');
-  const [sLogoUrl, setSLogoUrl] = useState<string | null>(null);
 
   const authorized = Boolean(unit && isUnitAdmin(unit.id));
 
@@ -121,7 +117,6 @@ export function UnitAdminPage() {
       setSDivision(unit.division);
       setSColour(unit.theme_colour);
       setSWhatsapp(unit.whatsapp_number || '');
-      setSLogoUrl(unit.logo_url || null);
     }
   }, [unit]);
 
@@ -143,6 +138,13 @@ export function UnitAdminPage() {
 
   const approvedMembers = useMemo(() => members.filter((m) => m.status === 'approved'), [members]);
   const pendingMembers = useMemo(() => members.filter((m) => m.status === 'pending'), [members]);
+  const memberNameById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const m of members) {
+      if (m.full_name) map[m.user_id] = m.full_name;
+    }
+    return map;
+  }, [members]);
 
   if (authLoading || unitLoading) {
     return <PageSkeleton rows={3} />;
@@ -204,7 +206,6 @@ export function UnitAdminPage() {
         end_time: pEnd,
         venue: pVenue,
         max_seats: pMaxSeats ? parseInt(pMaxSeats, 10) : null,
-        image_url: pImageUrl,
       };
       if (editingProgId) {
         await api.updateProgram(editingProgId, payload);
@@ -218,7 +219,6 @@ export function UnitAdminPage() {
       setPDesc('');
       setPVenue('');
       setPMaxSeats('');
-      setPImageUrl(null);
       await loadAdminData();
     } catch (err) {
       showError(err);
@@ -288,11 +288,9 @@ export function UnitAdminPage() {
         title: cTitle,
         body: cBody,
         category: cCat,
-        attachment_url: cAttachUrl,
       });
       setCTitle('');
       setCBody('');
-      setCAttachUrl(null);
       await loadAdminData();
       showToast('Circular published.');
     } catch (err) {
@@ -342,7 +340,6 @@ export function UnitAdminPage() {
         division: sDivision,
         theme_colour: sColour,
         whatsapp_number: sWhatsapp,
-        logo_url: sLogoUrl,
       });
       await reloadUnit();
       await refreshAuth();
@@ -450,7 +447,7 @@ export function UnitAdminPage() {
                     required
                     value={uTitle}
                     onChange={(e) => setUTitle(e.target.value)}
-                    placeholder="e.g. Shoutout: New Silver Member"
+                    placeholder="Headline"
                     className={ui.input}
                   />
                 </div>
@@ -609,23 +606,10 @@ export function UnitAdminPage() {
                       rows={3}
                       value={pDesc}
                       onChange={(e) => setPDesc(e.target.value)}
-                      placeholder="Short description..."
+                      placeholder="Short description"
                       className={ui.textarea}
                     />
                   </div>
-                  <label className={`${ui.btnSecondary} cursor-pointer text-xs`}>
-                    <Upload className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
-                    {pImageUrl ? 'Poster Attached' : 'Upload Poster (optional)'}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const f = e.target.files?.[0];
-                        if (f) setPImageUrl(await api.uploadAsset(f, 'programs'));
-                      }}
-                    />
-                  </label>
                   <div className="flex gap-2">
                     <button type="submit" className={`${ui.btnPrimary} flex-1 text-xs`}>
                       {editingProgId ? 'Save Changes' : 'Publish Program'}
@@ -650,56 +634,64 @@ export function UnitAdminPage() {
 
               <div>
                 <h3 className="font-display text-lg font-bold text-[#111A14]">Unit Programs ({programs.length})</h3>
-                <div className={`mt-3 ${ui.dividerList} border-y border-[#E7ECE8]`}>
-                  {programs.map((p) => (
-                    <div key={p.id} className="py-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="break-words text-sm font-bold text-[#111A14]">{p.title}</p>
-                          <p className="mt-0.5 text-xs text-[#4E5D53]">
-                            {formatDate(p.date)}, {formatTime(p.start_time)}, {p.rsvp_count ?? 0} RSVPs
-                          </p>
+                {programs.length === 0 ? (
+                  <div className="mt-3">
+                    <EmptyState
+                      title="No programs created yet"
+                      description="Use the form above to add your unit's first program."
+                    />
+                  </div>
+                ) : (
+                  <div className={`mt-3 ${ui.dividerList} border-y border-[#E7ECE8]`}>
+                    {programs.map((p) => (
+                      <div key={p.id} className="py-4">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="break-words text-sm font-bold text-[#111A14]">{p.title}</p>
+                            <p className="mt-0.5 text-xs text-[#4E5D53]">
+                              {formatDate(p.date)}, {formatTime(p.start_time)}, {p.rsvp_count ?? 0} RSVPs
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProgram(p.id)}
+                            aria-label={`Delete ${p.title}`}
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#992B2B] hover:bg-[#FDF7F7]"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteProgram(p.id)}
-                          aria-label={`Delete ${p.title}`}
-                          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#992B2B] hover:bg-[#FDF7F7]"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => loadAttendancePanel(p)}
+                            className={`${ui.btnPrimary} text-xs`}
+                          >
+                            <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                            Attendance &amp; Check-In
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingProgId(p.id);
+                              setPTitle(p.title);
+                              setPDesc(p.description);
+                              setPCat(p.category);
+                              setPDate(p.date);
+                              setPStart(p.start_time);
+                              setPEnd(p.end_time);
+                              setPVenue(p.venue);
+                              setPMaxSeats(p.max_seats ? String(p.max_seats) : '');
+                            }}
+                            className={`${ui.btnSecondary} text-xs`}
+                          >
+                            Edit
+                          </button>
+                        </div>
                       </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => loadAttendancePanel(p)}
-                          className={`${ui.btnPrimary} text-xs`}
-                        >
-                          <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                          Attendance &amp; Check-In
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingProgId(p.id);
-                            setPTitle(p.title);
-                            setPDesc(p.description);
-                            setPCat(p.category);
-                            setPDate(p.date);
-                            setPStart(p.start_time);
-                            setPEnd(p.end_time);
-                            setPVenue(p.venue);
-                            setPMaxSeats(p.max_seats ? String(p.max_seats) : '');
-                            setPImageUrl(p.image_url || null);
-                          }}
-                          className={`${ui.btnSecondary} text-xs`}
-                        >
-                          Edit
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -763,8 +755,10 @@ export function UnitAdminPage() {
                           {checkInSubs.map((sub) => (
                             <div key={sub.id} className="flex items-center justify-between py-2.5 text-xs">
                               <span>
-                                <strong className="text-[#111A14]">{sub.user_name || sub.user_id}</strong> entered{' '}
-                                <code>{sub.code_entered}</code> ({sub.status})
+                                <strong className="text-[#111A14]">
+                                  {sub.user_name || memberNameById[sub.user_id] || sub.user_id}
+                                </strong>{' '}
+                                entered <code>{sub.code_entered}</code> ({sub.status})
                               </span>
                               {sub.status === 'pending' && (
                                 <div className="flex gap-2">
@@ -878,48 +872,44 @@ export function UnitAdminPage() {
                   className={ui.textarea}
                 />
               </div>
-              <label className={`${ui.btnSecondary} cursor-pointer text-xs`}>
-                <Upload className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
-                {cAttachUrl ? 'Attachment Added' : 'Attach PDF / Image (optional)'}
-                <input
-                  type="file"
-                  accept="image/*,.pdf"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (f) setCAttachUrl(await api.uploadAsset(f, 'circulars'));
-                  }}
-                />
-              </label>
               <button type="submit" className={`${ui.btnPrimary} w-full text-xs`}>
                 Publish Circular
               </button>
             </form>
 
-            <div className={`${ui.dividerList} border-y border-[#E7ECE8] lg:col-span-7`}>
-              {circulars.map((c) => (
-                <div key={c.id} className="flex items-start justify-between gap-3 py-5">
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
-                      {c.category}
-                    </span>
-                    <h4 className="mt-1 break-words font-bold text-[#111A14]">{c.title}</h4>
-                    <p className="mt-1 break-words text-xs leading-relaxed text-[#4E5D53]">{c.body}</p>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${c.title}`}
-                    onClick={async () => {
-                      await api.deleteCircular(c.id);
-                      await loadAdminData();
-                      showToast('Circular deleted.');
-                    }}
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#992B2B] hover:bg-[#FDF7F7]"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
+            <div className="lg:col-span-7">
+              {circulars.length === 0 ? (
+                <EmptyState
+                  title="No circulars published yet"
+                  description="Use the form on the left to publish an official circular or notice for your unit."
+                />
+              ) : (
+                <div className={`${ui.dividerList} border-y border-[#E7ECE8]`}>
+                  {circulars.map((c) => (
+                    <div key={c.id} className="flex items-start justify-between gap-3 py-5">
+                      <div className="min-w-0">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
+                          {c.category}
+                        </span>
+                        <h4 className="mt-1 break-words font-bold text-[#111A14]">{c.title}</h4>
+                        <p className="mt-1 break-words text-xs leading-relaxed text-[#4E5D53]">{c.body}</p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${c.title}`}
+                        onClick={async () => {
+                          await api.deleteCircular(c.id);
+                          await loadAdminData();
+                          showToast('Circular deleted.');
+                        }}
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#992B2B] hover:bg-[#FDF7F7]"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           </div>
         )}
@@ -1103,7 +1093,7 @@ export function UnitAdminPage() {
                   required
                   value={ptReason}
                   onChange={(e) => setPtReason(e.target.value)}
-                  placeholder="e.g. Volunteered at registration desk"
+                  placeholder="Reason for awarding points"
                   className={ui.input}
                 />
               </div>
@@ -1115,36 +1105,48 @@ export function UnitAdminPage() {
             <div className="lg:col-span-7">
               <h3 className="font-display text-lg font-bold text-[#111A14]">Points Audit Log</h3>
               <p className="text-xs text-[#4E5D53]">Every point award records the member, reason, and awarding admin.</p>
-              <div className={`mt-4 max-h-[460px] overflow-y-auto ${ui.panel}`}>
-                <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 border-b border-[#E7ECE8] bg-white font-bold uppercase text-[#4E5D53]">
-                    <tr>
-                      <th className="px-4 py-3">Member</th>
-                      <th className="px-4 py-3">Reason</th>
-                      <th className="px-4 py-3 text-right">Points</th>
-                    </tr>
-                  </thead>
-                  <tbody className={ui.dividerList}>
-                    {pointsLog.map((log) => (
-                      <tr key={log.id} className="hover:bg-[#F7F9F7]">
-                        <td className="px-4 py-3 align-top">
-                          <p className="font-bold text-[#111A14]">{log.user_name || log.user_id}</p>
-                          <p className="text-[11px] capitalize text-[#4E5D53]">{log.source_type}</p>
-                        </td>
-                        <td className="px-4 py-3 align-top">
-                          <p className="text-[#111A14]">{log.reason}</p>
-                          <p className="text-[11px] text-[#4E5D53]">
-                            {formatDate(log.created_at)}, By {log.awarded_by_name || 'Admin'}
-                          </p>
-                        </td>
-                        <td className="font-display px-4 py-3 text-right align-top text-sm font-bold tabular-nums text-[#1B4D3E]">
-                          +{log.points}
-                        </td>
+              {pointsLog.length === 0 ? (
+                <div className="mt-4">
+                  <EmptyState
+                    title="No points awarded yet"
+                    description="Confirmed program attendances and admin awards will appear in this audit log."
+                  />
+                </div>
+              ) : (
+                <div className={`mt-4 max-h-[460px] overflow-y-auto ${ui.panel}`}>
+                  <table className="w-full text-left text-xs">
+                    <thead className="sticky top-0 border-b border-[#E7ECE8] bg-white font-bold uppercase text-[#4E5D53]">
+                      <tr>
+                        <th className="px-4 py-3">Member</th>
+                        <th className="px-4 py-3">Reason</th>
+                        <th className="px-4 py-3 text-right">Points</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className={ui.dividerList}>
+                      {pointsLog.map((log) => (
+                        <tr key={log.id} className="hover:bg-[#F7F9F7]">
+                          <td className="px-4 py-3 align-top">
+                            <p className="font-bold text-[#111A14]">
+                              {log.user_name || memberNameById[log.user_id] || log.user_id}
+                            </p>
+                            <p className="text-[11px] capitalize text-[#4E5D53]">{log.source_type}</p>
+                          </td>
+                          <td className="px-4 py-3 align-top">
+                            <p className="text-[#111A14]">{log.reason}</p>
+                            <p className="text-[11px] text-[#4E5D53]">
+                              {formatDate(log.created_at)}, By{' '}
+                              {log.awarded_by_name || memberNameById[log.awarded_by] || 'Admin'}
+                            </p>
+                          </td>
+                          <td className="font-display px-4 py-3 text-right align-top text-sm font-bold tabular-nums text-[#1B4D3E]">
+                            +{log.points}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1208,21 +1210,6 @@ export function UnitAdminPage() {
                 Contact WhatsApp
               </label>
               <input id="set-wa" type="tel" value={sWhatsapp} onChange={(e) => setSWhatsapp(e.target.value)} className={ui.input} />
-            </div>
-            <div>
-              <label className={`${ui.btnSecondary} cursor-pointer text-xs`}>
-                <Upload className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
-                Change Logo
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (f) setSLogoUrl(await api.uploadAsset(f, 'logos'));
-                  }}
-                />
-              </label>
             </div>
             <button type="submit" className={ui.btnPrimary}>
               Save Settings

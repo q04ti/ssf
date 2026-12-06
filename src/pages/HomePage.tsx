@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../components/LevelBadge';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
+import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { formatDate, formatTime, isPastProgram } from '../lib/levels';
 import { ui } from '../lib/ui';
@@ -17,6 +18,7 @@ import {
 } from '../types';
 
 export function HomePage() {
+  const { user } = useAuth();
   const [units, setUnits] = useState<UnitSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export function HomePage() {
       const list = await api.getPublicUnits();
       setUnits(list);
 
-      const primary = list.find((u) => u.slug === 'karimbam-unit') || list[0];
+      const primary = list[0];
       if (primary) {
         const [progs, circs, upds, lb] = await Promise.all([
           api.getProgramsForUnit(primary.id),
@@ -54,7 +56,15 @@ export function HomePage() {
         if (nextProg) {
           const attendees = await api.getProgramAttendeesPublic(nextProg.id);
           setNextAttendees(attendees);
+        } else {
+          setNextAttendees([]);
         }
+      } else {
+        setFeaturedPrograms([]);
+        setFeaturedCirculars([]);
+        setFeaturedUpdates([]);
+        setFeaturedLeaderboard([]);
+        setNextAttendees([]);
       }
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Unable to load units right now.');
@@ -67,10 +77,7 @@ export function HomePage() {
     void loadHome();
   }, [loadHome]);
 
-  const featuredUnit = useMemo(
-    () => units.find((u) => u.slug === 'karimbam-unit') || units[0] || null,
-    [units]
-  );
+  const featuredUnit = units[0] || null;
 
   const upcomingPrograms = useMemo(
     () => featuredPrograms.filter((p) => !isPastProgram(p)),
@@ -105,7 +112,7 @@ export function HomePage() {
 
   return (
     <main className="bg-white pb-20">
-      {/* Hero: SSF Identity + Next Program Spotlight */}
+      {/* Hero */}
       <section className="border-b border-[#E7ECE8] bg-white">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
           {loadError ? (
@@ -117,42 +124,51 @@ export function HomePage() {
                   Sunni Students Federation, Kerala
                 </p>
                 <h1 className="font-display mt-3 break-words text-[30px] font-extrabold leading-[1.15] tracking-tight text-[#111A14] sm:text-[44px]">
-                  {featuredUnit
-                    ? `${featuredUnit.name} and SSF Unit Hubs`
-                    : 'SSF Unit Hub for Kerala'}
+                  {featuredUnit ? `${featuredUnit.name} and SSF Unit Hubs` : 'SSF Unit Hub for Kerala'}
                 </h1>
                 <p className="mt-4 max-w-xl text-[15px] leading-[1.65] text-[#4E5D53] sm:text-base">
-                  Started in a unit student council meeting so small study circles, campus drives, and official notices
-                  stay easy to find. Join your unit, RSVP in one tap, and follow verified attendance.
+                  A shared platform for autonomous SSF units in Kerala to publish small study circles, programs, and
+                  official notices, collect RSVPs, and keep verified attendance records.
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   {featuredUnit ? (
-                    <Link to={`/u/${featuredUnit.slug}`} className={ui.btnPrimary}>
-                      Open {featuredUnit.name}
-                    </Link>
+                    <>
+                      <Link to={`/u/${featuredUnit.slug}`} className={ui.btnPrimary}>
+                        Open {featuredUnit.name}
+                      </Link>
+                      <a href="#units-directory" className={ui.btnSecondary}>
+                        Browse Units
+                      </a>
+                      <Link
+                        to="/create-unit"
+                        className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-[#1B4D3E] hover:underline"
+                      >
+                        Create a Unit
+                      </Link>
+                    </>
                   ) : (
-                    <Link to="/create-unit" className={ui.btnPrimary}>
-                      Register a Unit
-                    </Link>
+                    <>
+                      <Link to={user ? '/create-unit' : '/auth/signup'} className={ui.btnPrimary}>
+                        {user ? 'Create a Unit' : 'Sign up to get started'}
+                      </Link>
+                      {user ? (
+                        <Link to="/dashboard" className={ui.btnSecondary}>
+                          My Dashboard
+                        </Link>
+                      ) : (
+                        <Link to="/auth/login" className={ui.btnSecondary}>
+                          Log in
+                        </Link>
+                      )}
+                    </>
                   )}
-                  <a href="#units-directory" className={ui.btnSecondary}>
-                    Browse Units
-                  </a>
-                  <Link
-                    to="/create-unit"
-                    className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-[#1B4D3E] hover:underline"
-                  >
-                    Register a Unit
-                  </Link>
                 </div>
 
                 {featuredUnit && (
                   <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-[#E7ECE8] pt-6">
                     <div>
-                      <dt className="text-xs font-medium text-[#4E5D53]">
-                        Members in {featuredUnit.name}
-                      </dt>
+                      <dt className="text-xs font-medium text-[#4E5D53]">Members in {featuredUnit.name}</dt>
                       <dd className="font-display mt-1 text-2xl font-extrabold tabular-nums text-[#1B4D3E] sm:text-3xl">
                         {featuredUnit.member_count}
                       </dd>
@@ -173,7 +189,7 @@ export function HomePage() {
                 )}
               </div>
 
-              {/* Right: Up Next Focal Panel */}
+              {/* Right column: Next Program Spotlight OR Honest Setup Guide */}
               <div className="lg:col-span-5">
                 {loading ? (
                   <div className="h-72 rounded-[12px] border border-[#E7ECE8] bg-[#F7F9F7]" aria-busy="true" />
@@ -237,18 +253,35 @@ export function HomePage() {
                       </div>
                     </div>
                   </article>
-                ) : (
+                ) : featuredUnit ? (
                   <EmptyState
-                    title="No upcoming unit program yet"
-                    description="When a unit committee publishes its next program, the date, venue, and RSVP button will appear here."
+                    title={`No programs posted at ${featuredUnit.name} yet`}
+                    description="When the unit committee publishes its next program, the date, venue, and RSVP button will appear here."
                     action={
-                      featuredUnit ? (
-                        <Link to={`/u/${featuredUnit.slug}`} className={ui.btnSecondary}>
-                          Visit {featuredUnit.name}
-                        </Link>
-                      ) : undefined
+                      <Link to={`/u/${featuredUnit.slug}`} className={ui.btnSecondary}>
+                        Visit {featuredUnit.name}
+                      </Link>
                     }
                   />
+                ) : (
+                  <div className={`${ui.panel} p-6`}>
+                    <h2 className="font-display text-lg font-extrabold text-[#111A14]">
+                      Set up your unit committee hub
+                    </h2>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#4E5D53]">
+                      Each unit manages its own page independently.
+                    </p>
+                    <ul className="mt-4 space-y-3 border-t border-[#E7ECE8] pt-4 text-sm text-[#111A14]">
+                      <li>Create a personal account and sign in.</li>
+                      <li>Register your unit name, district, and division.</li>
+                      <li>Add programs, publish circulars, approve members, and mark attendance.</li>
+                    </ul>
+                    <div className="mt-5 border-t border-[#E7ECE8] pt-4">
+                      <Link to="/create-unit" className={`${ui.btnPrimary} w-full`}>
+                        Create a Unit
+                      </Link>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
@@ -257,10 +290,10 @@ export function HomePage() {
       </section>
 
       <div className="mx-auto max-w-6xl space-y-16 px-4 pt-12">
-        {/* Live Karimbam Unit Activity: Schedule, Recent Gatherings, Circulars, Leaderboard */}
+        {/* Live Featured Unit Activity (only shown when at least one real unit exists) */}
         {featuredUnit && (
           <section className="grid gap-12 lg:grid-cols-12">
-            {/* Left column: Upcoming + Recent Gatherings (open editorial lists) */}
+            {/* Left column */}
             <div className="space-y-12 lg:col-span-7">
               <div>
                 <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
@@ -310,9 +343,7 @@ export function HomePage() {
               {pastPrograms.length > 0 && (
                 <div>
                   <div className={ui.sectionHeader}>
-                    <h2 className="font-display text-2xl font-extrabold text-[#111A14]">
-                      Recent Gatherings
-                    </h2>
+                    <h2 className="font-display text-2xl font-extrabold text-[#111A14]">Recent Gatherings</h2>
                   </div>
                   <div className={ui.dividerList}>
                     {pastPrograms.map((p) => (
@@ -336,7 +367,7 @@ export function HomePage() {
               )}
             </div>
 
-            {/* Right column: Circulars + Unit Shoutout + Active Students */}
+            {/* Right column */}
             <div className="space-y-10 lg:col-span-5">
               <div>
                 <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
@@ -449,8 +480,8 @@ export function HomePage() {
           </section>
         )}
 
-        {/* Find Your SSF Unit Directory */}
-        <section id="units-directory" className="border-t border-[#E7ECE8] pt-12">
+        {/* Units Directory */}
+        <section id="units-directory" className={featuredUnit ? 'border-t border-[#E7ECE8] pt-12' : ''}>
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 className="font-display text-[26px] font-extrabold text-[#111A14]">Find Your SSF Unit</h2>
@@ -463,70 +494,99 @@ export function HomePage() {
             </span>
           </div>
 
-          <div className="mt-6 grid gap-3 border-b border-[#E7ECE8] pb-6 sm:grid-cols-12">
-            <div className="sm:col-span-5">
-              <label htmlFor="home-search" className={ui.label}>
-                Unit Name
-              </label>
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+          {units.length > 0 && (
+            <div className="mt-6 grid gap-3 border-b border-[#E7ECE8] pb-6 sm:grid-cols-12">
+              <div className="sm:col-span-5">
+                <label htmlFor="home-search" className={ui.label}>
+                  Unit Name
+                </label>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#4E5D53]" aria-hidden="true" />
+                  <input
+                    id="home-search"
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search by unit name"
+                    className={`${ui.input} pl-9`}
+                  />
+                </div>
+              </div>
+              <div className="sm:col-span-4">
+                <label htmlFor="home-district" className={ui.label}>
+                  District
+                </label>
+                <select
+                  id="home-district"
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  className={ui.input}
+                >
+                  <option value="All">All Districts</option>
+                  {KERALA_DISTRICTS.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-3">
+                <label htmlFor="home-division" className={ui.label}>
+                  Division
+                </label>
                 <input
-                  id="home-search"
+                  id="home-division"
                   type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search Karimbam..."
-                  className={`${ui.input} pl-9`}
+                  value={divisionQuery}
+                  onChange={(e) => setDivisionQuery(e.target.value)}
+                  placeholder="Division"
+                  className={ui.input}
                 />
               </div>
             </div>
-            <div className="sm:col-span-4">
-              <label htmlFor="home-district" className={ui.label}>
-                District
-              </label>
-              <select
-                id="home-district"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                className={ui.input}
-              >
-                <option value="All">All Districts</option>
-                {KERALA_DISTRICTS.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="sm:col-span-3">
-              <label htmlFor="home-division" className={ui.label}>
-                Division
-              </label>
-              <input
-                id="home-division"
-                type="text"
-                value={divisionQuery}
-                onChange={(e) => setDivisionQuery(e.target.value)}
-                placeholder="Taliparamba"
-                className={ui.input}
-              />
-            </div>
-          </div>
+          )}
 
           {loading ? (
             <div className="mt-6 space-y-3" aria-busy="true">
               <div className="h-24 rounded-[12px] bg-[#F7F9F7]" />
               <div className="h-24 rounded-[12px] bg-[#F7F9F7]" />
             </div>
+          ) : units.length === 0 ? (
+            <div className="mt-6">
+              <EmptyState
+                title="No units registered yet"
+                description="There are no SSF units published yet. Sign up with your email and create a unit to open the first hub."
+                action={
+                  <div className="flex flex-wrap justify-center gap-3">
+                    {!user && (
+                      <Link to="/auth/signup" className={ui.btnSecondary}>
+                        Sign up
+                      </Link>
+                    )}
+                    <Link to="/create-unit" className={ui.btnPrimary}>
+                      Create the first unit
+                    </Link>
+                  </div>
+                }
+              />
+            </div>
           ) : filteredUnits.length === 0 ? (
             <div className="mt-6">
               <EmptyState
-                title="No live units match your filter"
-                description="Clear your search text or pick All Districts, or register a new unit for your area."
+                title="No units match your filter"
+                description="Clear your search text or choose All Districts to view registered units."
                 action={
-                  <Link to="/create-unit" className={ui.btnPrimary}>
-                    Register a Unit
-                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('');
+                      setDistrict('All');
+                      setDivisionQuery('');
+                    }}
+                    className={ui.btnSecondary}
+                  >
+                    Reset filters
+                  </button>
                 }
               />
             </div>
@@ -570,9 +630,7 @@ export function HomePage() {
                     </span>
                     <span className="tabular-nums">{unit.member_count} members</span>
                     <span>
-                      {unit.next_program_date
-                        ? `Next: ${formatDate(unit.next_program_date)}`
-                        : 'No upcoming date'}
+                      {unit.next_program_date ? `Next: ${formatDate(unit.next_program_date)}` : 'No upcoming date'}
                     </span>
                   </div>
                 </Link>
@@ -581,24 +639,26 @@ export function HomePage() {
           )}
         </section>
 
-        {/* Unit Registration Invitation */}
-        <footer className="rounded-[12px] bg-[#1B4D3E] px-6 py-8 text-white sm:flex sm:items-center sm:justify-between sm:px-10">
-          <div>
-            <h2 className="font-display text-2xl font-extrabold text-white">
-              Want a hub for your own SSF unit?
-            </h2>
-            <p className="mt-1.5 text-sm text-white/85">
-              Set up your unit page in two minutes. Every unit keeps complete control over its own programs, notices,
-              and members.
-            </p>
-          </div>
-          <Link
-            to="/create-unit"
-            className="mt-5 inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[10px] bg-white px-6 py-2.5 text-sm font-bold text-[#1B4D3E] transition-colors hover:bg-[#F7F9F7] sm:mt-0"
-          >
-            Create a Unit →
-          </Link>
-        </footer>
+        {/* Unit Registration Invitation when units exist */}
+        {units.length > 0 && (
+          <footer className="rounded-[12px] bg-[#1B4D3E] px-6 py-8 text-white sm:flex sm:items-center sm:justify-between sm:px-10">
+            <div>
+              <h2 className="font-display text-2xl font-extrabold text-white">
+                Want a hub for your own SSF unit?
+              </h2>
+              <p className="mt-1.5 text-sm text-white/85">
+                Set up your unit page in minutes. Every unit keeps complete control over its own programs, notices,
+                and members.
+              </p>
+            </div>
+            <Link
+              to="/create-unit"
+              className="mt-5 inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[10px] bg-white px-6 py-2.5 text-sm font-bold text-[#1B4D3E] transition-colors hover:bg-[#F7F9F7] sm:mt-0"
+            >
+              Create a Unit →
+            </Link>
+          </footer>
+        )}
       </div>
     </main>
   );
