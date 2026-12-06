@@ -93,13 +93,13 @@ export function UnitProgramDetailPage() {
   };
 
   if (unitLoading || loading) {
-    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#4A5D52]">Loading program...</div>;
+    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#465F4C]">Loading program...</div>;
   }
   if (!unit || !program) {
     return (
       <div className="mx-auto max-w-xl px-4 py-12 text-center">
-        <p className="font-bold text-[#14261C]">Program not found.</p>
-        <Link to={unit ? `/u/${unit.slug}/programs` : '/'} className="mt-3 inline-block text-sm text-[#1B6B4A]">
+        <p className="font-bold text-[#1B3B24]">Program not found.</p>
+        <Link to={unit ? `/u/${unit.slug}/programs` : '/'} className="mt-3 inline-block text-sm text-[#356E3E]">
           Back to programs
         </Link>
       </div>
@@ -114,20 +114,20 @@ export function UnitProgramDetailPage() {
   return (
     <UnitShell unit={unit}>
       <div className="mb-4">
-        <Link to={`/u/${unit.slug}/programs`} className="text-xs font-semibold text-[#1B6B4A] hover:underline">
+        <Link to={`/u/${unit.slug}/programs`} className="text-xs font-semibold text-[#356E3E] hover:underline">
           ← All programs
         </Link>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">
-          <article className="overflow-hidden rounded-[20px] border border-[#E3E7DF] bg-white">
+          <article className="overflow-hidden rounded-[20px] border border-[#D6DFC8] bg-white">
             {program.image_url && (
               <img src={program.image_url} alt={program.title} className="h-56 w-full object-cover sm:h-72" />
             )}
             <div className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#DCE8D5] px-3 py-1 text-xs font-semibold text-[#0F3D2E]">
+                <span className="rounded-full bg-[#DCE5CD] px-3 py-1 text-xs font-semibold text-[#245330]">
                   {program.category}
                 </span>
                 {seatsLeft !== null && (
@@ -138,28 +138,28 @@ export function UnitProgramDetailPage() {
                 )}
               </div>
 
-              <h2 className="font-display mt-3.5 text-2xl font-bold text-[#0F3D2E] sm:text-3xl">
+              <h2 className="font-display mt-3.5 text-2xl font-bold text-[#245330] sm:text-3xl">
                 {program.title}
               </h2>
 
-              <div className="mt-5 grid gap-2.5 rounded-2xl border border-[#E3E7DF] bg-[#F7F5EF] p-4 text-sm text-[#14261C] sm:grid-cols-3">
+              <div className="mt-5 grid gap-2.5 rounded-2xl border border-[#D6DFC8] bg-[#ECF1E2] p-4 text-sm text-[#1B3B24] sm:grid-cols-3">
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-[#1B6B4A]" />
+                  <Calendar className="h-4 w-4 text-[#356E3E]" />
                   <span>{formatDate(program.date)}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-[#1B6B4A]" />
+                  <Clock className="h-4 w-4 text-[#356E3E]" />
                   <span>
                     {formatTime(program.start_time)} – {formatTime(program.end_time)}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-[#1B6B4A]" />
+                  <MapPin className="h-4 w-4 text-[#356E3E]" />
                   <span>{program.venue}</span>
                 </div>
               </div>
 
-              <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-[#4A5D52] sm:text-base">
+              <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-[#465F4C] sm:text-base">
                 {program.description}
               </p>
 
@@ -176,8 +176,8 @@ export function UnitProgramDetailPage() {
                   disabled={rsvpLoading}
                   className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition ${
                     going
-                      ? 'bg-[#DCE8D5] text-[#0F3D2E] hover:bg-[#A8C3A0]/70'
-                      : 'bg-[#0F3D2E] text-white hover:bg-[#1B6B4A]'
+                      ? 'bg-[#DCE5CD] text-[#245330] hover:bg-[#B6C89F]/70'
+                      : 'bg-[#245330] text-white hover:bg-[#356E3E]'
                   }`}
                 >
                   <CheckCircle2 className="h-4 w-4" />
@@ -188,14 +188,14 @@ export function UnitProgramDetailPage() {
                   href={getWhatsAppShareUrl(program, unit)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#DCE8D5] px-5 py-3 text-sm font-semibold text-[#0F3D2E] transition hover:bg-[#A8C3A0]/70"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#DCE5CD] px-5 py-3 text-sm font-semibold text-[#245330] transition hover:bg-[#B6C89F]/70"
                 >
-                  <Share2 className="h-4 w-4 text-[#1B6B4A]" />
+                  <Share2 className="h-4 w-4 text-[#356E3E]" />
                   WhatsApp Share
                 </a>
               </div>
               {!user && (
-                <p className="mt-2.5 text-xs text-[#4A5D52]">
+                <p className="mt-2.5 text-xs text-[#465F4C]">
                   Log in to RSVP in one tap and earn +5 bonus points when you attend.
                 </p>
               )}
@@ -204,8 +204,8 @@ export function UnitProgramDetailPage() {
 
           {/* Photos after event */}
           {program.photos && program.photos.length > 0 && (
-            <section className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
-              <h3 className="font-display text-lg font-bold text-[#0F3D2E]">Event Photos</h3>
+            <section className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
+              <h3 className="font-display text-lg font-bold text-[#245330]">Event Photos</h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {program.photos.map((src, i) => (
                   <img
@@ -224,18 +224,18 @@ export function UnitProgramDetailPage() {
         {/* Right column: Venue Check-in + Attendees (First names only) */}
         <aside className="space-y-6 lg:col-span-4">
           {/* Venue Check-In */}
-          <section className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+          <section className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
             <div className="flex items-center gap-2">
-              <QrCode className="h-5 w-5 text-[#1B6B4A]" />
-              <h3 className="font-display text-lg font-bold text-[#0F3D2E]">Venue Check-In</h3>
+              <QrCode className="h-5 w-5 text-[#356E3E]" />
+              <h3 className="font-display text-lg font-bold text-[#245330]">Venue Check-In</h3>
             </div>
-            <p className="mt-1.5 text-xs text-[#4A5D52]">
+            <p className="mt-1.5 text-xs text-[#465F4C]">
               At the venue, enter the Check-In Code shown by your Unit Admin. Admin confirms attendance so points stay
               fair.
             </p>
 
             {program.user_attended ? (
-              <div className="mt-3 rounded-xl border border-[#C8D8BF] bg-[#DCE8D5]/70 p-3 text-xs font-semibold text-[#0F3D2E]">
+              <div className="mt-3 rounded-xl border border-[#B6C89F] bg-[#DCE5CD]/70 p-3 text-xs font-semibold text-[#245330]">
                 Attendance confirmed! Points awarded.
               </div>
             ) : submission?.status === 'pending' ? (
@@ -251,41 +251,41 @@ export function UnitProgramDetailPage() {
                   placeholder="Enter venue code (e.g. A7K92B)"
                   aria-label="Check-in code"
                   required
-                  className="w-full rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] px-3.5 py-2.5 text-sm uppercase tracking-wider text-[#14261C] outline-none focus:border-[#1B6B4A] focus:bg-white"
+                  className="w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-3.5 py-2.5 text-sm uppercase tracking-wider text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
                 />
                 <button
                   type="submit"
                   disabled={checkingIn}
-                  className="w-full rounded-full bg-[#0F3D2E] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B6B4A] disabled:opacity-60"
+                  className="w-full rounded-full bg-[#245330] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#356E3E] disabled:opacity-60"
                 >
                   {checkingIn ? 'Verifying...' : 'Submit Check-In Code'}
                 </button>
               </form>
             )}
 
-            {checkInMsg && <p className="mt-2 text-xs font-medium text-[#1B6B4A]">{checkInMsg}</p>}
+            {checkInMsg && <p className="mt-2 text-xs font-medium text-[#356E3E]">{checkInMsg}</p>}
             {checkInErr && <p className="mt-2 text-xs font-medium text-[#9B3B2B]">{checkInErr}</p>}
           </section>
 
           {/* Attendees list (First names only) */}
-          <section className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+          <section className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-[#1B6B4A]" />
-                <h3 className="font-display text-lg font-bold text-[#0F3D2E]">Who&apos;s Coming</h3>
+                <Users className="h-4 w-4 text-[#356E3E]" />
+                <h3 className="font-display text-lg font-bold text-[#245330]">Who&apos;s Coming</h3>
               </div>
-              <span className="rounded-full bg-[#DCE8D5] px-2.5 py-0.5 text-xs font-bold text-[#0F3D2E]">
+              <span className="rounded-full bg-[#DCE5CD] px-2.5 py-0.5 text-xs font-bold text-[#245330]">
                 {rsvpCount}
               </span>
             </div>
             {attendees.length === 0 ? (
-              <p className="mt-3 text-xs text-[#4A5D52]">Be the first to tap &ldquo;I&apos;m Coming&rdquo;!</p>
+              <p className="mt-3 text-xs text-[#465F4C]">Be the first to tap &ldquo;I&apos;m Coming&rdquo;!</p>
             ) : (
               <div className="mt-3 flex flex-wrap gap-2">
                 {attendees.map((a) => (
                   <span
                     key={a.user_id}
-                    className="rounded-full border border-[#E3E7DF] bg-[#F7F5EF] px-3 py-1 text-xs font-medium text-[#14261C]"
+                    className="rounded-full border border-[#D6DFC8] bg-[#ECF1E2] px-3 py-1 text-xs font-medium text-[#1B3B24]"
                   >
                     {a.first_name}
                   </span>

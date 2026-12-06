@@ -19,7 +19,7 @@ export function UnitProgramsPage() {
   }, [unit]);
 
   if (loading || !unit) {
-    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#4A5D52]">Loading programs...</div>;
+    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#465F4C]">Loading programs...</div>;
   }
 
   const visible = programs.filter((p) => {
@@ -32,17 +32,17 @@ export function UnitProgramsPage() {
     <UnitShell unit={unit}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-bold text-[#0F3D2E]">Programs &amp; Events</h2>
-          <p className="text-sm text-[#4A5D52]">RSVP with one tap to reserve your seat and earn +5 bonus points.</p>
+          <h2 className="font-display text-2xl font-bold text-[#245330]">Programs &amp; Events</h2>
+          <p className="text-sm text-[#465F4C]">RSVP with one tap to reserve your seat and earn +5 bonus points.</p>
         </div>
-        <div className="inline-flex rounded-full border border-[#E3E7DF] bg-white p-1">
+        <div className="inline-flex rounded-full border border-[#D6DFC8] bg-white p-1">
           {(['upcoming', 'past', 'all'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
-                filter === tab ? 'bg-[#0F3D2E] text-white' : 'text-[#4A5D52] hover:bg-[#DCE8D5]/50'
+                filter === tab ? 'bg-[#245330] text-white' : 'text-[#465F4C] hover:bg-[#DCE5CD]/50'
               }`}
             >
               {tab}
@@ -52,7 +52,7 @@ export function UnitProgramsPage() {
       </div>
 
       {visible.length === 0 ? (
-        <div className="mt-6 rounded-[20px] border border-[#E3E7DF] bg-white p-10 text-center text-sm text-[#4A5D52]">
+        <div className="mt-6 rounded-[20px] border border-[#D6DFC8] bg-white p-10 text-center text-sm text-[#465F4C]">
           No {filter} programs found.
         </div>
       ) : (
@@ -65,7 +65,7 @@ export function UnitProgramsPage() {
               <Link
                 key={p.id}
                 to={`/u/${unit.slug}/programs/${p.id}`}
-                className="flex flex-col justify-between overflow-hidden rounded-[20px] border border-[#E3E7DF] bg-white transition hover:-translate-y-0.5 hover:border-[#A8C3A0] hover:shadow-[0_10px_28px_rgba(15,61,46,0.06)]"
+                className="flex flex-col justify-between overflow-hidden rounded-[20px] border border-[#D6DFC8] bg-white transition hover:-translate-y-0.5 hover:border-[#B6C89F] hover:shadow-[0_10px_28px_rgba(15,61,46,0.06)]"
               >
                 <div>
                   {p.image_url && (
@@ -73,7 +73,7 @@ export function UnitProgramsPage() {
                   )}
                   <div className="p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-full bg-[#DCE8D5] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F3D2E]">
+                      <span className="rounded-full bg-[#DCE5CD] px-2.5 py-0.5 text-[11px] font-semibold text-[#245330]">
                         {p.category}
                       </span>
                       {seatsLeft !== null && (
@@ -82,30 +82,30 @@ export function UnitProgramsPage() {
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-2.5 text-base font-bold text-[#14261C]">{p.title}</h3>
-                    <p className="mt-1.5 line-clamp-2 text-sm text-[#4A5D52]">{p.description}</p>
-                    <div className="mt-3.5 space-y-1 text-xs text-[#4A5D52]">
+                    <h3 className="mt-2.5 text-base font-bold text-[#1B3B24]">{p.title}</h3>
+                    <p className="mt-1.5 line-clamp-2 text-sm text-[#465F4C]">{p.description}</p>
+                    <div className="mt-3.5 space-y-1 text-xs text-[#465F4C]">
                       <p className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-[#1B6B4A]" />
+                        <Calendar className="h-3.5 w-3.5 text-[#356E3E]" />
                         {formatDate(p.date)}
                       </p>
                       <p className="flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 text-[#1B6B4A]" />
+                        <Clock className="h-3.5 w-3.5 text-[#356E3E]" />
                         {formatTime(p.start_time)} – {formatTime(p.end_time)}
                       </p>
                       <p className="flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-[#1B6B4A]" />
+                        <MapPin className="h-3.5 w-3.5 text-[#356E3E]" />
                         {p.venue}
                       </p>
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center justify-between border-t border-[#E3E7DF] px-5 py-3.5 text-xs font-semibold">
-                  <span className="inline-flex items-center gap-1 text-[#4A5D52]">
-                    <Users className="h-3.5 w-3.5 text-[#1B6B4A]" />
+                <div className="flex items-center justify-between border-t border-[#D6DFC8] px-5 py-3.5 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1 text-[#465F4C]">
+                    <Users className="h-3.5 w-3.5 text-[#356E3E]" />
                     {rsvps} RSVP{rsvps === 1 ? '' : 's'}
                   </span>
-                  <span className="text-[#1B6B4A]">
+                  <span className="text-[#356E3E]">
                     {p.user_rsvp_status === 'going' ? 'Going ✓' : 'View & RSVP →'}
                   </span>
                 </div>

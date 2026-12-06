@@ -38,20 +38,20 @@ export function Navbar() {
   };
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-[#E3E7DF] bg-[#F7F5EF]/95 backdrop-blur">
+    <header className="no-print sticky top-0 z-40 border-b border-[#D6DFC8] bg-[#ECF1E2]/95 backdrop-blur">
       {api.isDemoMode && (
-        <div className="bg-[#0F3D2E] px-3 py-1.5 text-center text-xs font-medium text-[#F7F5EF]">
+        <div className="bg-[#245330] px-3 py-1.5 text-center text-xs font-medium text-[#ECF1E2]">
           Local Demo Mode active (pre-seeded with Karimbam Unit). Add Supabase keys in <code>.env</code> for live cloud DB.
         </div>
       )}
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
-        <Link to="/" className="flex items-center gap-3 text-[#0F3D2E]">
+        <Link to="/" className="flex items-center gap-3 text-[#245330]">
           <LogoMotif className="h-9 w-9 shrink-0" />
           <div className="leading-tight">
-            <span className="font-display block text-lg font-bold tracking-tight text-[#0F3D2E]">
+            <span className="font-display block text-lg font-bold tracking-tight text-[#245330]">
               SSF Unit Hub
             </span>
-            <span className="block text-[11px] font-medium text-[#4A5D52]">Kerala Units Platform</span>
+            <span className="block text-[11px] font-medium text-[#465F4C]">Kerala Units Platform</span>
           </div>
         </Link>
 
@@ -59,31 +59,31 @@ export function Navbar() {
         <nav className="hidden items-center gap-2.5 md:flex">
           <Link
             to="/"
-            className="rounded-full px-3.5 py-2 text-sm font-medium text-[#14261C] transition hover:bg-[#DCE8D5]/60"
+            className="rounded-full px-3.5 py-2 text-sm font-medium text-[#1B3B24] transition hover:bg-[#DCE5CD]/60"
           >
             Find Units
           </Link>
           <Link
             to="/create-unit"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE8D5] px-3.5 py-2 text-sm font-semibold text-[#0F3D2E] transition hover:bg-[#A8C3A0]/60"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE5CD] px-3.5 py-2 text-sm font-semibold text-[#245330] transition hover:bg-[#B6C89F]/60"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#1B6B4A]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#356E3E]" />
             Create a Unit
           </Link>
           {user ? (
             <>
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-[#14261C] transition hover:bg-[#DCE8D5]/60"
+                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-[#1B3B24] transition hover:bg-[#DCE5CD]/60"
               >
-                <User className="h-4 w-4 text-[#1B6B4A]" />
+                <User className="h-4 w-4 text-[#356E3E]" />
                 My Dashboard
               </Link>
 
               {adminUnits.length === 1 && (
                 <Link
                   to={`/u/${adminUnits[0].slug}/admin`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0F3D2E] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1B6B4A]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#245330] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#356E3E]"
                 >
                   <Settings className="h-3.5 w-3.5" />
                   Committee Panel
@@ -96,15 +96,15 @@ export function Navbar() {
                     type="button"
                     onClick={() => setCommitteeMenuOpen((v) => !v)}
                     aria-expanded={committeeMenuOpen}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0F3D2E] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1B6B4A]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#245330] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#356E3E]"
                   >
                     <Settings className="h-3.5 w-3.5" />
                     Committee Panel
                     <ChevronDown className="h-3.5 w-3.5" />
                   </button>
                   {committeeMenuOpen && (
-                    <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#E3E7DF] bg-white py-2 shadow-[0_10px_28px_rgba(15,61,46,0.08)]">
-                      <p className="px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#4A5D52]">
+                    <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#D6DFC8] bg-white py-2 shadow-[0_10px_28px_rgba(15,61,46,0.08)]">
+                      <p className="px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#465F4C]">
                         Your Units
                       </p>
                       {adminUnits.map((unit) => (
@@ -112,7 +112,7 @@ export function Navbar() {
                           key={unit.id}
                           to={`/u/${unit.slug}/admin`}
                           onClick={() => setCommitteeMenuOpen(false)}
-                          className="block px-3.5 py-2 text-sm font-medium text-[#14261C] hover:bg-[#DCE8D5]/50 hover:text-[#0F3D2E]"
+                          className="block px-3.5 py-2 text-sm font-medium text-[#1B3B24] hover:bg-[#DCE5CD]/50 hover:text-[#245330]"
                         >
                           {unit.name}
                         </Link>
@@ -125,7 +125,7 @@ export function Navbar() {
               {user.is_platform_admin && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0F3D2E] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#1B6B4A]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#245330] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#356E3E]"
                 >
                   <Shield className="h-3.5 w-3.5" />
                   Platform Admin
@@ -133,7 +133,7 @@ export function Navbar() {
               )}
               <button
                 onClick={handleSignOut}
-                className="rounded-full px-3.5 py-2 text-sm font-medium text-[#4A5D52] transition hover:bg-[#DCE8D5]/50 hover:text-[#0F3D2E]"
+                className="rounded-full px-3.5 py-2 text-sm font-medium text-[#465F4C] transition hover:bg-[#DCE5CD]/50 hover:text-[#245330]"
               >
                 Log out
               </button>
@@ -142,13 +142,13 @@ export function Navbar() {
             <div className="flex items-center gap-2">
               <Link
                 to="/auth/login"
-                className="rounded-full px-3.5 py-2 text-sm font-medium text-[#14261C] transition hover:bg-[#DCE8D5]/60"
+                className="rounded-full px-3.5 py-2 text-sm font-medium text-[#1B3B24] transition hover:bg-[#DCE5CD]/60"
               >
                 Log in
               </Link>
               <Link
                 to="/auth/signup"
-                className="rounded-full bg-[#0F3D2E] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1B6B4A]"
+                className="rounded-full bg-[#245330] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#356E3E]"
               >
                 Join / Sign up
               </Link>
@@ -161,7 +161,7 @@ export function Navbar() {
           type="button"
           aria-label="Toggle navigation menu"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E3E7DF] bg-white text-[#0F3D2E] md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D6DFC8] bg-white text-[#245330] md:hidden"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -169,19 +169,19 @@ export function Navbar() {
 
       {/* Mobile drawer */}
       {open && (
-        <div className="border-t border-[#E3E7DF] bg-[#F7F5EF] px-4 py-4 md:hidden">
+        <div className="border-t border-[#D6DFC8] bg-[#ECF1E2] px-4 py-4 md:hidden">
           <div className="flex flex-col gap-2">
             <Link
               to="/"
               onClick={() => setOpen(false)}
-              className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#14261C] hover:bg-[#DCE8D5]/50"
+              className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#1B3B24] hover:bg-[#DCE5CD]/50"
             >
               Find Units
             </Link>
             <Link
               to="/create-unit"
               onClick={() => setOpen(false)}
-              className="rounded-xl bg-[#DCE8D5] px-3.5 py-2.5 text-sm font-semibold text-[#0F3D2E]"
+              className="rounded-xl bg-[#DCE5CD] px-3.5 py-2.5 text-sm font-semibold text-[#245330]"
             >
               Create a Unit
             </Link>
@@ -190,7 +190,7 @@ export function Navbar() {
                 <Link
                   to="/dashboard"
                   onClick={() => setOpen(false)}
-                  className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#14261C] hover:bg-[#DCE8D5]/50"
+                  className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#1B3B24] hover:bg-[#DCE5CD]/50"
                 >
                   My Dashboard ({user.full_name.split(' ')[0]})
                 </Link>
@@ -199,7 +199,7 @@ export function Navbar() {
                   <Link
                     to={`/u/${adminUnits[0].slug}/admin`}
                     onClick={() => setOpen(false)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F3D2E] px-3.5 py-2.5 text-sm font-semibold text-white"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#245330] px-3.5 py-2.5 text-sm font-semibold text-white"
                   >
                     <Settings className="h-4 w-4" />
                     Committee Panel
@@ -207,8 +207,8 @@ export function Navbar() {
                 )}
 
                 {adminUnits.length > 1 && (
-                  <div className="rounded-2xl border border-[#C8D8BF] bg-[#DCE8D5]/60 p-2.5">
-                    <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0F3D2E]">
+                  <div className="rounded-2xl border border-[#B6C89F] bg-[#DCE5CD]/60 p-2.5">
+                    <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-[#245330]">
                       Committee Panel
                     </p>
                     {adminUnits.map((unit) => (
@@ -216,7 +216,7 @@ export function Navbar() {
                         key={unit.id}
                         to={`/u/${unit.slug}/admin`}
                         onClick={() => setOpen(false)}
-                        className="block rounded-xl px-2.5 py-2 text-sm font-semibold text-[#0F3D2E] hover:bg-white/70"
+                        className="block rounded-xl px-2.5 py-2 text-sm font-semibold text-[#245330] hover:bg-white/70"
                       >
                         {unit.name}
                       </Link>
@@ -228,14 +228,14 @@ export function Navbar() {
                   <Link
                     to="/admin"
                     onClick={() => setOpen(false)}
-                    className="rounded-xl bg-[#0F3D2E] px-3.5 py-2.5 text-sm font-semibold text-white"
+                    className="rounded-xl bg-[#245330] px-3.5 py-2.5 text-sm font-semibold text-white"
                   >
                     Platform Admin
                   </Link>
                 )}
                 <button
                   onClick={handleSignOut}
-                  className="rounded-xl border border-[#E3E7DF] bg-white px-3.5 py-2.5 text-left text-sm font-medium text-[#4A5D52]"
+                  className="rounded-xl border border-[#D6DFC8] bg-white px-3.5 py-2.5 text-left text-sm font-medium text-[#465F4C]"
                 >
                   Log out
                 </button>
@@ -245,14 +245,14 @@ export function Navbar() {
                 <Link
                   to="/auth/login"
                   onClick={() => setOpen(false)}
-                  className="rounded-full border border-[#E3E7DF] bg-white px-3 py-2.5 text-center text-sm font-medium text-[#14261C]"
+                  className="rounded-full border border-[#D6DFC8] bg-white px-3 py-2.5 text-center text-sm font-medium text-[#1B3B24]"
                 >
                   Log in
                 </Link>
                 <Link
                   to="/auth/signup"
                   onClick={() => setOpen(false)}
-                  className="rounded-full bg-[#0F3D2E] px-3 py-2.5 text-center text-sm font-semibold text-white"
+                  className="rounded-full bg-[#245330] px-3 py-2.5 text-center text-sm font-semibold text-white"
                 >
                   Sign up
                 </Link>

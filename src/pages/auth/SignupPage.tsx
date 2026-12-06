@@ -34,9 +34,9 @@ export function SignupPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <div className="rounded-[20px] border border-[#E3E7DF] bg-white p-6 sm:p-8">
-        <h1 className="font-display text-2xl font-bold text-[#0F3D2E]">Create your account</h1>
-        <p className="mt-1.5 text-sm text-[#4A5D52]">
+      <div className="rounded-[20px] border border-[#D6DFC8] bg-white p-6 sm:p-8">
+        <h1 className="font-display text-2xl font-bold text-[#245330]">Create your account</h1>
+        <p className="mt-1.5 text-sm text-[#465F4C]">
           Join your local SSF unit, RSVP in one tap, and earn points &amp; badges.
         </p>
 
@@ -48,11 +48,11 @@ export function SignupPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="signup-name" className="block text-sm font-medium text-[#14261C]">
+            <label htmlFor="signup-name" className="block text-sm font-medium text-[#1B3B24]">
               Full Name
             </label>
             <div className="relative mt-1">
-              <User className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#4A5D52]" />
+              <User className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#465F4C]" />
               <input
                 id="signup-name"
                 type="text"
@@ -60,17 +60,17 @@ export function SignupPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Muhammed Bilal"
-                className="w-full rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] py-2.5 pl-10 pr-3 text-sm text-[#14261C] outline-none focus:border-[#1B6B4A] focus:bg-white"
+                className="w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] py-2.5 pl-10 pr-3 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="signup-email" className="block text-sm font-medium text-[#14261C]">
+            <label htmlFor="signup-email" className="block text-sm font-medium text-[#1B3B24]">
               Email
             </label>
             <div className="relative mt-1">
-              <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#4A5D52]" />
+              <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#465F4C]" />
               <input
                 id="signup-email"
                 type="email"
@@ -78,34 +78,34 @@ export function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] py-2.5 pl-10 pr-3 text-sm text-[#14261C] outline-none focus:border-[#1B6B4A] focus:bg-white"
+                className="w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] py-2.5 pl-10 pr-3 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="signup-phone" className="block text-sm font-medium text-[#14261C]">
-              Phone <span className="text-xs font-normal text-[#4A5D52]">(optional, kept private)</span>
+            <label htmlFor="signup-phone" className="block text-sm font-medium text-[#1B3B24]">
+              Phone <span className="text-xs font-normal text-[#465F4C]">(optional, kept private)</span>
             </label>
             <div className="relative mt-1">
-              <Phone className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#4A5D52]" />
+              <Phone className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#465F4C]" />
               <input
                 id="signup-phone"
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98..."
-                className="w-full rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] py-2.5 pl-10 pr-3 text-sm text-[#14261C] outline-none focus:border-[#1B6B4A] focus:bg-white"
+                className="w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] py-2.5 pl-10 pr-3 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="signup-password" className="block text-sm font-medium text-[#14261C]">
+            <label htmlFor="signup-password" className="block text-sm font-medium text-[#1B3B24]">
               Password
             </label>
             <div className="relative mt-1">
-              <KeyRound className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#4A5D52]" />
+              <KeyRound className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#465F4C]" />
               <input
                 id="signup-password"
                 type="password"
@@ -114,7 +114,7 @@ export function SignupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className="w-full rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] py-2.5 pl-10 pr-3 text-sm text-[#14261C] outline-none focus:border-[#1B6B4A] focus:bg-white"
+                className="w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] py-2.5 pl-10 pr-3 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
               />
             </div>
           </div>
@@ -122,16 +122,16 @@ export function SignupPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F3D2E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1B6B4A] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#245330] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#356E3E] disabled:opacity-60"
           >
             {submitting ? 'Creating account...' : 'Sign up'}
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
 
-        <p className="mt-5 text-center text-sm text-[#4A5D52]">
+        <p className="mt-5 text-center text-sm text-[#465F4C]">
           Already have an account?{' '}
-          <Link to="/auth/login" className="font-semibold text-[#1B6B4A] hover:underline">
+          <Link to="/auth/login" className="font-semibold text-[#356E3E] hover:underline">
             Log in
           </Link>
         </p>

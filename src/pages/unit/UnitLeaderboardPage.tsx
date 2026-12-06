@@ -19,26 +19,26 @@ export function UnitLeaderboardPage() {
   }, [unit, scope]);
 
   if (loading || !unit) {
-    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#4A5D52]">Loading leaderboard...</div>;
+    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#465F4C]">Loading leaderboard...</div>;
   }
 
   return (
     <UnitShell unit={unit}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <Trophy className="h-6 w-6 text-[#1B6B4A]" />
+          <Trophy className="h-6 w-6 text-[#356E3E]" />
           <div>
-            <h2 className="font-display text-2xl font-bold text-[#0F3D2E]">{unit.name} Leaderboard</h2>
-            <p className="text-sm text-[#4A5D52]">Points are verified by unit admins only.</p>
+            <h2 className="font-display text-2xl font-bold text-[#245330]">{unit.name} Leaderboard</h2>
+            <p className="text-sm text-[#465F4C]">Points are verified by unit admins only.</p>
           </div>
         </div>
 
-        <div className="inline-flex rounded-full border border-[#E3E7DF] bg-white p-1">
+        <div className="inline-flex rounded-full border border-[#D6DFC8] bg-white p-1">
           <button
             type="button"
             onClick={() => setScope('month')}
             className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-              scope === 'month' ? 'bg-[#0F3D2E] text-white' : 'text-[#4A5D52] hover:bg-[#DCE8D5]/50'
+              scope === 'month' ? 'bg-[#245330] text-white' : 'text-[#465F4C] hover:bg-[#DCE5CD]/50'
             }`}
           >
             This Month
@@ -47,7 +47,7 @@ export function UnitLeaderboardPage() {
             type="button"
             onClick={() => setScope('all')}
             className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-              scope === 'all' ? 'bg-[#0F3D2E] text-white' : 'text-[#4A5D52] hover:bg-[#DCE8D5]/50'
+              scope === 'all' ? 'bg-[#245330] text-white' : 'text-[#465F4C] hover:bg-[#DCE5CD]/50'
             }`}
           >
             All Time
@@ -57,14 +57,14 @@ export function UnitLeaderboardPage() {
 
       <div className="mt-6 space-y-3">
         {entries.length === 0 ? (
-          <div className="rounded-[20px] border border-[#E3E7DF] bg-white p-10 text-center text-sm text-[#4A5D52]">
+          <div className="rounded-[20px] border border-[#D6DFC8] bg-white p-10 text-center text-sm text-[#465F4C]">
             No leaderboard entries yet.
           </div>
         ) : (
           entries.map((entry) => (
             <div
               key={entry.user_id}
-              className="flex flex-col justify-between gap-3 rounded-[18px] border border-[#E3E7DF] bg-white p-5 sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-3 rounded-[18px] border border-[#D6DFC8] bg-white p-5 sm:flex-row sm:items-center"
             >
               <div className="flex items-start gap-3.5 sm:items-center">
                 <span
@@ -72,18 +72,18 @@ export function UnitLeaderboardPage() {
                     entry.rank === 1
                       ? 'bg-[#F5ECD7] text-[#7C5D1A]'
                       : entry.rank <= 3
-                        ? 'bg-[#DCE8D5] text-[#0F3D2E]'
-                        : 'bg-[#F7F5EF] text-[#4A5D52]'
+                        ? 'bg-[#DCE5CD] text-[#245330]'
+                        : 'bg-[#ECF1E2] text-[#465F4C]'
                   }`}
                 >
                   #{entry.rank}
                 </span>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-base font-bold text-[#14261C]">{entry.display_name}</p>
+                    <p className="text-base font-bold text-[#1B3B24]">{entry.display_name}</p>
                     <LevelBadge level={entry.level} />
                   </div>
-                  <p className="mt-0.5 text-xs text-[#4A5D52]">
+                  <p className="mt-0.5 text-xs text-[#465F4C]">
                     {entry.programs_attended} program{entry.programs_attended === 1 ? '' : 's'} attended
                   </p>
                   {entry.badges.length > 0 && (
@@ -96,11 +96,11 @@ export function UnitLeaderboardPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#E3E7DF] pt-2.5 sm:border-0 sm:pt-0">
-                <span className="text-xs font-medium text-[#4A5D52] sm:hidden">
+              <div className="flex items-center justify-between border-t border-[#D6DFC8] pt-2.5 sm:border-0 sm:pt-0">
+                <span className="text-xs font-medium text-[#465F4C] sm:hidden">
                   {scope === 'month' ? 'This Month' : 'All Time'}
                 </span>
-                <span className="font-display text-xl font-bold text-[#0F3D2E]">{entry.points} pts</span>
+                <span className="font-display text-xl font-bold text-[#245330]">{entry.points} pts</span>
               </div>
             </div>
           ))

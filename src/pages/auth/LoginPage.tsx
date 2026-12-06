@@ -52,9 +52,9 @@ export function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <div className="rounded-[20px] border border-[#E3E7DF] bg-white p-6 sm:p-8">
-        <h1 className="font-display text-2xl font-bold text-[#0F3D2E]">Welcome back</h1>
-        <p className="mt-1.5 text-sm text-[#4A5D52]">
+      <div className="rounded-[20px] border border-[#D6DFC8] bg-white p-6 sm:p-8">
+        <h1 className="font-display text-2xl font-bold text-[#245330]">Welcome back</h1>
+        <p className="mt-1.5 text-sm text-[#465F4C]">
           Log in to RSVP for unit programs, track points, or manage your unit.
         </p>
 
@@ -66,11 +66,11 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-[#14261C]">
+            <label htmlFor="login-email" className="block text-sm font-medium text-[#1B3B24]">
               Email
             </label>
             <div className="relative mt-1">
-              <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#4A5D52]" />
+              <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#465F4C]" />
               <input
                 id="login-email"
                 type="email"
@@ -78,22 +78,22 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] py-2.5 pl-10 pr-3 text-sm text-[#14261C] outline-none focus:border-[#1B6B4A] focus:bg-white"
+                className="w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] py-2.5 pl-10 pr-3 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
               />
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between">
-              <label htmlFor="login-password" className="block text-sm font-medium text-[#14261C]">
+              <label htmlFor="login-password" className="block text-sm font-medium text-[#1B3B24]">
                 Password
               </label>
-              <Link to="/auth/forgot-password" className="text-xs font-semibold text-[#1B6B4A] hover:underline">
+              <Link to="/auth/forgot-password" className="text-xs font-semibold text-[#356E3E] hover:underline">
                 Forgot password?
               </Link>
             </div>
             <div className="relative mt-1">
-              <KeyRound className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#4A5D52]" />
+              <KeyRound className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#465F4C]" />
               <input
                 id="login-password"
                 type="password"
@@ -101,7 +101,7 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] py-2.5 pl-10 pr-3 text-sm text-[#14261C] outline-none focus:border-[#1B6B4A] focus:bg-white"
+                className="w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] py-2.5 pl-10 pr-3 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
               />
             </div>
           </div>
@@ -109,23 +109,23 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F3D2E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1B6B4A] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#245330] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#356E3E] disabled:opacity-60"
           >
             {submitting ? 'Signing in...' : 'Log in'}
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
 
-        <p className="mt-5 text-center text-sm text-[#4A5D52]">
+        <p className="mt-5 text-center text-sm text-[#465F4C]">
           New here?{' '}
-          <Link to="/auth/signup" className="font-semibold text-[#1B6B4A] hover:underline">
+          <Link to="/auth/signup" className="font-semibold text-[#356E3E] hover:underline">
             Create an account
           </Link>
         </p>
 
         {api.isDemoMode && (
-          <div className="mt-6 border-t border-[#E3E7DF] pt-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#4A5D52]">
+          <div className="mt-6 border-t border-[#D6DFC8] pt-5">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#465F4C]">
               Quick Demo Logins (Password: DemoPass123!)
             </p>
             <div className="mt-3 grid gap-2">
@@ -135,10 +135,10 @@ export function LoginPage() {
                   type="button"
                   disabled={submitting}
                   onClick={() => quickLogin(acc.email)}
-                  className="flex items-center justify-between rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] px-3.5 py-2.5 text-left text-xs font-medium text-[#14261C] transition hover:border-[#A8C3A0] hover:bg-[#DCE8D5]/60"
+                  className="flex items-center justify-between rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-3.5 py-2.5 text-left text-xs font-medium text-[#1B3B24] transition hover:border-[#B6C89F] hover:bg-[#DCE5CD]/60"
                 >
                   <span>{acc.label}</span>
-                  <span className="rounded-full bg-[#DCE8D5] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F3D2E]">
+                  <span className="rounded-full bg-[#DCE5CD] px-2.5 py-0.5 text-[11px] font-semibold text-[#245330]">
                     {acc.role}
                   </span>
                 </button>

@@ -18,32 +18,32 @@ export function UnitMembersPage() {
   }, [unit]);
 
   if (loading || !unit) {
-    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#4A5D52]">Loading members...</div>;
+    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#465F4C]">Loading members...</div>;
   }
 
   return (
     <UnitShell unit={unit}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <Users className="h-5 w-5 text-[#1B6B4A]" />
+          <Users className="h-5 w-5 text-[#356E3E]" />
           <div>
-            <h2 className="font-display text-2xl font-bold text-[#0F3D2E]">Unit Members</h2>
-            <p className="text-sm text-[#4A5D52]">
+            <h2 className="font-display text-2xl font-bold text-[#245330]">Unit Members</h2>
+            <p className="text-sm text-[#465F4C]">
               First names, levels, and badges only. Phone numbers &amp; emails are always kept private.
             </p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE8D5] px-3.5 py-1 text-xs font-semibold text-[#0F3D2E]">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#1B6B4A]" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE5CD] px-3.5 py-1 text-xs font-semibold text-[#245330]">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#356E3E]" />
           Privacy Protected
         </span>
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {members.map((m) => (
-          <div key={m.user_id} className="rounded-[18px] border border-[#E3E7DF] bg-white p-5">
+          <div key={m.user_id} className="rounded-[18px] border border-[#D6DFC8] bg-white p-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-base font-bold text-[#14261C]">{m.first_name}</p>
+              <p className="text-base font-bold text-[#1B3B24]">{m.first_name}</p>
               <LevelBadge level={m.level} />
             </div>
             {m.badges.length > 0 && (

@@ -92,13 +92,13 @@ export function UnitHomePage() {
   }, [unit, programs, circulars, updates]);
 
   if (loading) {
-    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#4A5D52]">Loading unit...</div>;
+    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#465F4C]">Loading unit...</div>;
   }
   if (error || !unit) {
     return (
       <div className="mx-auto max-w-xl px-4 py-12 text-center">
-        <p className="font-display text-xl font-bold text-[#0F3D2E]">{error || 'Unit not found'}</p>
-        <Link to="/" className="mt-4 inline-block text-sm font-semibold text-[#1B6B4A] hover:underline">
+        <p className="font-display text-xl font-bold text-[#245330]">{error || 'Unit not found'}</p>
+        <Link to="/" className="mt-4 inline-block text-sm font-semibold text-[#356E3E] hover:underline">
           Back to all units
         </Link>
       </div>
@@ -117,15 +117,15 @@ export function UnitHomePage() {
             <div className="rounded-[20px] border border-[#DFC896] bg-[#F5ECD7]/70 p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F3D2E] text-[#F5ECD7]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#245330] text-[#F5ECD7]">
                     <Crown className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-[#7C5D1A]">
                       Member of the Month
                     </p>
-                    <p className="text-base font-bold text-[#14261C]">{memberOfMonth.display_name}</p>
-                    <p className="text-xs text-[#4A5D52]">
+                    <p className="text-base font-bold text-[#1B3B24]">{memberOfMonth.display_name}</p>
+                    <p className="text-xs text-[#465F4C]">
                       {memberOfMonth.points} pts this month · {memberOfMonth.programs_attended} programs attended
                     </p>
                   </div>
@@ -136,48 +136,48 @@ export function UnitHomePage() {
           )}
 
           {/* Upcoming Programs Preview */}
-          <section className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+          <section className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl font-bold text-[#0F3D2E]">Upcoming Programs</h2>
+              <h2 className="font-display text-xl font-bold text-[#245330]">Upcoming Programs</h2>
               <Link
                 to={`/u/${unit.slug}/programs`}
-                className="text-xs font-semibold text-[#1B6B4A] hover:underline"
+                className="text-xs font-semibold text-[#356E3E] hover:underline"
               >
                 View all
               </Link>
             </div>
             {upcomingPrograms.length === 0 ? (
-              <p className="mt-3 text-sm text-[#4A5D52]">No upcoming programs posted yet.</p>
+              <p className="mt-3 text-sm text-[#465F4C]">No upcoming programs posted yet.</p>
             ) : (
               <div className="mt-4 space-y-3">
                 {upcomingPrograms.map((p) => (
                   <Link
                     key={p.id}
                     to={`/u/${unit.slug}/programs/${p.id}`}
-                    className="flex flex-col justify-between gap-3 rounded-[16px] border border-[#E3E7DF] bg-[#F7F5EF] p-4 transition hover:border-[#A8C3A0] hover:bg-white sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-3 rounded-[16px] border border-[#D6DFC8] bg-[#ECF1E2] p-4 transition hover:border-[#B6C89F] hover:bg-white sm:flex-row sm:items-center"
                   >
                     <div className="min-w-0">
-                      <span className="inline-block rounded-full bg-[#DCE8D5] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F3D2E]">
+                      <span className="inline-block rounded-full bg-[#DCE5CD] px-2.5 py-0.5 text-[11px] font-semibold text-[#245330]">
                         {p.category}
                       </span>
-                      <h3 className="mt-1.5 text-base font-bold text-[#14261C]">{p.title}</h3>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4A5D52]">
+                      <h3 className="mt-1.5 text-base font-bold text-[#1B3B24]">{p.title}</h3>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#465F4C]">
                         <span className="inline-flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5 text-[#1B6B4A]" />
+                          <Calendar className="h-3.5 w-3.5 text-[#356E3E]" />
                           {formatDate(p.date)} · {formatTime(p.start_time)}
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5 text-[#1B6B4A]" />
+                          <MapPin className="h-3.5 w-3.5 text-[#356E3E]" />
                           {p.venue}
                         </span>
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#4A5D52]">
-                        <Users className="h-3.5 w-3.5 text-[#1B6B4A]" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#465F4C]">
+                        <Users className="h-3.5 w-3.5 text-[#356E3E]" />
                         {p.rsvp_count ?? 0} going
                       </span>
-                      <span className="rounded-full bg-[#0F3D2E] px-3.5 py-1.5 text-xs font-semibold text-white">
+                      <span className="rounded-full bg-[#245330] px-3.5 py-1.5 text-xs font-semibold text-white">
                         Open
                       </span>
                     </div>
@@ -189,14 +189,14 @@ export function UnitHomePage() {
 
           {/* Live Unit Feed / Timeline */}
           <section className="space-y-4">
-            <h2 className="font-display text-xl font-bold text-[#0F3D2E]">Unit Feed &amp; Timeline</h2>
+            <h2 className="font-display text-xl font-bold text-[#245330]">Unit Feed &amp; Timeline</h2>
             {feedItems.map((item) => {
               const Icon =
                 item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
               return (
                 <article
                   key={item.id}
-                  className="overflow-hidden rounded-[20px] border border-[#E3E7DF] bg-white transition hover:shadow-[0_8px_24px_rgba(15,61,46,0.05)]"
+                  className="overflow-hidden rounded-[20px] border border-[#D6DFC8] bg-white transition hover:shadow-[0_8px_24px_rgba(15,61,46,0.05)]"
                 >
                   {item.imageUrl && (
                     <img
@@ -208,20 +208,20 @@ export function UnitHomePage() {
                   )}
                   <div className="p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE8D5] px-3 py-0.5 text-[11px] font-semibold text-[#0F3D2E]">
-                        <Icon className="h-3 w-3 text-[#1B6B4A]" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE5CD] px-3 py-0.5 text-[11px] font-semibold text-[#245330]">
+                        <Icon className="h-3 w-3 text-[#356E3E]" />
                         {item.tag}
                       </span>
-                      <span className="text-xs text-[#4A5D52]">{item.subtitle}</span>
+                      <span className="text-xs text-[#465F4C]">{item.subtitle}</span>
                     </div>
-                    <h3 className="mt-2.5 text-base font-bold text-[#14261C]">{item.title}</h3>
-                    <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[#4A5D52]">
+                    <h3 className="mt-2.5 text-base font-bold text-[#1B3B24]">{item.title}</h3>
+                    <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[#465F4C]">
                       {item.body}
                     </p>
                     {item.href && (
                       <Link
                         to={item.href}
-                        className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[#1B6B4A] hover:underline"
+                        className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[#356E3E] hover:underline"
                       >
                         View details →
                       </Link>
@@ -235,15 +235,15 @@ export function UnitHomePage() {
 
         {/* Right Sidebar: Monthly Leaderboard Top 5 + About */}
         <aside className="space-y-6 lg:col-span-4">
-          <section className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+          <section className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Trophy className="h-5 w-5 text-[#1B6B4A]" />
-                <h2 className="font-display text-lg font-bold text-[#0F3D2E]">Monthly Top 5</h2>
+                <Trophy className="h-5 w-5 text-[#356E3E]" />
+                <h2 className="font-display text-lg font-bold text-[#245330]">Monthly Top 5</h2>
               </div>
               <Link
                 to={`/u/${unit.slug}/leaderboard`}
-                className="text-xs font-semibold text-[#1B6B4A] hover:underline"
+                className="text-xs font-semibold text-[#356E3E] hover:underline"
               >
                 Full board
               </Link>
@@ -252,41 +252,41 @@ export function UnitHomePage() {
               {leaderboard.slice(0, 5).map((entry) => (
                 <div
                   key={entry.user_id}
-                  className="flex items-center justify-between rounded-2xl border border-[#E3E7DF] bg-[#F7F5EF] px-3.5 py-2.5"
+                  className="flex items-center justify-between rounded-2xl border border-[#D6DFC8] bg-[#ECF1E2] px-3.5 py-2.5"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DCE8D5] text-xs font-bold text-[#0F3D2E]">
+                    <span className="font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DCE5CD] text-xs font-bold text-[#245330]">
                       #{entry.rank}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[#14261C]">{entry.display_name}</p>
-                      <p className="text-[11px] text-[#4A5D52]">{entry.level}</p>
+                      <p className="truncate text-sm font-bold text-[#1B3B24]">{entry.display_name}</p>
+                      <p className="text-[11px] text-[#465F4C]">{entry.level}</p>
                     </div>
                   </div>
-                  <span className="font-display shrink-0 text-sm font-bold text-[#0F3D2E]">
+                  <span className="font-display shrink-0 text-sm font-bold text-[#245330]">
                     {entry.points} pts
                   </span>
                 </div>
               ))}
               {leaderboard.length === 0 && (
-                <p className="text-sm text-[#4A5D52]">No points recorded this month yet.</p>
+                <p className="text-sm text-[#465F4C]">No points recorded this month yet.</p>
               )}
             </div>
           </section>
 
-          <section className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+          <section className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#1B6B4A]" />
-              <h2 className="font-display text-lg font-bold text-[#0F3D2E]">About {unit.name}</h2>
+              <Sparkles className="h-4 w-4 text-[#356E3E]" />
+              <h2 className="font-display text-lg font-bold text-[#245330]">About {unit.name}</h2>
             </div>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#4A5D52]">{unit.description}</p>
-            <div className="mt-4 space-y-1.5 border-t border-[#E3E7DF] pt-3 text-xs text-[#4A5D52]">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#465F4C]">{unit.description}</p>
+            <div className="mt-4 space-y-1.5 border-t border-[#D6DFC8] pt-3 text-xs text-[#465F4C]">
               <p>
-                <strong className="text-[#14261C]">District:</strong> {unit.district}
+                <strong className="text-[#1B3B24]">District:</strong> {unit.district}
               </p>
               {unit.division && (
                 <p>
-                  <strong className="text-[#14261C]">Division / Sector:</strong> {unit.division}
+                  <strong className="text-[#1B3B24]">Division / Sector:</strong> {unit.division}
                 </p>
               )}
               {unit.whatsapp_number && (
@@ -294,7 +294,7 @@ export function UnitHomePage() {
                   href={`https://wa.me/${unit.whatsapp_number.replace(/\D/g, '')}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#0F3D2E] px-4 py-2 font-semibold text-white transition hover:bg-[#1B6B4A]"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#245330] px-4 py-2 font-semibold text-white transition hover:bg-[#356E3E]"
                 >
                   Message Unit on WhatsApp
                 </a>
@@ -302,16 +302,16 @@ export function UnitHomePage() {
             </div>
           </section>
 
-          <section className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+          <section className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
             <div className="flex items-center gap-2">
-              <Award className="h-4 w-4 text-[#1B6B4A]" />
-              <h2 className="font-display text-base font-bold text-[#0F3D2E]">How Points Work</h2>
+              <Award className="h-4 w-4 text-[#356E3E]" />
+              <h2 className="font-display text-base font-bold text-[#245330]">How Points Work</h2>
             </div>
-            <ul className="mt-3 space-y-1.5 text-xs text-[#4A5D52]">
-              <li>• Attend a program: <strong className="text-[#14261C]">+10 pts</strong></li>
-              <li>• RSVP + Attend: <strong className="text-[#14261C]">+5 bonus pts</strong></li>
-              <li>• Volunteer / Help organise: <strong className="text-[#14261C]">+20 pts</strong></li>
-              <li>• Lead / Win / Perform: <strong className="text-[#14261C]">+30 pts</strong></li>
+            <ul className="mt-3 space-y-1.5 text-xs text-[#465F4C]">
+              <li>• Attend a program: <strong className="text-[#1B3B24]">+10 pts</strong></li>
+              <li>• RSVP + Attend: <strong className="text-[#1B3B24]">+5 bonus pts</strong></li>
+              <li>• Volunteer / Help organise: <strong className="text-[#1B3B24]">+20 pts</strong></li>
+              <li>• Lead / Win / Perform: <strong className="text-[#1B3B24]">+30 pts</strong></li>
               <li className="pt-1 text-[11px]">
                 Hit 150 pts (Silver) or 300 pts (Gold) for downloadable certificates &amp; priority seats!
               </li>
