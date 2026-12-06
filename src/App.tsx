@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
+import { useUnit } from './hooks/useUnit';
 import { getSubdomainUnitSlug } from './lib/subdomain';
 import { CertificatePage } from './pages/CertificatePage';
 import { CreateUnitPage } from './pages/CreateUnitPage';
@@ -20,19 +21,40 @@ import { UnitMembersPage } from './pages/unit/UnitMembersPage';
 import { UnitProgramDetailPage } from './pages/unit/UnitProgramDetailPage';
 import { UnitProgramsPage } from './pages/unit/UnitProgramsPage';
 
-export function App() {
-  const subdomainSlug = getSubdomainUnitSlug();
+function SubdomainVerifiedRedirect({ slug }: { slug: string }) {
+  const { unit, loading } = useUnit(slug);
 
+  if (loading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">
+        Loading unit...
+      </div>
+    );
+  }
+
+  if (unit && unit.status === 'approved') {
+    return <Navigate to={`/u/${unit.slug}`} replace />;
+  }
+
+  return <HomePage />;
+}
+
+function RootRoute() {
+  const subdomainSlug = getSubdomainUnitSlug();
+  if (!subdomainSlug) {
+    return <HomePage />;
+  }
+  return <SubdomainVerifiedRedirect slug={subdomainSlug} />;
+}
+
+export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <div className="min-h-screen bg-slate-50 text-slate-900">
           <Navbar />
           <Routes>
-            <Route
-              path="/"
-              element={subdomainSlug ? <Navigate to={`/u/${subdomainSlug}`} replace /> : <HomePage />}
-            />
+            <Route path="/" element={<RootRoute />} />
             <Route path="/auth/login" element={<LoginPage />} />
             <Route path="/auth/signup" element={<SignupPage />} />
             <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
@@ -78,7 +100,14 @@ export function App() {
             <Route path="/u/:slug/calendar" element={<UnitCalendarPage />} />
             <Route path="/u/:slug/leaderboard" element={<UnitLeaderboardPage />} />
             <Route path="/u/:slug/members" element={<UnitMembersPage />} />
-            <Route path="/u/:slug/admin" element={<UnitAdminPage />} />
+            <Route
+              path="/u/:slug/admin"
+              element={
+                <RequireAuth>
+                  <UnitAdminPage />
+                </RequireAuth>
+              }
+            />
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

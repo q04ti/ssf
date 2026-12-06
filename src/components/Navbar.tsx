@@ -1,17 +1,38 @@
-import { Menu, Shield, Sparkles, User, X } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDown, Menu, Settings, Shield, Sparkles, User, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 
 export function Navbar() {
-  const { user, signOut } = useAuth();
+  const { user, memberships, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [committeeMenuOpen, setCommitteeMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  const adminUnits = useMemo(
+    () =>
+      memberships
+        .filter((m) => m.role === 'admin' && m.status === 'approved' && Boolean(m.unit))
+        .map((m) => m.unit),
+    [memberships]
+  );
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setCommitteeMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
 
   const handleSignOut = async () => {
     await signOut();
     setOpen(false);
+    setCommitteeMenuOpen(false);
     navigate('/');
   };
 
@@ -54,6 +75,49 @@ export function Navbar() {
                 <User className="h-4 w-4" />
                 My Dashboard
               </Link>
+
+              {adminUnits.length === 1 && (
+                <Link
+                  to={`/u/${adminUnits[0].slug}/admin`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+                >
+                  <Settings className="h-4 w-4" />
+                  Committee Panel
+                </Link>
+              )}
+
+              {adminUnits.length > 1 && (
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setCommitteeMenuOpen((v) => !v)}
+                    aria-expanded={committeeMenuOpen}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+                  >
+                    <Settings className="h-4 w-4" />
+                    Committee Panel
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                  {committeeMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg">
+                      <p className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Your Units
+                      </p>
+                      {adminUnits.map((unit) => (
+                        <Link
+                          key={unit.id}
+                          to={`/u/${unit.slug}/admin`}
+                          onClick={() => setCommitteeMenuOpen(false)}
+                          className="block px-3 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                        >
+                          {unit.name}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {user.is_platform_admin && (
                 <Link
                   to="/admin"
@@ -126,6 +190,36 @@ export function Navbar() {
                 >
                   My Dashboard ({user.full_name.split(' ')[0]})
                 </Link>
+
+                {adminUnits.length === 1 && (
+                  <Link
+                    to={`/u/${adminUnits[0].slug}/admin`}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white"
+                  >
+                    <Settings className="h-4 w-4" />
+                    Committee Panel
+                  </Link>
+                )}
+
+                {adminUnits.length > 1 && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2">
+                    <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                      Committee Panel
+                    </p>
+                    {adminUnits.map((unit) => (
+                      <Link
+                        key={unit.id}
+                        to={`/u/${unit.slug}/admin`}
+                        onClick={() => setOpen(false)}
+                        className="block rounded-lg px-2 py-1.5 text-sm font-semibold text-emerald-900 hover:bg-emerald-100"
+                      >
+                        {unit.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
                 {user.is_platform_admin && (
                   <Link
                     to="/admin"
