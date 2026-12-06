@@ -1,7 +1,7 @@
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { PageSkeleton } from '../../components/StateViews';
+import { CalendarSkeleton, ProgramRowsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -13,6 +13,7 @@ export function UnitCalendarPage() {
   const { slug } = useParams();
   const { unit, loading } = useUnit(slug);
   const [programs, setPrograms] = useState<Program[]>([]);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [cursor, setCursor] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -26,6 +27,7 @@ export function UnitCalendarPage() {
     if (!unit) return;
     api.getProgramsForUnit(unit.id).then((list) => {
       setPrograms(list);
+      setLoadedFor(unit.id);
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const next = list.find((p) => p.date >= todayStr) || list[0];
@@ -54,8 +56,13 @@ export function UnitCalendarPage() {
   const selectedPrograms = programsByDate.get(selectedDate) || [];
 
   if (loading || !unit) {
-    return <PageSkeleton rows={3} />;
+    return (
+      <UnitShellSkeleton>
+        <CalendarSkeleton />
+      </UnitShellSkeleton>
+    );
   }
+  const ready = loadedFor === unit.id;
 
   return (
     <UnitShell unit={unit}>
@@ -135,7 +142,9 @@ export function UnitCalendarPage() {
               Programs on {formatDate(selectedDate)}
             </h3>
           </div>
-          {selectedPrograms.length === 0 ? (
+          {!ready ? (
+            <ProgramRowsSkeleton count={2} />
+          ) : selectedPrograms.length === 0 ? (
             <p className="rounded-xl bg-white px-4 py-4 text-sm text-ssf-ink/80">No programs scheduled on this date.</p>
           ) : (
             <div className={ui.dividerList}>

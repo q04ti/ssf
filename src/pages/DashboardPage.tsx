@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../components/LevelBadge';
 import { PageHeader } from '../components/PageHeader';
-import { EmptyState, ErrorNotice, PageSkeleton } from '../components/StateViews';
+import { DashboardSkeleton, PageHeaderSkeleton } from '../components/Skeletons';
+import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { api, type MyDashboardData } from '../lib/api';
 import { formatDate, formatTime, isPastProgram } from '../lib/levels';
@@ -60,7 +61,14 @@ export function DashboardPage() {
   }, [loadDashboard]);
 
   if (loading) {
-    return <PageSkeleton rows={3} />;
+    return (
+      <main>
+        <PageHeaderSkeleton />
+        <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
+          <DashboardSkeleton />
+        </div>
+      </main>
+    );
   }
   if (error || !data) {
     return (

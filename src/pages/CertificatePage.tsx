@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { StripeBand } from '../components/Assets';
 import { SiteLogo } from '../components/SiteLogo';
-import { PageSkeleton } from '../components/StateViews';
+import { CertificateSkeleton } from '../components/Skeletons';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { ui } from '../lib/ui';
@@ -35,7 +35,7 @@ export function CertificatePage() {
   }, [unitSlug]);
 
   if (loading) {
-    return <PageSkeleton rows={2} />;
+    return <CertificateSkeleton />;
   }
 
   if (!unit || (level !== 'Silver' && level !== 'Gold')) {

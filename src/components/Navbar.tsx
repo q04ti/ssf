@@ -3,10 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ui } from '../lib/ui';
+import { NavAuthSkeleton } from './Skeletons';
 import { SiteLogo } from './SiteLogo';
 
 export function Navbar() {
-  const { user, memberships, activeUnit, hasUnit, signOut } = useAuth();
+  const { user, loading: authLoading, memberships, activeUnit, hasUnit, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [committeeMenuOpen, setCommitteeMenuOpen] = useState(false);
@@ -150,6 +151,8 @@ export function Navbar() {
                 Log out
               </button>
             </>
+          ) : authLoading ? (
+            <NavAuthSkeleton />
           ) : (
             <div className="flex items-center gap-2.5">
               <Link to="/auth/login" className={ui.btnSecondary}>
@@ -264,6 +267,8 @@ export function Navbar() {
                   Log out
                 </button>
               </>
+            ) : authLoading ? (
+              <NavAuthSkeleton stacked />
             ) : (
               <div className="mt-1 grid grid-cols-2 gap-2">
                 <Link to="/auth/login" onClick={() => setOpen(false)} className={ui.btnSecondary}>

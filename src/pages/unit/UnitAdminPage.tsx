@@ -4,7 +4,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
-import { EmptyState, PageSkeleton } from '../../components/StateViews';
+import { AdminPanelSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
+import { EmptyState } from '../../components/StateViews';
 import { SectionHero } from '../../components/PageHeader';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
@@ -38,6 +39,7 @@ export function UnitAdminPage() {
   const [circulars, setCirculars] = useState<Circular[]>([]);
   const [members, setMembers] = useState<UnitMember[]>([]);
   const [pointsLog, setPointsLog] = useState<PointLogEntry[]>([]);
+  const [adminLoadedFor, setAdminLoadedFor] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
@@ -84,16 +86,23 @@ export function UnitAdminPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!unit || !authorized) return;
-    const [progs, circs, mems, logs] = await Promise.all([
-      api.getProgramsForUnit(unit.id),
-      api.getCircularsForUnit(unit.id),
-      api.getUnitMembersAdmin(unit.id),
-      api.getUnitPointsLogAdmin(unit.id),
-    ]);
+    let progs, circs, mems, logs;
+    try {
+      [progs, circs, mems, logs] = await Promise.all([
+        api.getProgramsForUnit(unit.id),
+        api.getCircularsForUnit(unit.id),
+        api.getUnitMembersAdmin(unit.id),
+        api.getUnitPointsLogAdmin(unit.id),
+      ]);
+    } catch (err) {
+      setAdminLoadedFor(unit.id);
+      throw err;
+    }
     setPrograms(progs);
     setCirculars(circs);
     setMembers(mems);
     setPointsLog(logs);
+    setAdminLoadedFor(unit.id);
     const approved = mems.filter((m) => m.status === 'approved');
     if (approved[0] && !ptUserId) {
       setPtUserId(approved[0].user_id);
@@ -138,7 +147,12 @@ export function UnitAdminPage() {
   }, [members]);
 
   if (authLoading || unitLoading) {
-    return <PageSkeleton rows={3} />;
+    return (
+      <UnitShellSkeleton>
+        <SectionHeroSkeleton />
+        <AdminPanelSkeleton />
+      </UnitShellSkeleton>
+    );
   }
 
   if (!user) {
@@ -340,6 +354,7 @@ export function UnitAdminPage() {
     }
   };
 
+  const adminReady = adminLoadedFor === unit.id;
   const totalRsvps = programs.reduce((acc, p) => acc + (p.rsvp_count ?? 0), 0);
   const currentMonthPrefix = new Date().toISOString().slice(0, 7);
   const programsThisMonth = programs.filter((p) => p.date.startsWith(currentMonthPrefix)).length;
@@ -409,8 +424,10 @@ export function UnitAdminPage() {
           </div>
         )}
 
+        {!adminReady && tab !== 'settings' && <AdminPanelSkeleton />}
+
         {/* OVERVIEW TAB */}
-        {tab === 'overview' && (
+        {adminReady && tab === 'overview' && (
           <div className="space-y-8">
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {[
@@ -482,7 +499,7 @@ export function UnitAdminPage() {
         )}
 
         {/* PROGRAMS & ATTENDANCE TAB */}
-        {tab === 'programs' && (
+        {adminReady && tab === 'programs' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-8 lg:col-span-5">
               <form onSubmit={handleSaveProgram} className={ui.panel}>
@@ -819,7 +836,7 @@ export function UnitAdminPage() {
         )}
 
         {/* CIRCULARS TAB */}
-        {tab === 'circulars' && (
+        {adminReady && tab === 'circulars' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <form onSubmit={handleCreateCircular} className={`${ui.panel} space-y-4 lg:col-span-5`}>
               <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={FileText} />Publish Circular or Notice</h3>
@@ -907,7 +924,7 @@ export function UnitAdminPage() {
         )}
 
         {/* MEMBERS TAB */}
-        {tab === 'members' && (
+        {adminReady && tab === 'members' && (
           <div className="space-y-8">
             {pendingMembers.length > 0 && (
               <section className={ui.panel}>
@@ -1012,7 +1029,7 @@ export function UnitAdminPage() {
         )}
 
         {/* POINTS & LOG TAB */}
-        {tab === 'points' && (
+        {adminReady && tab === 'points' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <form onSubmit={handleAwardPoints} className={`${ui.panel} space-y-4 lg:col-span-5`}>
               <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Award} />Award Points (Admin Only)</h3>

@@ -76,16 +76,3 @@ export function EmptyState({
     </div>
   );
 }
-
-export function PageSkeleton({ rows = 3 }: { rows?: number }) {
-  return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10" aria-busy="true" aria-label="Loading content">
-      <div className="h-8 w-56 rounded-xl bg-ssf-skeleton" />
-      <div className="space-y-3">
-        {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="h-20 rounded-2xl bg-ssf-skeleton/60" />
-        ))}
-      </div>
-    </div>
-  );
-}

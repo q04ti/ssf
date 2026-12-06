@@ -1,14 +1,14 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { PageSkeleton } from './StateViews';
+import { PageSkeleton } from './Skeletons';
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
-    return <PageSkeleton rows={2} />;
+    return <PageSkeleton />;
   }
   if (!user) {
     return <Navigate to={`/auth/login?next=${encodeURIComponent(location.pathname)}`} replace />;
@@ -21,7 +21,7 @@ export function RequirePlatformAdmin({ children }: { children: React.ReactNode }
   const location = useLocation();
 
   if (loading) {
-    return <PageSkeleton rows={2} />;
+    return <PageSkeleton />;
   }
   if (!user) {
     return <Navigate to={`/auth/login?next=${encodeURIComponent(location.pathname)}`} replace />;

@@ -3,7 +3,13 @@ import { IconTile } from '../../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
-import { EmptyState, ErrorNotice, PageSkeleton } from '../../components/StateViews';
+import {
+  FeedSkeleton,
+  ProgramRowsSkeleton,
+  UnitHomeSkeleton,
+  UnitShellSkeleton,
+} from '../../components/Skeletons';
+import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -30,6 +36,7 @@ export function UnitHomePage() {
   const [circulars, setCirculars] = useState<Circular[]>([]);
   const [updates, setUpdates] = useState<UnitUpdate[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   const loadContent = useCallback(async () => {
     if (!unit) return;
@@ -43,6 +50,7 @@ export function UnitHomePage() {
     setCirculars(c);
     setUpdates(u);
     setLeaderboard(lb);
+    setLoadedFor(unit.id);
   }, [unit]);
 
   useEffect(() => {
@@ -98,7 +106,11 @@ export function UnitHomePage() {
   }, [unit, programs, circulars, updates]);
 
   if (loading) {
-    return <PageSkeleton rows={4} />;
+    return (
+      <UnitShellSkeleton>
+        <UnitHomeSkeleton />
+      </UnitShellSkeleton>
+    );
   }
   if (error || !unit) {
     return (
@@ -111,6 +123,7 @@ export function UnitHomePage() {
     );
   }
 
+  const ready = loadedFor === unit.id;
   const memberOfMonth = leaderboard[0] && leaderboard[0].points > 0 ? leaderboard[0] : null;
 
   return (
@@ -149,7 +162,9 @@ export function UnitHomePage() {
                 View all
               </Link>
             </div>
-            {upcomingPrograms.length === 0 ? (
+            {!ready ? (
+              <ProgramRowsSkeleton count={3} />
+            ) : upcomingPrograms.length === 0 ? (
               <div className="rounded-2xl bg-white px-4 py-8 text-center">
                 <p className="text-sm font-medium text-ssf-ink">No upcoming programs posted yet.</p>
               </div>
@@ -195,7 +210,9 @@ export function UnitHomePage() {
             <h2 className={`text-xl font-bold text-ssf-ink ${ui.sectionHeader}`}>
               Unit Feed and Timeline
             </h2>
-            {feedItems.length === 0 ? (
+            {!ready ? (
+              <FeedSkeleton count={2} />
+            ) : feedItems.length === 0 ? (
               <div className="mt-4">
                 <EmptyState
                   title="Nothing in the feed yet"
@@ -258,6 +275,11 @@ export function UnitHomePage() {
                 Full board
               </Link>
             </div>
+            {!ready ? (
+              <div className="mt-4">
+                <ProgramRowsSkeleton count={5} />
+              </div>
+            ) : (
             <div className={`mt-4 ${ui.dividerList}`}>
               {leaderboard.slice(0, 5).map((entry) => (
                 <div key={entry.user_id} className={`${ui.row} flex items-center justify-between`}>
@@ -285,6 +307,7 @@ export function UnitHomePage() {
                 <p className="rounded-xl bg-white px-4 py-4 text-sm text-ssf-ink/80">No points recorded this month yet.</p>
               )}
             </div>
+            )}
           </section>
 
           <section className={ui.panel}>

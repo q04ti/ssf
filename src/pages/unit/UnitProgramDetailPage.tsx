@@ -1,7 +1,8 @@
 import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ErrorNotice, PageSkeleton } from '../../components/StateViews';
+import { ProgramDetailSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
+import { ErrorNotice } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
@@ -103,8 +104,19 @@ export function UnitProgramDetailPage() {
     }
   };
 
-  if (unitLoading || loading) {
-    return <PageSkeleton rows={3} />;
+  if (unitLoading) {
+    return (
+      <UnitShellSkeleton>
+        <ProgramDetailSkeleton />
+      </UnitShellSkeleton>
+    );
+  }
+  if (unit && loading && program?.id !== id) {
+    return (
+      <UnitShell unit={unit}>
+        <ProgramDetailSkeleton />
+      </UnitShell>
+    );
   }
   if (!unit || !program || program.unit_id !== unit.id) {
     return (

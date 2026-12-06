@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
 import { SectionHero } from '../../components/PageHeader';
-import { EmptyState, PageSkeleton } from '../../components/StateViews';
+import { LeaderboardSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
+import { EmptyState } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -14,15 +15,25 @@ export function UnitLeaderboardPage() {
   const { unit, loading } = useUnit(slug);
   const [scope, setScope] = useState<'month' | 'all'>('month');
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!unit) return;
-    api.getLeaderboard(unit.id, scope).then(setEntries);
+    api.getLeaderboard(unit.id, scope).then((list) => {
+      setEntries(list);
+      setLoadedKey(`${unit.id}:${scope}`);
+    });
   }, [unit, scope]);
 
   if (loading || !unit) {
-    return <PageSkeleton rows={4} />;
+    return (
+      <UnitShellSkeleton>
+        <SectionHeroSkeleton />
+        <LeaderboardSkeleton />
+      </UnitShellSkeleton>
+    );
   }
+  const ready = loadedKey === `${unit.id}:${scope}`;
 
   return (
     <UnitShell unit={unit}>
@@ -54,7 +65,9 @@ export function UnitLeaderboardPage() {
         }
       />
 
-      {entries.length === 0 ? (
+      {!ready ? (
+        <LeaderboardSkeleton />
+      ) : entries.length === 0 ? (
         <div className="mt-6">
           <EmptyState
             title="No leaderboard entries yet"

@@ -3,7 +3,8 @@ import { Ban, Building2, CheckCircle2, RefreshCw, Shield, XCircle } from 'lucide
 import { IconTile } from '../components/Assets';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ErrorNotice, PageSkeleton } from '../components/StateViews';
+import { PlatformAdminSkeleton } from '../components/Skeletons';
+import { ErrorNotice } from '../components/StateViews';
 import { api } from '../lib/api';
 import { formatDate } from '../lib/levels';
 import { ui } from '../lib/ui';
@@ -40,10 +41,6 @@ export function PlatformAdminPage() {
     await loadUnits();
   };
 
-  if (loading) {
-    return <PageSkeleton rows={3} />;
-  }
-
   const pendingUnits = units.filter((u) => u.status === 'pending');
 
   return (
@@ -64,6 +61,10 @@ export function PlatformAdminPage() {
         </div>
       )}
 
+      {loading ? (
+        <PlatformAdminSkeleton />
+      ) : (
+      <>
       {/* Pending Approvals */}
       <section className={`relative overflow-hidden ${ui.panel}`}>
         <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
@@ -179,6 +180,8 @@ export function PlatformAdminPage() {
           </div>
         </div>
       </section>
+      </>
+      )}
       </div>
     </main>
   );

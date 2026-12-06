@@ -3,7 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { BandDivider } from './components/Assets';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
-import { OfflineBanner, PageSkeleton } from './components/StateViews';
+import { PageSkeleton } from './components/Skeletons';
+import { OfflineBanner } from './components/StateViews';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { useUnit } from './hooks/useUnit';
 import { getSubdomainUnitSlug } from './lib/subdomain';
@@ -30,7 +31,7 @@ function SubdomainVerifiedRedirect({ slug }: { slug: string }) {
   const { unit, loading } = useUnit(slug);
 
   if (loading) {
-    return <PageSkeleton rows={2} />;
+    return <PageSkeleton />;
   }
 
   if (unit && unit.status === 'approved') {
@@ -55,7 +56,7 @@ function RootRoute() {
     return <SubdomainVerifiedRedirect slug={subdomainSlug} />;
   }
   if (loading) {
-    return <PageSkeleton rows={3} />;
+    return <PageSkeleton />;
   }
   if (user && hasUnit) {
     return <Navigate to="/dashboard" replace />;

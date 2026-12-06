@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SectionHero } from '../../components/PageHeader';
 import { ui } from '../../lib/ui';
-import { EmptyState, PageSkeleton } from '../../components/StateViews';
+import { ProgramCardsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
+import { EmptyState } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -14,16 +15,26 @@ export function UnitProgramsPage() {
   const { slug } = useParams();
   const { unit, loading } = useUnit(slug);
   const [programs, setPrograms] = useState<Program[]>([]);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [filter, setFilter] = useState<'upcoming' | 'past' | 'all'>('upcoming');
 
   useEffect(() => {
     if (!unit) return;
-    api.getProgramsForUnit(unit.id).then(setPrograms);
+    api.getProgramsForUnit(unit.id).then((list) => {
+      setPrograms(list);
+      setLoadedFor(unit.id);
+    });
   }, [unit]);
 
   if (loading || !unit) {
-    return <PageSkeleton rows={3} />;
+    return (
+      <UnitShellSkeleton>
+        <SectionHeroSkeleton />
+        <ProgramCardsSkeleton />
+      </UnitShellSkeleton>
+    );
   }
+  const ready = loadedFor === unit.id;
 
   const visible = programs.filter((p) => {
     if (filter === 'upcoming') return !isPastProgram(p);
@@ -55,7 +66,9 @@ export function UnitProgramsPage() {
         }
       />
 
-      {visible.length === 0 ? (
+      {!ready ? (
+        <ProgramCardsSkeleton />
+      ) : visible.length === 0 ? (
         <div className="mt-6">
           <EmptyState
             title={`No ${filter} programs`}

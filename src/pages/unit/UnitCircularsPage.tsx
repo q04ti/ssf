@@ -2,7 +2,8 @@ import { Paperclip, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { SectionHero } from '../../components/PageHeader';
-import { EmptyState, PageSkeleton } from '../../components/StateViews';
+import { CircularItemsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
+import { EmptyState } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -14,12 +15,16 @@ export function UnitCircularsPage() {
   const { slug } = useParams();
   const { unit, loading } = useUnit(slug);
   const [circulars, setCirculars] = useState<Circular[]>([]);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [keyword, setKeyword] = useState('');
   const [monthFilter, setMonthFilter] = useState('all');
 
   useEffect(() => {
     if (!unit) return;
-    api.getCircularsForUnit(unit.id).then(setCirculars);
+    api.getCircularsForUnit(unit.id).then((list) => {
+      setCirculars(list);
+      setLoadedFor(unit.id);
+    });
   }, [unit]);
 
   const months = useMemo(() => {
@@ -42,8 +47,14 @@ export function UnitCircularsPage() {
   }, [circulars, keyword, monthFilter]);
 
   if (loading || !unit) {
-    return <PageSkeleton rows={3} />;
+    return (
+      <UnitShellSkeleton>
+        <SectionHeroSkeleton />
+        <CircularItemsSkeleton />
+      </UnitShellSkeleton>
+    );
   }
+  const ready = loadedFor === unit.id;
 
   return (
     <UnitShell unit={unit}>
@@ -93,7 +104,9 @@ export function UnitCircularsPage() {
         }
       />
 
-      {circulars.length === 0 ? (
+      {!ready ? (
+        <CircularItemsSkeleton />
+      ) : circulars.length === 0 ? (
         <div className="mt-8">
           <EmptyState
             title="No circulars published yet"

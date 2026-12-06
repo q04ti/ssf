@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
 import { SectionHero } from '../../components/PageHeader';
-import { EmptyState, PageSkeleton } from '../../components/StateViews';
+import { SectionHeroSkeleton, MemberCardsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
+import { EmptyState } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -13,15 +14,25 @@ export function UnitMembersPage() {
   const { slug } = useParams();
   const { unit, loading } = useUnit(slug);
   const [members, setMembers] = useState<PublicUnitMember[]>([]);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   useEffect(() => {
     if (!unit) return;
-    api.getPublicUnitMembers(unit.id).then(setMembers);
+    api.getPublicUnitMembers(unit.id).then((list) => {
+      setMembers(list);
+      setLoadedFor(unit.id);
+    });
   }, [unit]);
 
   if (loading || !unit) {
-    return <PageSkeleton rows={4} />;
+    return (
+      <UnitShellSkeleton>
+        <SectionHeroSkeleton />
+        <MemberCardsSkeleton />
+      </UnitShellSkeleton>
+    );
   }
+  const ready = loadedFor === unit.id;
 
   return (
     <UnitShell unit={unit}>
@@ -37,7 +48,9 @@ export function UnitMembersPage() {
         }
       />
 
-      {members.length === 0 ? (
+      {!ready ? (
+        <MemberCardsSkeleton />
+      ) : members.length === 0 ? (
         <div className="mt-6">
           <EmptyState
             title="No approved members yet"

@@ -3,6 +3,7 @@ import { HeroSurface, IconTile, StripeBand } from '../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteLogo } from '../components/SiteLogo';
+import { StatTilesSkeleton, UnitCardsSkeleton } from '../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
@@ -148,7 +149,13 @@ export function HomePage() {
                   )}
                 </div>
 
-                {units.length > 0 && (
+                {loading ? (
+                  <StatTilesSkeleton
+                    count={3}
+                    variant="plain"
+                    className="mt-12 border-t border-ssf-border pt-6"
+                  />
+                ) : units.length > 0 && (
                   <dl className="mt-12 grid grid-cols-3 gap-4 border-t border-ssf-border pt-6">
                     <div>
                       <dt className="text-xs font-medium text-ssf-muted">Active units</dt>
@@ -270,10 +277,7 @@ export function HomePage() {
           )}
 
           {loading ? (
-            <div className="mt-6 space-y-3" aria-busy="true">
-              <div className="h-24 animate-pulse rounded-xl bg-ssf-skeleton/60" />
-              <div className="h-24 animate-pulse rounded-xl bg-ssf-skeleton/60" />
-            </div>
+            <UnitCardsSkeleton count={4} />
           ) : units.length === 0 ? (
             <div className="mt-6">
               <EmptyState

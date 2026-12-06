@@ -107,7 +107,35 @@
   }
 }
 
+@keyframes ssf-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@layer components {
+  .ssf-skeleton {
+    background-color: var(--color-ssf-skeleton);
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.65) 50%,
+      transparent 70%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: ssf-shimmer 1.6s ease-in-out infinite;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ssf-skeleton {
+    animation: none !important;
+    background-image: none;
+  }
   *,
   *::before,
   *::after {
