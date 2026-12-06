@@ -42,6 +42,10 @@
   body {
     overflow-x: hidden;
     background-color: #FFFFFF;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.28) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+    background-size: 32px 32px;
     color: var(--ssf-muted);
     line-height: 1.65;
   }
@@ -114,6 +118,7 @@
   }
   body {
     background: white !important;
+    background-image: none !important;
   }
   body::before {
     display: none !important;

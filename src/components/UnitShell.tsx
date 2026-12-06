@@ -104,8 +104,8 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-white pb-16">
-      <section className="border-b border-ssf-border bg-white">
+    <div className="min-h-screen pb-16">
+      <section className="border-b border-ssf-border">
         <HeroSurface>
         <div className="mx-auto max-w-6xl px-4 pt-10">
           <BandDivider className="mb-5 w-48" />

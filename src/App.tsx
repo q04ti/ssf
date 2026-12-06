@@ -68,7 +68,7 @@ export function App() {
     <BrowserRouter>
       <ScrollToTop />
       <AuthProvider>
-        <div className="relative flex min-h-screen flex-col bg-white text-ssf-muted">
+        <div className="relative flex min-h-screen flex-col text-ssf-muted">
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-ssf-green focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -139,7 +139,7 @@ export function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
-          <footer className="no-print mt-16 bg-white">
+          <footer className="no-print mt-16">
             <div className="mx-auto max-w-6xl px-4">
               <BandDivider />
             </div>

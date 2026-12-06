@@ -68,7 +68,7 @@ export function HomePage() {
   return (
     <main className="pb-20">
       {/* Platform Hero */}
-      <section className="bg-white">
+      <section>
         <HeroSurface>
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:pb-24 sm:pt-24">
           {loadError ? (

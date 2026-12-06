@@ -13,7 +13,7 @@ interface PageHeaderProps {
 /** Plain white page header: title, optional subtitle and actions. */
 export function PageHeader({ eyebrow, title, subtitle, actions, className = '' }: PageHeaderProps) {
   return (
-    <section className={`border-b border-ssf-border bg-white ${className}`}>
+    <section className={`border-b border-ssf-border ${className}`}>
       <HeroSurface>
       <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-10 pt-12 sm:pb-12 sm:pt-16 md:flex-row md:items-end md:justify-between">
         <div className="max-w-xl">
