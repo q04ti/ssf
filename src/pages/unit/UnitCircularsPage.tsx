@@ -1,6 +1,7 @@
 import { Paperclip, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { SectionHero } from '../../components/PageHeader';
 import { EmptyState, PageSkeleton } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
@@ -46,15 +47,12 @@ export function UnitCircularsPage() {
 
   return (
     <UnitShell unit={unit}>
-      <div className="flex flex-col gap-4 border-b border-ssf-divider pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="font-display text-[26px] font-bold text-ssf-ink">Circulars and Notices</h2>
-          <p className="mt-1 text-[15px] text-ssf-muted">
-            Every official notice in one searchable archive so nothing gets buried in chat threads.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
+      <SectionHero
+        variant="mosaic"
+        title="Circulars and Notices"
+        subtitle="Every official notice in one searchable archive so nothing gets buried in chat threads."
+        actions={
+        <div className="flex flex-wrap gap-3 rounded-[20px] bg-[#FFFCF6]/90 p-3 shadow-md">
           <div>
             <label htmlFor="circ-search" className={ui.label}>
               Keyword
@@ -92,7 +90,8 @@ export function UnitCircularsPage() {
             </select>
           </div>
         </div>
-      </div>
+        }
+      />
 
       {circulars.length === 0 ? (
         <div className="mt-8">
@@ -109,11 +108,11 @@ export function UnitCircularsPage() {
           />
         </div>
       ) : (
-        <div className={ui.dividerList}>
+        <div className="grid gap-4">
           {filtered.map((c) => (
-            <article key={c.id} className="py-6">
+            <article key={c.id} className={`${ui.panel} border-l-8 border-[#E9836B]`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
+                <span className="rounded-full bg-[#F9DDDA] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ssf-rust">
                   {c.category}
                 </span>
                 <span className="text-xs font-medium text-ssf-muted">{formatDate(c.published_at)}</span>

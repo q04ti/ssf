@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
-import { MotifCluster } from '../../components/Motifs';
+import { AuthShell } from '../../components/AuthShell';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -26,9 +26,8 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <main className="mx-auto max-w-md px-4 py-10 sm:py-14">
-      <MotifCluster className="mb-5" />
-      <div className={`${ui.panel} p-6 sm:p-8`}>
+    <AuthShell variant="orbs" heading="It happens" blurb="We will email you a link to set a new password.">
+      <div className={`${ui.panel} sm:!p-8`}>
         <h1 className="font-display text-2xl font-bold text-ssf-ink">Reset password</h1>
         <p className="mt-1.5 text-sm text-ssf-muted">
           Enter your email address and we will send you a password reset link.
@@ -76,6 +75,6 @@ export function ForgotPasswordPage() {
           </Link>
         </p>
       </div>
-    </main>
+    </AuthShell>
   );
 }

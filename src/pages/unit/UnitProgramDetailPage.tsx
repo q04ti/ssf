@@ -2,6 +2,7 @@ import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lu
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ErrorNotice, PageSkeleton } from '../../components/StateViews';
+import { ArchStack, Orb, SectionMarker, Sparkle } from '../../components/Motifs';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
@@ -134,7 +135,12 @@ export function UnitProgramDetailPage() {
 
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-8">
-          <article className={`${ui.panel} overflow-hidden`}>
+          <article className={`${ui.panel} overflow-hidden !p-0`}>
+            <div className="ssf-grain relative h-24 overflow-hidden bg-[#F7DC9B] sm:h-32" aria-hidden="true">
+              <ArchStack className="absolute -bottom-1 right-6 h-24 w-48 sm:h-32 sm:w-64" />
+              <Orb tone="peach" className="absolute -left-12 -top-16 h-48 w-48" />
+              <Sparkle className="absolute left-[45%] top-5 h-5 w-5" color="#9C3A22" />
+            </div>
             {program.image_url && (
               <div className="aspect-[16/9] w-full overflow-hidden border-b border-ssf-divider bg-ssf-subtle">
                 <img src={program.image_url} alt={program.title} className="h-full w-full object-cover" />
@@ -142,7 +148,7 @@ export function UnitProgramDetailPage() {
             )}
             <div className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-ssf-green">
+                <span className="rounded-full bg-[#FBE3D0] px-3 py-1 text-xs font-bold uppercase tracking-wider text-ssf-orange">
                   {program.category}
                 </span>
                 {seatsLeft !== null && (
@@ -157,7 +163,7 @@ export function UnitProgramDetailPage() {
                 {program.title}
               </h2>
 
-              <div className="mt-5 grid gap-3 border-y border-ssf-divider py-4 text-sm text-ssf-ink sm:grid-cols-3">
+              <div className="mt-5 grid gap-3 rounded-[20px] bg-[#FBE3D0] p-4 text-sm text-ssf-ink sm:grid-cols-3">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   <span>{formatDate(program.date)}</span>
@@ -222,7 +228,7 @@ export function UnitProgramDetailPage() {
 
           {program.photos && program.photos.length > 0 && (
             <section>
-              <h3 className="font-display text-lg font-bold text-ssf-ink">Event Photos</h3>
+              <h3 className="font-display flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><SectionMarker variant={2} />Event Photos</h3>
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 {program.photos.map((src, i) => (
                   <div key={i} className="aspect-[16/9] overflow-hidden rounded-[12px] border border-ssf-border bg-ssf-subtle">
@@ -240,7 +246,7 @@ export function UnitProgramDetailPage() {
         </div>
 
         <aside className="space-y-6 lg:col-span-4">
-          <section className={`${ui.panel} p-6`}>
+          <section className={ui.panelSage}>
             <div className="flex items-center gap-2">
               <QrCode className="h-5 w-5 text-ssf-green" aria-hidden="true" />
               <h3 className="font-display text-lg font-bold text-ssf-ink">Venue Check-In</h3>
@@ -251,15 +257,15 @@ export function UnitProgramDetailPage() {
             </p>
 
             {!user ? (
-              <div className="mt-4 rounded-[12px] border border-ssf-border bg-ssf-subtle p-3 text-xs text-ssf-muted">
+              <div className="mt-4 rounded-[16px] bg-white/70 p-3 text-xs text-ssf-muted">
                 Log in as an approved member of {unit.name} to submit a venue check-in code.
               </div>
             ) : !isApprovedMember ? (
-              <div className="mt-4 rounded-[12px] border border-ssf-border bg-ssf-subtle p-3 text-xs text-ssf-muted">
+              <div className="mt-4 rounded-[16px] bg-white/70 p-3 text-xs text-ssf-muted">
                 Only approved members of {unit.name} can submit a venue check-in code.
               </div>
             ) : program.user_attended ? (
-              <div className="mt-4 rounded-[12px] border border-ssf-border bg-ssf-subtle p-3 text-xs font-semibold text-ssf-green">
+              <div className="mt-4 rounded-[16px] bg-white/70 p-3 text-xs font-semibold text-ssf-green">
                 Attendance confirmed and points awarded.
               </div>
             ) : submission?.status === 'pending' ? (
@@ -293,13 +299,13 @@ export function UnitProgramDetailPage() {
             {checkInErr && <p role="alert" className="mt-2.5 text-xs font-medium text-ssf-danger">{checkInErr}</p>}
           </section>
 
-          <section className={`${ui.panel} p-6`}>
+          <section className={ui.panelBlush}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                 <h3 className="font-display text-lg font-bold text-ssf-ink">Who&apos;s Coming</h3>
               </div>
-              <span className="rounded-full border border-ssf-border bg-ssf-subtle px-2.5 py-0.5 text-xs font-bold tabular-nums text-ssf-green">
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold tabular-nums text-ssf-green">
                 {rsvpCount}
               </span>
             </div>
@@ -310,7 +316,7 @@ export function UnitProgramDetailPage() {
                 {attendees.map((a) => (
                   <span
                     key={a.user_id}
-                    className="rounded-full border border-ssf-border bg-ssf-card px-3 py-1 text-xs font-medium text-ssf-ink"
+                    className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-ssf-ink"
                   >
                     {a.first_name}
                   </span>

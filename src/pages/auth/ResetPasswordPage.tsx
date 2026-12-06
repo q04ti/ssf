@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { ui } from '../../lib/ui';
-import { MotifCluster } from '../../components/Motifs';
+import { AuthShell } from '../../components/AuthShell';
 
 export function ResetPasswordPage() {
   const { refreshAuth } = useAuth();
@@ -109,9 +109,8 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <main className="mx-auto max-w-md px-4 py-10 sm:py-14">
-      <MotifCluster className="mb-5" />
-      <div className={`${ui.panel} p-6 sm:p-8`}>
+    <AuthShell variant="arches" heading="A fresh start" blurb="Choose a new password to get back in.">
+      <div className={`${ui.panel} sm:!p-8`}>
         <h1 className="font-display text-2xl font-bold text-ssf-ink">Set new password</h1>
         <p className="mt-1.5 text-sm text-ssf-muted">
           Choose a new password for your SSF Unit Hub account.
@@ -199,6 +198,6 @@ export function ResetPasswordPage() {
           </Link>
         </p>
       </div>
-    </main>
+    </AuthShell>
   );
 }

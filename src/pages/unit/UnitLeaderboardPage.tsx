@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
+import { Sparkle } from '../../components/Motifs';
+import { SectionHero } from '../../components/PageHeader';
 import { EmptyState, PageSkeleton } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
@@ -25,18 +27,17 @@ export function UnitLeaderboardPage() {
 
   return (
     <UnitShell unit={unit}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-display text-[26px] font-bold text-ssf-ink">{unit.name} Leaderboard</h2>
-          <p className="mt-1 text-[15px] text-ssf-muted">Points are verified and logged by unit admins only.</p>
-        </div>
-
-        <div className="inline-flex rounded-[12px] border border-ssf-border bg-ssf-card p-1">
+      <SectionHero
+        variant="sun"
+        title={`${unit.name} Leaderboard`}
+        subtitle="Points are verified and logged by unit admins only."
+        actions={
+        <div className="inline-flex rounded-[18px] bg-[#FFFCF6]/90 p-1 shadow-md">
           <button
             type="button"
             onClick={() => setScope('month')}
-            className={`min-h-[38px] rounded-[8px] px-4 py-1.5 text-xs font-semibold transition-colors ${
-              scope === 'month' ? 'bg-ssf-green text-white' : 'text-ssf-muted hover:text-ssf-ink'
+            className={`min-h-[38px] rounded-[14px] px-4 py-1.5 text-xs font-semibold transition-colors ${
+              scope === 'month' ? 'bg-ssf-orange text-white' : 'text-ssf-muted hover:text-ssf-ink'
             }`}
           >
             This Month
@@ -44,14 +45,15 @@ export function UnitLeaderboardPage() {
           <button
             type="button"
             onClick={() => setScope('all')}
-            className={`min-h-[38px] rounded-[8px] px-4 py-1.5 text-xs font-semibold transition-colors ${
-              scope === 'all' ? 'bg-ssf-green text-white' : 'text-ssf-muted hover:text-ssf-ink'
+            className={`min-h-[38px] rounded-[14px] px-4 py-1.5 text-xs font-semibold transition-colors ${
+              scope === 'all' ? 'bg-ssf-orange text-white' : 'text-ssf-muted hover:text-ssf-ink'
             }`}
           >
             All Time
           </button>
         </div>
-      </div>
+        }
+      />
 
       {entries.length === 0 ? (
         <div className="mt-6">
@@ -61,9 +63,30 @@ export function UnitLeaderboardPage() {
           />
         </div>
       ) : (
-        <div className={`mt-6 overflow-x-auto ${ui.panel}`}>
+        <>
+        <ol className="grid gap-4 sm:grid-cols-3" aria-label="Top three">
+          {entries.slice(0, 3).map((entry, i) => {
+            const tones = [
+              'bg-gradient-to-br from-[#F7DC9B] to-[#E3A53B] sm:order-2 sm:-mt-4',
+              'bg-gradient-to-br from-[#E3EDDD] to-[#BFD6BE] sm:order-1',
+              'bg-gradient-to-br from-[#FBE3D0] to-[#F3B9A4] sm:order-3',
+            ];
+            return (
+              <li
+                key={entry.user_id}
+                className={`ssf-grain relative overflow-hidden rounded-[28px] p-6 shadow-[0_14px_30px_-16px_rgba(122,74,12,0.45)] ${tones[i]}`}
+              >
+                <Sparkle className="pointer-events-none absolute right-4 top-4 h-5 w-5" color={i === 0 ? '#9C3A22' : '#FFFCF6'} />
+                <p className="font-display text-5xl font-extrabold text-ssf-ink">#{entry.rank}</p>
+                <p className="mt-2 break-words text-lg font-bold text-ssf-ink">{entry.display_name}</p>
+                <p className="font-display mt-1 text-2xl font-bold tabular-nums text-ssf-ink">{entry.points} pts</p>
+              </li>
+            );
+          })}
+        </ol>
+        <div className={`mt-6 overflow-x-auto ${ui.panel} !p-2`}>
           <table className="w-full text-left">
-            <thead className="border-b border-ssf-divider bg-ssf-card text-xs font-bold uppercase tracking-wider text-ssf-muted">
+            <thead className="bg-[#FBEBD8] text-xs font-bold uppercase tracking-wider text-ssf-ink/80 [&_th:first-child]:rounded-l-[14px] [&_th:last-child]:rounded-r-[14px]">
               <tr>
                 <th className="px-5 py-3.5">Rank</th>
                 <th className="px-4 py-3.5">Member</th>
@@ -71,9 +94,9 @@ export function UnitLeaderboardPage() {
                 <th className="px-5 py-3.5 text-right">Points</th>
               </tr>
             </thead>
-            <tbody className={ui.dividerList}>
+            <tbody className="[&>tr:nth-child(even)]:bg-[#FBEBD8]/50">
               {entries.map((entry) => (
-                <tr key={entry.user_id} className="transition-colors hover:bg-ssf-subtle">
+                <tr key={entry.user_id} className="transition-colors hover:bg-[#FBE3D0]">
                   <td className="px-5 py-4 align-top">
                     <span
                       className={`font-display tabular-nums ${
@@ -124,6 +147,7 @@ export function UnitLeaderboardPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </UnitShell>
   );

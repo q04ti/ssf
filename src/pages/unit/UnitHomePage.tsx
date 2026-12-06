@@ -2,6 +2,7 @@ import { Calendar, FileText, MapPin, Megaphone, Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
+import { Orb, SectionMarker, MosaicDissolve } from '../../components/Motifs';
 import { EmptyState, ErrorNotice, PageSkeleton } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
@@ -118,17 +119,18 @@ export function UnitHomePage() {
         {/* Main column */}
         <div className="space-y-10 lg:col-span-8">
           {memberOfMonth && (
-            <div className={`${ui.panel} p-6`}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="ssf-grain relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#F7DC9B] to-[#F3B9A4] p-6 shadow-[0_14px_30px_-16px_rgba(122,74,12,0.45)] sm:p-8">
+              <Orb tone="peach" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56" />
+              <div className="relative flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-ssf-green">
+                  <p className="text-xs font-bold uppercase tracking-wider text-ssf-rust">
                     Member of the Month
                   </p>
-                  <p className="mt-1 break-words text-xl font-extrabold text-ssf-ink">
+                  <p className="font-display mt-1 break-words text-3xl font-extrabold text-ssf-ink">
                     {memberOfMonth.display_name}
                   </p>
-                  <p className="mt-0.5 text-sm text-ssf-muted">
-                    <span className="font-semibold tabular-nums text-ssf-green">{memberOfMonth.points} pts</span> this
+                  <p className="mt-0.5 text-sm text-ssf-ink/85">
+                    <span className="font-semibold tabular-nums text-ssf-ink">{memberOfMonth.points} pts</span> this
                     month across {memberOfMonth.programs_attended} attended programs
                   </p>
                 </div>
@@ -138,9 +140,9 @@ export function UnitHomePage() {
           )}
 
           {/* Upcoming Programs */}
-          <section>
+          <section className={ui.panelPeach}>
             <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
-              <h2 className="font-display text-xl font-bold text-ssf-ink">Upcoming Programs</h2>
+              <h2 className="font-display flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><SectionMarker variant={0} />Upcoming Programs</h2>
               <Link
                 to={`/u/${unit.slug}/programs`}
                 className="text-xs font-semibold text-ssf-green hover:underline"
@@ -149,14 +151,17 @@ export function UnitHomePage() {
               </Link>
             </div>
             {upcomingPrograms.length === 0 ? (
-              <p className="mt-4 text-sm text-ssf-muted">No upcoming programs posted yet.</p>
+              <div className="rounded-[18px] bg-white/60 px-4 py-8 text-center">
+                <MosaicDissolve className="mx-auto mb-3 h-12 w-20" />
+                <p className="text-sm font-medium text-ssf-ink">No upcoming programs posted yet.</p>
+              </div>
             ) : (
               <div className={ui.dividerList}>
                 {upcomingPrograms.map((p) => (
                   <Link
                     key={p.id}
                     to={`/u/${unit.slug}/programs/${p.id}`}
-                    className="flex flex-col justify-between gap-3 py-4 transition-colors hover:bg-ssf-subtle sm:flex-row sm:items-center sm:px-2"
+                    className={`${ui.row} flex flex-col justify-between gap-3 transition hover:bg-white hover:shadow-md sm:flex-row sm:items-center`}
                   >
                     <div className="min-w-0">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
@@ -190,6 +195,7 @@ export function UnitHomePage() {
           {/* Unit Feed / Timeline */}
           <section>
             <h2 className={`font-display text-xl font-bold text-ssf-ink ${ui.sectionHeader}`}>
+              <SectionMarker variant={2} />
               Unit Feed and Timeline
             </h2>
             {feedItems.length === 0 ? (
@@ -200,12 +206,12 @@ export function UnitHomePage() {
                 />
               </div>
             ) : (
-              <div className={ui.dividerList}>
+              <div className="grid gap-4">
                 {feedItems.map((item) => {
                   const Icon =
                     item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
                   return (
-                    <article key={item.id} className="py-6">
+                    <article key={item.id} className={`${ui.panel} border-l-8 border-[#9DC3A2]`}>
                       {item.imageUrl && (
                         <div className="mb-4 aspect-[16/9] overflow-hidden rounded-[12px] border border-ssf-border bg-ssf-subtle">
                           <img
@@ -245,9 +251,9 @@ export function UnitHomePage() {
 
         {/* Sidebar */}
         <aside className="space-y-8 lg:col-span-4">
-          <section className={`${ui.panel} p-6`}>
+          <section className={ui.panelSage}>
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-ssf-ink">Monthly Top 5</h2>
+              <h2 className="font-display flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><SectionMarker variant={1} />Monthly Top 5</h2>
               <Link
                 to={`/u/${unit.slug}/leaderboard`}
                 className="text-xs font-semibold text-ssf-green hover:underline"
@@ -257,7 +263,7 @@ export function UnitHomePage() {
             </div>
             <div className={`mt-4 ${ui.dividerList}`}>
               {leaderboard.slice(0, 5).map((entry) => (
-                <div key={entry.user_id} className="flex items-center justify-between py-3">
+                <div key={entry.user_id} className={`${ui.row} flex items-center justify-between`}>
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={`font-display w-7 shrink-0 tabular-nums ${
@@ -279,13 +285,13 @@ export function UnitHomePage() {
                 </div>
               ))}
               {leaderboard.length === 0 && (
-                <p className="py-3 text-sm text-ssf-muted">No points recorded this month yet.</p>
+                <p className="rounded-[16px] bg-white/60 px-4 py-4 text-sm text-ssf-ink/80">No points recorded this month yet.</p>
               )}
             </div>
           </section>
 
-          <section className="border-t border-ssf-divider pt-6">
-            <h2 className="font-display text-lg font-bold text-ssf-ink">About {unit.name}</h2>
+          <section className={ui.panel}>
+            <h2 className="font-display flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><SectionMarker variant={3} />About {unit.name}</h2>
             <p className="mt-2.5 break-words text-[15px] leading-relaxed text-ssf-muted">{unit.description}</p>
             <div className="mt-4 space-y-1.5 text-xs text-ssf-muted">
               <p>
@@ -309,9 +315,10 @@ export function UnitHomePage() {
             </div>
           </section>
 
-          <section className="border-t border-ssf-divider pt-6">
-            <h2 className="font-display text-base font-bold text-ssf-ink">How Points Work</h2>
-            <ul className="mt-3 space-y-2 text-xs text-ssf-muted">
+          <section className={`relative overflow-hidden ${ui.panelAmber}`}>
+            <Orb tone="amber" className="pointer-events-none absolute -right-14 -top-14 h-40 w-40" />
+            <h2 className="font-display relative flex items-center gap-2.5 text-base font-bold text-ssf-ink"><SectionMarker variant={0} />How Points Work</h2>
+            <ul className="relative mt-3 space-y-2 text-xs text-ssf-ink/85">
               <li className="flex justify-between">
                 <span>Attend a program</span>
                 <strong className="tabular-nums text-ssf-ink">+10 pts</strong>
@@ -329,7 +336,7 @@ export function UnitHomePage() {
                 <strong className="tabular-nums text-ssf-ink">+30 pts</strong>
               </li>
             </ul>
-            <p className="mt-3 text-[11px] leading-relaxed text-ssf-muted">
+            <p className="relative mt-3 text-[11px] leading-relaxed text-ssf-ink/85">
               Reach 150 points for a Silver certificate or 300 points for Gold priority seats and certificate.
             </p>
           </section>

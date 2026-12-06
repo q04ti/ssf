@@ -1,6 +1,8 @@
 import { Calendar, Clock, MapPin, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { SectionHero } from '../../components/PageHeader';
+import { ui } from '../../lib/ui';
 import { EmptyState, PageSkeleton } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
@@ -31,28 +33,27 @@ export function UnitProgramsPage() {
 
   return (
     <UnitShell unit={unit}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ssf-divider pb-6">
-        <div>
-          <h2 className="font-display text-[26px] font-bold text-ssf-ink">Programs and Events</h2>
-          <p className="mt-1 text-[15px] text-ssf-muted">
-            RSVP with one tap to reserve your seat and earn 5 bonus points when you attend.
-          </p>
-        </div>
-        <div className="inline-flex rounded-[12px] border border-ssf-border bg-ssf-card p-1">
+      <SectionHero
+        variant="arches"
+        title="Programs and Events"
+        subtitle="RSVP with one tap to reserve your seat and earn 5 bonus points when you attend."
+        actions={
+        <div className="inline-flex rounded-[18px] bg-[#FFFCF6]/90 p-1 shadow-md">
           {(['upcoming', 'past', 'all'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`min-h-[38px] rounded-[8px] px-4 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                filter === tab ? 'bg-ssf-green text-white' : 'text-ssf-muted hover:text-ssf-ink'
+              className={`min-h-[38px] rounded-[14px] px-4 py-1.5 text-xs font-semibold capitalize transition-colors ${
+                filter === tab ? 'bg-ssf-orange text-white' : 'text-ssf-muted hover:text-ssf-ink'
               }`}
             >
               {tab}
             </button>
           ))}
         </div>
-      </div>
+        }
+      />
 
       {visible.length === 0 ? (
         <div className="mt-6">
@@ -62,7 +63,7 @@ export function UnitProgramsPage() {
           />
         </div>
       ) : (
-        <div className="divide-y divide-ssf-divider">
+        <div className="grid gap-4">
           {visible.map((p) => {
             const rsvps = p.rsvp_count ?? 0;
             const seatsLeft = p.max_seats !== null ? Math.max(0, p.max_seats - rsvps) : null;
@@ -71,11 +72,11 @@ export function UnitProgramsPage() {
               <Link
                 key={p.id}
                 to={`/u/${unit.slug}/programs/${p.id}`}
-                className="flex flex-col justify-between gap-4 py-6 transition-colors hover:bg-ssf-subtle sm:flex-row sm:items-center sm:px-3"
+                className={`${ui.panel} group relative flex flex-col justify-between gap-4 overflow-hidden border-l-8 border-ssf-amber transition hover:-translate-y-0.5 hover:shadow-xl sm:flex-row sm:items-center`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
+                    <span className="rounded-full bg-[#FBE3D0] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ssf-orange">
                       {p.category}
                     </span>
                     {seatsLeft !== null && (
@@ -107,7 +108,7 @@ export function UnitProgramsPage() {
                     <Users className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                     {rsvps} RSVP{rsvps === 1 ? '' : 's'}
                   </span>
-                  <span className="text-ssf-green">
+                  <span className="rounded-full bg-ssf-green px-3 py-1 text-white">
                     {p.user_rsvp_status === 'going' ? 'Going' : 'View and RSVP'}
                   </span>
                 </div>

@@ -18,6 +18,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
 import { EmptyState, PageSkeleton } from '../../components/StateViews';
+import { Sparkle, SectionMarker } from '../../components/Motifs';
+import { SectionHero } from '../../components/PageHeader';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
@@ -369,22 +371,23 @@ export function UnitAdminPage() {
     <UnitShell unit={unit}>
       <div className="space-y-8">
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-display text-[26px] font-bold text-ssf-ink">Unit Admin Dashboard</h2>
-              <p className="text-xs text-ssf-muted">Committee controls scoped strictly to {unit.name}.</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setTab('programs')}
-              className={`${ui.btnPrimary} text-xs`}
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Create Program
-            </button>
-          </div>
+          <SectionHero
+            variant="arches"
+            title="Unit Admin Dashboard"
+            subtitle={`Committee controls scoped strictly to ${unit.name}.`}
+            actions={
+              <button
+                type="button"
+                onClick={() => setTab('programs')}
+                className={`${ui.btnPrimary} text-xs`}
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Create Program
+              </button>
+            }
+          />
 
-          <div role="tablist" aria-label="Unit admin sections" className="-mx-4 flex gap-5 overflow-x-auto border-b border-ssf-divider px-4">
+          <div role="tablist" aria-label="Unit admin sections" className="flex gap-2 overflow-x-auto rounded-[22px] bg-[#FBEBC0] p-2">
             {tabs.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -395,10 +398,10 @@ export function UnitAdminPage() {
                   aria-selected={active}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-b-2 px-1 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[16px] px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                     active
-                      ? 'border-ssf-green font-bold text-ssf-green'
-                      : 'border-transparent text-ssf-muted hover:text-ssf-ink'
+                      ? 'bg-ssf-orange font-bold text-white shadow-md'
+                      : 'text-ssf-ink hover:bg-white/70'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -410,12 +413,12 @@ export function UnitAdminPage() {
         </div>
 
         {feedback && (
-          <div role="status" className="rounded-[12px] border border-ssf-border bg-ssf-subtle px-4 py-3 text-sm font-medium text-ssf-green">
+          <div role="status" className="rounded-[18px] bg-[#E3EDDD] px-4 py-3 text-sm font-medium text-ssf-green">
             {feedback}
           </div>
         )}
         {errMsg && (
-          <div role="alert" className="rounded-[12px] border border-ssf-danger-border bg-ssf-card px-4 py-3 text-sm font-medium text-ssf-danger">
+          <div role="alert" className="rounded-[18px] bg-ssf-danger-bg px-4 py-3 text-sm font-medium text-ssf-danger">
             {errMsg}
           </div>
         )}
@@ -423,22 +426,23 @@ export function UnitAdminPage() {
         {/* OVERVIEW TAB */}
         {tab === 'overview' && (
           <div className="space-y-8">
-            <dl className="grid grid-cols-2 gap-6 border-b border-ssf-divider pb-8 sm:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {[
                 { label: 'Approved Members', value: approvedMembers.length },
                 { label: 'Programs This Month', value: programsThisMonth },
                 { label: 'Total Points Awarded', value: unit.total_points },
                 { label: 'Total Program RSVPs', value: totalRsvps },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <dd className="font-display text-3xl font-bold tabular-nums text-ssf-green">{stat.value}</dd>
+              ].map((stat, i) => (
+                <div key={stat.label} className={`ssf-grain relative overflow-hidden rounded-[24px] p-5 ${['bg-[#E3EDDD]','bg-[#FBE3D0]','bg-[#FBEBC0]','bg-[#F9DDDA]'][i % 4]}`}>
+                  <Sparkle className="pointer-events-none absolute right-3 top-3 h-4 w-4" color={['#1F5A43','#C8561C','#9C3A22','#E3A53B'][i % 4]} />
+                  <dd className="font-display text-4xl font-bold tabular-nums text-ssf-ink">{stat.value}</dd>
                   <dt className="mt-1 text-xs font-medium text-ssf-muted">{stat.label}</dt>
                 </div>
               ))}
             </dl>
 
-            <form onSubmit={handleCreateUpdate} className={`${ui.panel} p-6`}>
-              <h3 className="font-display text-lg font-bold text-ssf-ink">Post Unit Update or Shoutout</h3>
+            <form onSubmit={handleCreateUpdate} className={ui.panelSage}>
+              <h3 className="font-display flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><SectionMarker variant={3} />Post Unit Update or Shoutout</h3>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="upd-title" className={ui.label}>
@@ -496,7 +500,7 @@ export function UnitAdminPage() {
         {tab === 'programs' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-8 lg:col-span-5">
-              <form onSubmit={handleSaveProgram} className={`${ui.panel} p-6`}>
+              <form onSubmit={handleSaveProgram} className={ui.panelPeach}>
                 <h3 className="font-display flex items-center gap-1.5 text-lg font-bold text-ssf-ink">
                   <Plus className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   {editingProgId ? 'Edit Program' : 'Create Program'}
@@ -645,7 +649,7 @@ export function UnitAdminPage() {
                     />
                   </div>
                 ) : (
-                  <div className={`mt-3 ${ui.dividerList} border-y border-ssf-divider`}>
+                  <div className={`mt-3 ${ui.dividerList}`}>
                     {programs.map((p) => (
                       <div key={p.id} className="py-4">
                         <div className="flex items-start justify-between gap-2">
@@ -832,7 +836,7 @@ export function UnitAdminPage() {
         {/* CIRCULARS TAB */}
         {tab === 'circulars' && (
           <div className="grid gap-8 lg:grid-cols-12">
-            <form onSubmit={handleCreateCircular} className={`${ui.panel} space-y-4 p-6 lg:col-span-5`}>
+            <form onSubmit={handleCreateCircular} className={`${ui.panelBlush} space-y-4 lg:col-span-5`}>
               <h3 className="font-display text-lg font-bold text-ssf-ink">Publish Circular or Notice</h3>
               <div>
                 <label htmlFor="circ-title" className={ui.label}>
@@ -887,7 +891,7 @@ export function UnitAdminPage() {
                   description="Use the form on the left to publish an official circular or notice for your unit."
                 />
               ) : (
-                <div className={`${ui.dividerList} border-y border-ssf-divider`}>
+                <div className={`${ui.dividerList}`}>
                   {circulars.map((c) => (
                     <div key={c.id} className="flex items-start justify-between gap-3 py-5">
                       <div className="min-w-0">
@@ -921,7 +925,7 @@ export function UnitAdminPage() {
         {tab === 'members' && (
           <div className="space-y-8">
             {pendingMembers.length > 0 && (
-              <section className="rounded-[16px] border border-ssf-amber-border bg-ssf-amber-bg p-6">
+              <section className={ui.panelAmber}>
                 <h3 className="font-display text-lg font-bold text-ssf-amber-text">
                   Pending Join Requests ({pendingMembers.length})
                 </h3>
@@ -1025,7 +1029,7 @@ export function UnitAdminPage() {
         {/* POINTS & LOG TAB */}
         {tab === 'points' && (
           <div className="grid gap-8 lg:grid-cols-12">
-            <form onSubmit={handleAwardPoints} className={`${ui.panel} space-y-4 p-6 lg:col-span-5`}>
+            <form onSubmit={handleAwardPoints} className={`${ui.panelAmber} space-y-4 lg:col-span-5`}>
               <h3 className="font-display text-lg font-bold text-ssf-ink">Award Points (Admin Only)</h3>
               <div className="flex flex-wrap gap-2">
                 <button

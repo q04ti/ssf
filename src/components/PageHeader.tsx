@@ -45,3 +45,26 @@ export function PageHeader({
     </section>
   );
 }
+
+/** Rounded colour-block hero used inside unit pages (the unit banner already holds the h1). */
+export function SectionHero({
+  title,
+  subtitle,
+  actions,
+  variant = 'sun',
+}: Omit<PageHeaderProps, 'eyebrow' | 'className'>) {
+  return (
+    <div className={`ssf-grain relative mb-8 overflow-hidden rounded-[28px] ${BG[variant]}`}>
+      <div aria-hidden="true" className="absolute inset-0">
+        <BannerArt variant={variant} />
+      </div>
+      <div className="relative flex flex-col gap-4 px-5 py-8 sm:px-8 sm:py-10 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-xl rounded-[20px] bg-[#FFFCF6]/70 px-4 py-3 backdrop-blur-sm sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+          <h2 className="font-display break-words text-2xl font-bold text-ssf-ink sm:text-4xl">{title}</h2>
+          {subtitle && <p className="mt-2 text-sm leading-relaxed text-ssf-ink/80 sm:text-[15px]">{subtitle}</p>}
+        </div>
+        {actions && <div className="relative flex flex-wrap items-end gap-3">{actions}</div>}
+      </div>
+    </div>
+  );
+}

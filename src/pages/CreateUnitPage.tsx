@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader';
 import { CheckCircle2, RefreshCw } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -84,23 +85,22 @@ export function CreateUnitPage() {
   };
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <div className={`${ui.panel} p-6 sm:p-9`}>
-        <h1 className="font-display text-[28px] font-bold text-ssf-ink">
-          {editingRejected ? `Edit and Resubmit: ${editingRejected.name}` : 'Create a Unit'}
-        </h1>
-        <p className="mt-1.5 text-[15px] text-ssf-muted">
-          Launch an independent hub for your unit. District and Division act as search tags only while your unit
-          committee stays autonomous.
-        </p>
-
+    <main>
+      <PageHeader
+        variant="mosaic"
+        eyebrow="New unit hub"
+        title={editingRejected ? `Edit and Resubmit: ${editingRejected.name}` : 'Create a Unit'}
+        subtitle="Launch an independent hub for your unit. District and Division act as search tags only while your unit committee stays autonomous."
+      />
+      <div className="mx-auto -mt-8 max-w-2xl px-4 pb-12">
+      <div className={`${ui.panel} relative sm:!p-9`}>
         {rejectedUnits.length > 0 && !editingRejected && (
-          <div className="mt-6 space-y-2 rounded-[12px] border border-ssf-amber-border bg-ssf-card p-4">
+          <div className="mt-6 space-y-2 rounded-[20px] bg-[#FBEBC0] p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-ssf-amber-text">Rejected Unit Requests</p>
             {rejectedUnits.map((ru) => (
               <div
                 key={ru.id}
-                className="flex flex-wrap items-center justify-between gap-2 border-t border-ssf-divider pt-3"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-white/60 p-3"
               >
                 <div>
                   <p className="text-sm font-bold text-ssf-ink">{ru.name}</p>
@@ -116,7 +116,7 @@ export function CreateUnitPage() {
         )}
 
         {hasUnit && !submittedUnit && !editingRejected && activeUnit ? (
-          <div className="mt-6 rounded-[12px] border border-ssf-border bg-ssf-subtle p-6">
+          <div className="mt-6 rounded-[20px] bg-[#E3EDDD] p-6">
             <h2 className="font-display text-lg font-bold text-ssf-ink">
               You already belong to {activeUnit.name}
             </h2>
@@ -136,7 +136,7 @@ export function CreateUnitPage() {
             </div>
           </div>
         ) : submittedUnit ? (
-          <div className="mt-6 rounded-[12px] border border-ssf-border bg-ssf-subtle p-6 text-center">
+          <div className="mt-6 rounded-[20px] bg-[#E3EDDD] p-6 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-ssf-green" aria-hidden="true" />
             {submittedUnit.status === 'approved' ? (
               <>
@@ -310,6 +310,7 @@ export function CreateUnitPage() {
             </button>
           </form>
         )}
+      </div>
       </div>
     </main>
   );

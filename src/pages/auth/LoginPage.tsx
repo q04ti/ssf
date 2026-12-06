@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
-import { MotifCluster } from '../../components/Motifs';
+import { AuthShell } from '../../components/AuthShell';
 
 export function LoginPage() {
   const { signIn } = useAuth();
@@ -54,9 +54,8 @@ export function LoginPage() {
   };
 
   return (
-    <main className="mx-auto max-w-md px-4 py-10 sm:py-14">
-      <MotifCluster className="mb-5" />
-      <div className={`${ui.panel} p-6 sm:p-8`}>
+    <AuthShell variant="ribbon" heading="Welcome back" blurb="Pick up where your unit left off.">
+      <div className={`${ui.panel} sm:!p-8`}>
         <h1 className="font-display text-2xl font-bold text-ssf-ink">Log in</h1>
         <p className="mt-1.5 text-sm text-ssf-muted">
           Sign in to RSVP for unit programs, track your points, or manage your unit.
@@ -140,6 +139,6 @@ export function LoginPage() {
           </p>
         </div>
       </div>
-    </main>
+    </AuthShell>
   );
 }

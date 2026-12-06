@@ -27,7 +27,7 @@ export const ui = {
   sectionHeader: 'flex items-center gap-2.5 pb-3',
   /** Tinted row used inside lists instead of thin dividers. */
   row: 'rounded-[16px] bg-white/60 px-4 py-3',
-  dividerList: 'space-y-2.5',
+  dividerList: 'space-y-2.5 [&>*]:rounded-[16px] [&>*]:bg-white/60 [&>*]:px-4',
   chip: 'inline-flex items-center gap-1 rounded-full bg-[#FFFCF6]/80 px-3 py-1 text-xs font-semibold text-ssf-ink ring-1 ring-inset ring-[#E3A53B]/50',
   eyebrow: 'text-xs font-bold uppercase tracking-[0.14em] text-ssf-orange',
 } as const;

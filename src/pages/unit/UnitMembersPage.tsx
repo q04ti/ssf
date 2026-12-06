@@ -2,11 +2,11 @@ import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
+import { SectionHero } from '../../components/PageHeader';
 import { EmptyState, PageSkeleton } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
-import { ui } from '../../lib/ui';
 import type { PublicUnitMember } from '../../types';
 
 export function UnitMembersPage() {
@@ -25,18 +25,17 @@ export function UnitMembersPage() {
 
   return (
     <UnitShell unit={unit}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ssf-divider pb-6">
-        <div>
-          <h2 className="font-display text-[26px] font-bold text-ssf-ink">Unit Members</h2>
-          <p className="mt-1 text-[15px] text-ssf-muted">
-            First names, levels, and badges only. Phone numbers and emails are always kept private.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-ssf-border bg-ssf-subtle px-3.5 py-1.5 text-xs font-semibold text-ssf-green">
+      <SectionHero
+        variant="daisy"
+        title="Unit Members"
+        subtitle="First names, levels, and badges only. Phone numbers and emails are always kept private."
+        actions={
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFCF6]/90 px-3.5 py-1.5 text-xs font-semibold text-ssf-green shadow-md">
           <ShieldCheck className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
           Privacy Protected
         </span>
-      </div>
+        }
+      />
 
       {members.length === 0 ? (
         <div className="mt-6">
@@ -46,9 +45,9 @@ export function UnitMembersPage() {
           />
         </div>
       ) : (
-        <div className={ui.dividerList}>
-          {members.map((m) => (
-            <div key={m.user_id} className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {members.map((m, idx) => (
+            <div key={m.user_id} className={`flex flex-col justify-between gap-2 sm:flex-row sm:items-center ${["bg-[#E3EDDD]","bg-[#FBE3D0]","bg-[#FBEBC0]","bg-[#F9DDDA]"][idx % 4]} rounded-[20px] p-4`}>
               <div className="flex items-center gap-3">
                 <p className="text-base font-bold text-ssf-ink">{m.first_name}</p>
                 <LevelBadge level={m.level} />

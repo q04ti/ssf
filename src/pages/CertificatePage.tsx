@@ -1,3 +1,4 @@
+import { ArchStack, Orb, Sparkle } from '../components/Motifs';
 import { Award, Printer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -65,7 +66,14 @@ export function CertificatePage() {
         </button>
       </div>
 
-      <div className="rounded-[16px] border-8 border-double border-ssf-green bg-ssf-card p-8 text-center sm:p-14">
+      <div className="relative overflow-hidden rounded-[16px] border-8 border-double border-ssf-green bg-ssf-card p-8 text-center sm:p-14">
+        <div aria-hidden="true" className="no-print pointer-events-none absolute inset-0">
+          <Orb tone="peach" className="absolute -left-20 -top-20 h-64 w-64" />
+          <Orb tone="green" className="absolute -bottom-24 -right-20 h-72 w-72 opacity-80" />
+          <ArchStack className="absolute -bottom-1 left-6 h-16 w-32 sm:h-24 sm:w-48" />
+          <Sparkle className="absolute right-10 top-10 h-6 w-6" />
+        </div>
+        <div className="relative">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[16px] bg-ssf-green text-white">
           <Award className="h-8 w-8" aria-hidden="true" />
         </div>
@@ -97,6 +105,7 @@ export function CertificatePage() {
             </p>
             <p>Date Issued</p>
           </div>
+        </div>
         </div>
       </div>
     </main>

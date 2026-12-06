@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
-import { MotifCluster } from '../../components/Motifs';
+import { AuthShell } from '../../components/AuthShell';
 
 export function SignupPage() {
   const { signUp } = useAuth();
@@ -57,9 +57,8 @@ export function SignupPage() {
   };
 
   return (
-    <main className="mx-auto max-w-md px-4 py-10 sm:py-14">
-      <MotifCluster className="mb-5" />
-      <div className={`${ui.panel} p-6 sm:p-8`}>
+    <AuthShell variant="daisy" heading="Find your unit" blurb="Create an account to join programs and earn points.">
+      <div className={`${ui.panel} sm:!p-8`}>
         <h1 className="font-display text-2xl font-bold text-ssf-ink">Create your account</h1>
         <p className="mt-1.5 text-sm text-ssf-muted">
           Join your local SSF unit or register a new unit hub for your committee.
@@ -185,6 +184,6 @@ export function SignupPage() {
           </Link>
         </p>
       </div>
-    </main>
+    </AuthShell>
   );
 }

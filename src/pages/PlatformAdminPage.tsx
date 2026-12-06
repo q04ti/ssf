@@ -1,3 +1,5 @@
+import { Orb, SectionMarker } from '../components/Motifs';
+import { PageHeader } from '../components/PageHeader';
 import { Ban, CheckCircle2, RefreshCw, Shield, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -45,31 +47,28 @@ export function PlatformAdminPage() {
   const pendingUnits = units.filter((u) => u.status === 'pending');
 
   return (
-    <main className="mx-auto max-w-6xl space-y-10 px-4 py-10">
-      <div className={`flex items-center gap-3 ${ui.sectionHeader} pb-6`}>
-        <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-ssf-green text-white">
-          <Shield className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <div>
-          <h1 className="font-display text-[28px] font-bold text-ssf-ink">Platform Admin</h1>
-          <p className="text-sm text-ssf-muted">
-            Approve new unit creations or suspend spam units. Units remain autonomous for their own programs and
-            circulars.
-          </p>
-        </div>
-      </div>
+    <main>
+      <PageHeader
+        variant="orbs"
+        eyebrow="Platform"
+        title={<span className="inline-flex items-center gap-3"><Shield className="h-8 w-8 text-ssf-green" aria-hidden="true" />Platform Admin</span>}
+        subtitle="Approve new unit creations or suspend spam units. Units remain autonomous for their own programs and circulars."
+      />
+      <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
 
       {error && <ErrorNotice message={error} onRetry={() => void loadUnits()} />}
 
       {message && (
-        <div role="status" className="rounded-[12px] border border-ssf-border bg-ssf-subtle px-4 py-3 text-sm font-medium text-ssf-green">
+        <div role="status" className="rounded-[18px] bg-[#E3EDDD] px-4 py-3 text-sm font-medium text-ssf-green">
           {message}
         </div>
       )}
 
       {/* Pending Approvals */}
-      <section className={`${ui.panel} p-6`}>
-        <h2 className="font-display text-xl font-bold text-ssf-ink">
+      <section className={`relative overflow-hidden ${ui.panelAmber}`}>
+        <Orb tone="amber" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48" />
+        <h2 className="font-display relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
+          <SectionMarker variant={0} />
           Pending Unit Approvals ({pendingUnits.length})
         </h2>
         {pendingUnits.length === 0 ? (
@@ -77,7 +76,7 @@ export function PlatformAdminPage() {
         ) : (
           <div className={`mt-4 ${ui.dividerList}`}>
             {pendingUnits.map((u) => (
-              <div key={u.id} className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-start">
+              <div key={u.id} className={`${ui.row} flex flex-col justify-between gap-4 sm:flex-row sm:items-start`}>
                 <div>
                   <h3 className="text-base font-bold text-ssf-ink">{u.name}</h3>
                   <p className="text-xs text-ssf-muted">
@@ -124,13 +123,13 @@ export function PlatformAdminPage() {
 
       {/* All Units Directory */}
       <section>
-        <h2 className="font-display text-xl font-bold text-ssf-ink">All Units ({units.length})</h2>
-        <div className={`mt-4 overflow-x-auto ${ui.panel}`}>
+        <h2 className="font-display flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><SectionMarker variant={1} />All Units ({units.length})</h2>
+        <div className={`mt-4 overflow-x-auto ${ui.panelSage}`}>
           <div className={ui.dividerList}>
             {units.map((u) => (
               <div
                 key={u.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 transition-colors hover:bg-ssf-subtle"
+                className={`${ui.row} flex flex-wrap items-center justify-between gap-3 transition hover:bg-white`}
               >
                 <div>
                   <div className="flex items-center gap-2.5">
@@ -182,6 +181,7 @@ export function PlatformAdminPage() {
           </div>
         </div>
       </section>
+      </div>
     </main>
   );
 }
