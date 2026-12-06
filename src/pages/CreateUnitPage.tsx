@@ -116,7 +116,7 @@ export function CreateUnitPage() {
         )}
 
         {hasUnit && !submittedUnit && !editingRejected && activeUnit ? (
-          <div className="mt-6 rounded-xl bg-ssf-green-tint p-6">
+          <div className="mt-6 rounded-xl border border-ssf-green-border bg-ssf-green-tint p-6">
             <h2 className="text-lg font-bold text-ssf-ink">
               You already belong to {activeUnit.name}
             </h2>
@@ -136,7 +136,7 @@ export function CreateUnitPage() {
             </div>
           </div>
         ) : submittedUnit ? (
-          <div className="mt-6 rounded-xl bg-ssf-green-tint p-6 text-center">
+          <div className="mt-6 rounded-xl border border-ssf-green-border bg-ssf-green-tint p-6 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-ssf-green" aria-hidden="true" />
             {submittedUnit.status === 'approved' ? (
               <>

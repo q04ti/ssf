@@ -46,8 +46,8 @@ export function UnitMembersPage() {
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
-          {members.map((m, idx) => (
-            <div key={m.user_id} className={`flex flex-col justify-between gap-2 sm:flex-row sm:items-center ${["bg-ssf-green-tint","bg-ssf-blue-tint","bg-ssf-subtle","bg-ssf-subtle"][idx % 4]} rounded-xl p-4`}>
+          {members.map((m) => (
+            <div key={m.user_id} className={`flex flex-col justify-between gap-2 sm:flex-row sm:items-center rounded-xl border border-ssf-border bg-white p-4`}>
               <div className="flex items-center gap-3">
                 <p className="text-base font-bold text-ssf-ink">{m.first_name}</p>
                 <LevelBadge level={m.level} />

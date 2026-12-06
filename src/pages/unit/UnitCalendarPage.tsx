@@ -128,7 +128,7 @@ export function UnitCalendarPage() {
           </div>
         </div>
 
-        <div className={`lg:col-span-5 ${ui.panelPeach} self-start`}>
+        <div className={`lg:col-span-5 ${ui.panel} self-start`}>
           <div className={`flex items-center gap-2 ${ui.sectionHeader}`}>
             <CalendarIcon className="h-4 w-4 text-ssf-green" aria-hidden="true" />
             <h3 className="text-lg font-bold text-ssf-ink">

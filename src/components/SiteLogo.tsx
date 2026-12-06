@@ -23,14 +23,15 @@ export function SiteLogo({ size = 'md', className = '' }: { size?: LogoSize; cla
   if (LOGO_SRC) {
     return <img src={LOGO_SRC} alt="SSF" className={`${IMG_SIZE[size]} w-auto ${className}`} />;
   }
+  // The hero already carries the brand in its heading, so the large size renders only with the image.
+  if (size === 'lg') return null;
   return (
     <span
       role="img"
       aria-label="SSF"
-      className={`inline-block font-extrabold leading-none tracking-tight ${TEXT_SIZE[size]} ${className}`}
+      className={`inline-block font-wordmark font-extrabold leading-none tracking-tight text-ssf-ink ${TEXT_SIZE[size]} ${className}`}
     >
-      <span className="text-ssf-green">SS</span>
-      <span className="text-ssf-blue">F</span>
+      SSF
     </span>
   );
 }

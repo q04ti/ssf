@@ -118,7 +118,7 @@ export function UnitHomePage() {
         {/* Main column */}
         <div className="space-y-10 lg:col-span-8">
           {memberOfMonth && (
-            <div className="rounded-xl border border-ssf-green-border bg-ssf-green-tint p-6 sm:p-8">
+            <div className="rounded-xl border border-ssf-border bg-white p-5 sm:p-6">
               <div className="relative flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-ssf-green">
@@ -138,7 +138,7 @@ export function UnitHomePage() {
           )}
 
           {/* Upcoming Programs */}
-          <section className={ui.panelPeach}>
+          <section className={ui.panel}>
             <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
               <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">Upcoming Programs</h2>
               <Link
@@ -247,7 +247,7 @@ export function UnitHomePage() {
 
         {/* Sidebar */}
         <aside className="space-y-8 lg:col-span-4">
-          <section className={ui.panelSage}>
+          <section className={ui.panel}>
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">Monthly Top 5</h2>
               <Link
@@ -311,7 +311,7 @@ export function UnitHomePage() {
             </div>
           </section>
 
-          <section className={`relative overflow-hidden ${ui.panelAmber}`}>
+          <section className={`relative overflow-hidden ${ui.panel}`}>
             <h2 className="relative flex items-center gap-2.5 text-base font-bold text-ssf-ink">How Points Work</h2>
             <ul className="relative mt-3 space-y-2 text-xs text-ssf-ink/85">
               <li className="flex justify-between">

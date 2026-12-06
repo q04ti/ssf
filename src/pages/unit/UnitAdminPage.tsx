@@ -431,15 +431,15 @@ export function UnitAdminPage() {
                 { label: 'Programs This Month', value: programsThisMonth },
                 { label: 'Total Points Awarded', value: unit.total_points },
                 { label: 'Total Program RSVPs', value: totalRsvps },
-              ].map((stat, i) => (
-                <div key={stat.label} className={`relative overflow-hidden rounded-xl p-5 ${['bg-ssf-green-tint','bg-ssf-blue-tint','bg-ssf-subtle','bg-ssf-subtle'][i % 4]}`}>
+              ].map((stat) => (
+                <div key={stat.label} className={ui.panel}>
                   <dd className="text-4xl font-bold tabular-nums text-ssf-ink">{stat.value}</dd>
                   <dt className="mt-1 text-xs font-medium text-ssf-muted">{stat.label}</dt>
                 </div>
               ))}
             </dl>
 
-            <form onSubmit={handleCreateUpdate} className={ui.panelSage}>
+            <form onSubmit={handleCreateUpdate} className={ui.panel}>
               <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">Post Unit Update or Shoutout</h3>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
@@ -498,7 +498,7 @@ export function UnitAdminPage() {
         {tab === 'programs' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-8 lg:col-span-5">
-              <form onSubmit={handleSaveProgram} className={ui.panelPeach}>
+              <form onSubmit={handleSaveProgram} className={ui.panel}>
                 <h3 className="flex items-center gap-1.5 text-lg font-bold text-ssf-ink">
                   <Plus className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   {editingProgId ? 'Edit Program' : 'Create Program'}
@@ -834,7 +834,7 @@ export function UnitAdminPage() {
         {/* CIRCULARS TAB */}
         {tab === 'circulars' && (
           <div className="grid gap-8 lg:grid-cols-12">
-            <form onSubmit={handleCreateCircular} className={`${ui.panelBlush} space-y-4 lg:col-span-5`}>
+            <form onSubmit={handleCreateCircular} className={`${ui.panel} space-y-4 lg:col-span-5`}>
               <h3 className="text-lg font-bold text-ssf-ink">Publish Circular or Notice</h3>
               <div>
                 <label htmlFor="circ-title" className={ui.label}>
@@ -923,7 +923,7 @@ export function UnitAdminPage() {
         {tab === 'members' && (
           <div className="space-y-8">
             {pendingMembers.length > 0 && (
-              <section className={ui.panelAmber}>
+              <section className={ui.panel}>
                 <h3 className="text-lg font-bold text-ssf-blue-dark">
                   Pending Join Requests ({pendingMembers.length})
                 </h3>
@@ -1027,7 +1027,7 @@ export function UnitAdminPage() {
         {/* POINTS & LOG TAB */}
         {tab === 'points' && (
           <div className="grid gap-8 lg:grid-cols-12">
-            <form onSubmit={handleAwardPoints} className={`${ui.panelAmber} space-y-4 lg:col-span-5`}>
+            <form onSubmit={handleAwardPoints} className={`${ui.panel} space-y-4 lg:col-span-5`}>
               <h3 className="text-lg font-bold text-ssf-ink">Award Points (Admin Only)</h3>
               <div className="flex flex-wrap gap-2">
                 <button

@@ -240,7 +240,7 @@ export function UnitProgramDetailPage() {
         </div>
 
         <aside className="space-y-6 lg:col-span-4">
-          <section className={ui.panelSage}>
+          <section className={ui.panel}>
             <div className="flex items-center gap-2">
               <QrCode className="h-5 w-5 text-ssf-green" aria-hidden="true" />
               <h3 className="text-lg font-bold text-ssf-ink">Venue Check-In</h3>
@@ -293,7 +293,7 @@ export function UnitProgramDetailPage() {
             {checkInErr && <p role="alert" className="mt-2.5 text-xs font-medium text-ssf-danger">{checkInErr}</p>}
           </section>
 
-          <section className={ui.panelBlush}>
+          <section className={ui.panel}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-ssf-green" aria-hidden="true" />

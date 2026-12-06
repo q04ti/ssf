@@ -64,7 +64,7 @@ export function PlatformAdminPage() {
       )}
 
       {/* Pending Approvals */}
-      <section className={`relative overflow-hidden ${ui.panelAmber}`}>
+      <section className={`relative overflow-hidden ${ui.panel}`}>
         <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
           Pending Unit Approvals ({pendingUnits.length})
         </h2>
@@ -121,7 +121,7 @@ export function PlatformAdminPage() {
       {/* All Units Directory */}
       <section>
         <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">All Units ({units.length})</h2>
-        <div className={`mt-4 overflow-x-auto ${ui.panelSage}`}>
+        <div className={`mt-4 overflow-x-auto ${ui.panel}`}>
           <div className={ui.dividerList}>
             {units.map((u) => (
               <div

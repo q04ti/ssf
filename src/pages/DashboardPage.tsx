@@ -134,7 +134,7 @@ export function DashboardPage() {
             {data.createdUnits
               .filter((u) => u.status !== 'approved')
               .map((u) => (
-                <div key={u.id} className={`flex flex-wrap items-center justify-between gap-3 ${ui.panelAmber}`}>
+                <div key={u.id} className={`flex flex-wrap items-center justify-between gap-3 ${ui.panel}`}>
                   <div>
                     <p className="font-bold text-ssf-ink">{u.name}</p>
                     <p className="text-xs text-ssf-muted">
@@ -273,7 +273,7 @@ export function DashboardPage() {
 
             {/* Unit Updates, Upcoming Programs & Circulars */}
             <div className="space-y-8 lg:col-span-7">
-              <div className={ui.panelPeach}>
+              <div className={ui.panel}>
                 <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
                   <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">
                     Upcoming at {approvedMembership.unit.name}
@@ -319,7 +319,7 @@ export function DashboardPage() {
 
               {(unitUpdates.length > 0 || unitCirculars.length > 0) && (
                 <div className="grid gap-6 sm:grid-cols-2">
-                  <div className={ui.panelSage}>
+                  <div className={ui.panel}>
                     <h3 className={`text-base font-bold text-ssf-ink ${ui.sectionHeader}`}>
                       Unit Updates
                     </h3>
@@ -341,7 +341,7 @@ export function DashboardPage() {
                     )}
                   </div>
 
-                  <div className={ui.panelBlush}>
+                  <div className={ui.panel}>
                     <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
                       <h3 className="flex items-center gap-2.5 text-base font-bold text-ssf-ink">Latest Circulars</h3>
                       <Link
@@ -401,7 +401,7 @@ export function DashboardPage() {
 
       {/* Open Two-Column Split for RSVPs & Attendance */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className={`relative overflow-hidden ${ui.panelAmber}`}>
+        <section className={`relative overflow-hidden ${ui.panel}`}>
           <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">My Upcoming RSVPs</h2>
           {data.rsvps.length === 0 ? (
             <div className="relative mt-4 rounded-xl bg-white/60 px-4 py-8 text-center">
@@ -430,7 +430,7 @@ export function DashboardPage() {
           )}
         </section>
 
-        <section className={`relative overflow-hidden ${ui.panelSage}`}>
+        <section className={`relative overflow-hidden ${ui.panel}`}>
           <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">My Attendance History</h2>
           {data.attendanceHistory.length === 0 ? (
             <div className="relative mt-4 rounded-xl bg-white/60 px-4 py-8 text-center">
@@ -457,7 +457,7 @@ export function DashboardPage() {
       </div>
 
       {/* My Points Log */}
-      <section className={ui.panelBlush}>
+      <section className={ui.panel}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">My Points History</h2>
           <span className="text-xs text-ssf-ink/80">Points are awarded only by Unit Admins.</span>
@@ -479,7 +479,7 @@ export function DashboardPage() {
                   <th className="px-4 py-3.5 text-right">Points</th>
                 </tr>
               </thead>
-              <tbody className="[&>tr:nth-child(even)]:bg-ssf-blue-tint">
+              <tbody className="[&>tr:nth-child(even)]:bg-ssf-subtle">
                 {data.pointsHistory.map((log) => (
                   <tr key={log.id} className="transition-colors hover:bg-white">
                     <td className="px-4 py-3.5 text-xs text-ssf-muted">{formatDate(log.created_at)}</td>
