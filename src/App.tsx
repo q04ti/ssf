@@ -1,0 +1,91 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Navbar } from './components/Navbar';
+import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
+import { getSubdomainUnitSlug } from './lib/subdomain';
+import { CertificatePage } from './pages/CertificatePage';
+import { CreateUnitPage } from './pages/CreateUnitPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { HomePage } from './pages/HomePage';
+import { PlatformAdminPage } from './pages/PlatformAdminPage';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { SignupPage } from './pages/auth/SignupPage';
+import { UnitAdminPage } from './pages/unit/UnitAdminPage';
+import { UnitCalendarPage } from './pages/unit/UnitCalendarPage';
+import { UnitCircularsPage } from './pages/unit/UnitCircularsPage';
+import { UnitHomePage } from './pages/unit/UnitHomePage';
+import { UnitLeaderboardPage } from './pages/unit/UnitLeaderboardPage';
+import { UnitMembersPage } from './pages/unit/UnitMembersPage';
+import { UnitProgramDetailPage } from './pages/unit/UnitProgramDetailPage';
+import { UnitProgramsPage } from './pages/unit/UnitProgramsPage';
+
+export function App() {
+  const subdomainSlug = getSubdomainUnitSlug();
+
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <div className="min-h-screen bg-slate-50 text-slate-900">
+          <Navbar />
+          <Routes>
+            <Route
+              path="/"
+              element={subdomainSlug ? <Navigate to={`/u/${subdomainSlug}`} replace /> : <HomePage />}
+            />
+            <Route path="/auth/login" element={<LoginPage />} />
+            <Route path="/auth/signup" element={<SignupPage />} />
+            <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
+
+            <Route
+              path="/create-unit"
+              element={
+                <RequireAuth>
+                  <CreateUnitPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <RequireAuth>
+                  <DashboardPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/certificate/:unitSlug"
+              element={
+                <RequireAuth>
+                  <CertificatePage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <RequirePlatformAdmin>
+                  <PlatformAdminPage />
+                </RequirePlatformAdmin>
+              }
+            />
+
+            {/* Unit-scoped multi-tenant routes */}
+            <Route path="/u/:slug" element={<UnitHomePage />} />
+            <Route path="/u/:slug/programs" element={<UnitProgramsPage />} />
+            <Route path="/u/:slug/programs/:id" element={<UnitProgramDetailPage />} />
+            <Route path="/u/:slug/circulars" element={<UnitCircularsPage />} />
+            <Route path="/u/:slug/calendar" element={<UnitCalendarPage />} />
+            <Route path="/u/:slug/leaderboard" element={<UnitLeaderboardPage />} />
+            <Route path="/u/:slug/members" element={<UnitMembersPage />} />
+            <Route path="/u/:slug/admin" element={<UnitAdminPage />} />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
+
+export default App;

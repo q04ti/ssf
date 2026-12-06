@@ -1,0 +1,322 @@
+import { Award, Calendar, Crown, FileText, MapPin, Megaphone, Sparkles, Trophy, Users } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { LevelBadge } from '../../components/LevelBadge';
+import { UnitShell } from '../../components/UnitShell';
+import { useUnit } from '../../hooks/useUnit';
+import { api } from '../../lib/api';
+import { formatDate, formatTime, isPastProgram } from '../../lib/levels';
+import type { Circular, LeaderboardEntry, Program, UnitUpdate } from '../../types';
+
+interface FeedItem {
+  id: string;
+  kind: 'program' | 'circular' | 'update';
+  timestamp: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  tag: string;
+  imageUrl?: string | null;
+  href?: string;
+}
+
+export function UnitHomePage() {
+  const { slug } = useParams();
+  const { unit, loading, error } = useUnit(slug);
+  const [programs, setPrograms] = useState<Program[]>([]);
+  const [circulars, setCirculars] = useState<Circular[]>([]);
+  const [updates, setUpdates] = useState<UnitUpdate[]>([]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+
+  useEffect(() => {
+    if (!unit) return;
+    Promise.all([
+      api.getProgramsForUnit(unit.id),
+      api.getCircularsForUnit(unit.id),
+      api.getUpdatesForUnit(unit.id),
+      api.getLeaderboard(unit.id, 'month'),
+    ]).then(([p, c, u, lb]) => {
+      setPrograms(p);
+      setCirculars(c);
+      setUpdates(u);
+      setLeaderboard(lb);
+    });
+  }, [unit]);
+
+  const upcomingPrograms = useMemo(
+    () => programs.filter((p) => !isPastProgram(p)).slice(0, 3),
+    [programs]
+  );
+
+  const feedItems = useMemo<FeedItem[]>(() => {
+    if (!unit) return [];
+    const items: FeedItem[] = [];
+    for (const p of programs) {
+      items.push({
+        id: `prog-${p.id}`,
+        kind: 'program',
+        timestamp: p.created_at,
+        title: p.title,
+        subtitle: `${formatDate(p.date)} · ${formatTime(p.start_time)} · ${p.venue}`,
+        body: p.description,
+        tag: isPastProgram(p) ? 'Past Program' : p.category,
+        imageUrl: p.photos[0] || p.image_url,
+        href: `/u/${unit.slug}/programs/${p.id}`,
+      });
+    }
+    for (const c of circulars) {
+      items.push({
+        id: `circ-${c.id}`,
+        kind: 'circular',
+        timestamp: c.published_at,
+        title: c.title,
+        subtitle: `Circular · ${formatDate(c.published_at)}`,
+        body: c.body,
+        tag: c.category,
+        href: `/u/${unit.slug}/circulars`,
+      });
+    }
+    for (const u of updates) {
+      items.push({
+        id: `upd-${u.id}`,
+        kind: 'update',
+        timestamp: u.created_at,
+        title: u.title,
+        subtitle: `Unit ${u.update_type} · ${formatDate(u.created_at)}`,
+        body: u.body,
+        tag: u.update_type === 'shoutout' ? 'Shoutout' : u.update_type,
+        imageUrl: u.image_url,
+      });
+    }
+    return items.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  }, [unit, programs, circulars, updates]);
+
+  if (loading) {
+    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-slate-500">Loading unit...</div>;
+  }
+  if (error || !unit) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-12 text-center">
+        <p className="text-lg font-bold text-slate-900">{error || 'Unit not found'}</p>
+        <Link to="/" className="mt-4 inline-block text-sm font-semibold text-emerald-700 hover:underline">
+          Back to all units
+        </Link>
+      </div>
+    );
+  }
+
+  const memberOfMonth = leaderboard[0] && leaderboard[0].points > 0 ? leaderboard[0] : null;
+
+  return (
+    <UnitShell unit={unit}>
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left / Main Column: Timeline Feed */}
+        <div className="space-y-6 lg:col-span-8">
+          {/* Member of the Month Spotlight */}
+          {memberOfMonth && (
+            <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white p-4 shadow-xs sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                    <Crown className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+                      Member of the Month
+                    </p>
+                    <p className="text-base font-extrabold text-slate-900">{memberOfMonth.display_name}</p>
+                    <p className="text-xs text-slate-600">
+                      {memberOfMonth.points} pts this month · {memberOfMonth.programs_attended} programs attended
+                    </p>
+                  </div>
+                </div>
+                <LevelBadge level={memberOfMonth.level} />
+              </div>
+            </div>
+          )}
+
+          {/* Upcoming Programs Preview */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-extrabold text-slate-900">Upcoming Programs</h2>
+              <Link
+                to={`/u/${unit.slug}/programs`}
+                className="text-xs font-semibold text-emerald-700 hover:underline"
+              >
+                View all
+              </Link>
+            </div>
+            {upcomingPrograms.length === 0 ? (
+              <p className="mt-3 text-sm text-slate-500">No upcoming programs posted yet.</p>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {upcomingPrograms.map((p) => (
+                  <Link
+                    key={p.id}
+                    to={`/u/${unit.slug}/programs/${p.id}`}
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/30 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0">
+                      <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        {p.category}
+                      </span>
+                      <h3 className="mt-1 text-base font-bold text-slate-900">{p.title}</h3>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                          {formatDate(p.date)} · {formatTime(p.start_time)}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                          {p.venue}
+                        </span>
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                        <Users className="h-3.5 w-3.5" />
+                        {p.rsvp_count ?? 0} going
+                      </span>
+                      <span className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">
+                        Open
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Live Unit Feed / Timeline */}
+          <section className="space-y-4">
+            <h2 className="text-lg font-extrabold text-slate-900">Unit Feed &amp; Timeline</h2>
+            {feedItems.map((item) => {
+              const Icon =
+                item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
+              return (
+                <article
+                  key={item.id}
+                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+                >
+                  {item.imageUrl && (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="h-48 w-full object-cover sm:h-56"
+                      loading="lazy"
+                    />
+                  )}
+                  <div className="p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                        <Icon className="h-3 w-3 text-emerald-600" />
+                        {item.tag}
+                      </span>
+                      <span className="text-xs text-slate-500">{item.subtitle}</span>
+                    </div>
+                    <h3 className="mt-2 text-base font-bold text-slate-900">{item.title}</h3>
+                    <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">
+                      {item.body}
+                    </p>
+                    {item.href && (
+                      <Link
+                        to={item.href}
+                        className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+                      >
+                        View details →
+                      </Link>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        </div>
+
+        {/* Right Sidebar: Monthly Leaderboard Top 5 + About */}
+        <aside className="space-y-6 lg:col-span-4">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-amber-500" />
+                <h2 className="text-base font-extrabold text-slate-900">Monthly Top 5</h2>
+              </div>
+              <Link
+                to={`/u/${unit.slug}/leaderboard`}
+                className="text-xs font-semibold text-emerald-700 hover:underline"
+              >
+                Full board
+              </Link>
+            </div>
+            <div className="mt-4 space-y-2.5">
+              {leaderboard.slice(0, 5).map((entry) => (
+                <div
+                  key={entry.user_id}
+                  className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-extrabold text-slate-700 shadow-2xs">
+                      #{entry.rank}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-slate-900">{entry.display_name}</p>
+                      <p className="text-[11px] text-slate-500">{entry.level}</p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-sm font-extrabold text-emerald-700">{entry.points} pts</span>
+                </div>
+              ))}
+              {leaderboard.length === 0 && (
+                <p className="text-sm text-slate-500">No points recorded this month yet.</p>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-emerald-600" />
+              <h2 className="text-base font-extrabold text-slate-900">About {unit.name}</h2>
+            </div>
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{unit.description}</p>
+            <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-600">
+              <p>
+                <strong>District:</strong> {unit.district}
+              </p>
+              {unit.division && (
+                <p>
+                  <strong>Division / Sector:</strong> {unit.division}
+                </p>
+              )}
+              {unit.whatsapp_number && (
+                <a
+                  href={`https://wa.me/${unit.whatsapp_number.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700 hover:bg-emerald-100"
+                >
+                  Message Unit on WhatsApp
+                </a>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="flex items-center gap-2">
+              <Award className="h-4 w-4 text-emerald-600" />
+              <h2 className="text-sm font-extrabold text-slate-900">How Points Work</h2>
+            </div>
+            <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600">
+              <li>• Attend a program: <strong>+10 pts</strong></li>
+              <li>• RSVP + Attend: <strong>+5 bonus pts</strong></li>
+              <li>• Volunteer / Help organise: <strong>+20 pts</strong></li>
+              <li>• Lead / Win / Perform: <strong>+30 pts</strong></li>
+              <li className="pt-1 text-[11px] text-slate-500">
+                Hit 150 pts (Silver) or 300 pts (Gold) for downloadable certificates &amp; priority seats!
+              </li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </UnitShell>
+  );
+}
