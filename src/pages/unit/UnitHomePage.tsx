@@ -1,11 +1,13 @@
 import { Calendar, FileText, MapPin, Megaphone, Users } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
+import { EmptyState, ErrorNotice, PageSkeleton } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatTime, isPastProgram } from '../../lib/levels';
+import { ui } from '../../lib/ui';
 import type { Circular, LeaderboardEntry, Program, UnitUpdate } from '../../types';
 
 interface FeedItem {
@@ -22,26 +24,29 @@ interface FeedItem {
 
 export function UnitHomePage() {
   const { slug } = useParams();
-  const { unit, loading, error } = useUnit(slug);
+  const { unit, loading, error, reload } = useUnit(slug);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [circulars, setCirculars] = useState<Circular[]>([]);
   const [updates, setUpdates] = useState<UnitUpdate[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
 
-  useEffect(() => {
+  const loadContent = useCallback(async () => {
     if (!unit) return;
-    Promise.all([
+    const [p, c, u, lb] = await Promise.all([
       api.getProgramsForUnit(unit.id),
       api.getCircularsForUnit(unit.id),
       api.getUpdatesForUnit(unit.id),
       api.getLeaderboard(unit.id, 'month'),
-    ]).then(([p, c, u, lb]) => {
-      setPrograms(p);
-      setCirculars(c);
-      setUpdates(u);
-      setLeaderboard(lb);
-    });
+    ]);
+    setPrograms(p);
+    setCirculars(c);
+    setUpdates(u);
+    setLeaderboard(lb);
   }, [unit]);
+
+  useEffect(() => {
+    void loadContent();
+  }, [loadContent]);
 
   const upcomingPrograms = useMemo(
     () => programs.filter((p) => !isPastProgram(p)).slice(0, 3),
@@ -60,7 +65,7 @@ export function UnitHomePage() {
         subtitle: `${formatDate(p.date)}, ${formatTime(p.start_time)} at ${p.venue}`,
         body: p.description,
         tag: isPastProgram(p) ? 'Past Program' : p.category,
-        imageUrl: p.photos[0] || p.image_url,
+        imageUrl: p.photos[0] || null,
         href: `/u/${unit.slug}/programs/${p.id}`,
       });
     }
@@ -92,21 +97,16 @@ export function UnitHomePage() {
   }, [unit, programs, circulars, updates]);
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <div className="h-10 w-64 rounded-lg bg-[#EEF2EC]" />
-        <div className="mt-6 h-48 rounded-[16px] bg-[#F5F8F4]" />
-      </div>
-    );
+    return <PageSkeleton rows={4} />;
   }
   if (error || !unit) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-12 text-center">
-        <p className="font-display text-xl font-bold text-[#14261B]">{error || 'Unit not found'}</p>
-        <Link to="/" className="mt-4 inline-block text-sm font-semibold text-[#356E3E] hover:underline">
+      <main className="mx-auto max-w-xl px-4 py-12">
+        <ErrorNotice message={error || 'Unit not found.'} onRetry={() => void reload()} />
+        <Link to="/" className="mt-4 inline-block text-sm font-semibold text-[#1B4D3E] hover:underline">
           Back to all units
         </Link>
-      </div>
+      </main>
     );
   }
 
@@ -115,19 +115,20 @@ export function UnitHomePage() {
   return (
     <UnitShell unit={unit}>
       <div className="grid gap-10 lg:grid-cols-12">
-        {/* Left / Main Column */}
+        {/* Main column */}
         <div className="space-y-10 lg:col-span-8">
-          {/* Member of the Month Spotlight (featured card) */}
           {memberOfMonth && (
-            <div className="rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]">
+            <div className={`${ui.panel} p-6`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#356E3E]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#1B4D3E]">
                     Member of the Month
                   </p>
-                  <p className="mt-1 text-xl font-extrabold text-[#14261B]">{memberOfMonth.display_name}</p>
-                  <p className="mt-0.5 text-sm text-[#465F4C]">
-                    <span className="font-semibold tabular-nums text-[#245330]">{memberOfMonth.points} pts</span> this
+                  <p className="mt-1 break-words text-xl font-extrabold text-[#111A14]">
+                    {memberOfMonth.display_name}
+                  </p>
+                  <p className="mt-0.5 text-sm text-[#4E5D53]">
+                    <span className="font-semibold tabular-nums text-[#1B4D3E]">{memberOfMonth.points} pts</span> this
                     month across {memberOfMonth.programs_attended} attended programs
                   </p>
                 </div>
@@ -136,51 +137,49 @@ export function UnitHomePage() {
             </div>
           )}
 
-          {/* Upcoming Programs — open list with hairline dividers */}
+          {/* Upcoming Programs */}
           <section>
-            <div className="flex items-center justify-between border-b border-[#E5EAE6] pb-3">
-              <h2 className="font-display text-xl font-extrabold text-[#14261B]">Upcoming Programs</h2>
+            <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
+              <h2 className="font-display text-xl font-extrabold text-[#111A14]">Upcoming Programs</h2>
               <Link
                 to={`/u/${unit.slug}/programs`}
-                className="text-xs font-semibold text-[#356E3E] hover:underline"
+                className="text-xs font-semibold text-[#1B4D3E] hover:underline"
               >
                 View all
               </Link>
             </div>
             {upcomingPrograms.length === 0 ? (
-              <p className="mt-4 text-sm text-[#465F4C]">No upcoming programs posted yet.</p>
+              <p className="mt-4 text-sm text-[#4E5D53]">No upcoming programs posted yet.</p>
             ) : (
-              <div className="divide-y divide-[#E5EAE6]">
+              <div className={ui.dividerList}>
                 {upcomingPrograms.map((p) => (
                   <Link
                     key={p.id}
                     to={`/u/${unit.slug}/programs/${p.id}`}
-                    className="flex flex-col justify-between gap-3 py-4 transition duration-150 hover:bg-[#F5F8F4] sm:flex-row sm:items-center sm:px-2"
+                    className="flex flex-col justify-between gap-3 py-4 transition-colors hover:bg-[#F7F9F7] sm:flex-row sm:items-center sm:px-2"
                   >
                     <div className="min-w-0">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[#356E3E]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
                         {p.category}
                       </span>
-                      <h3 className="mt-1 text-base font-bold text-[#14261B]">{p.title}</h3>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#465F4C]">
+                      <h3 className="mt-0.5 break-words text-base font-bold text-[#111A14]">{p.title}</h3>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4E5D53]">
                         <span className="inline-flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 text-[#356E3E]" />
+                          <Calendar className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
                           {formatDate(p.date)}, {formatTime(p.start_time)}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="h-3.5 w-3.5 text-[#356E3E]" />
+                          <MapPin className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
                           {p.venue}
                         </span>
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-[#465F4C]">
-                        <Users className="h-3.5 w-3.5 text-[#356E3E]" />
+                    <div className="flex shrink-0 items-center gap-4">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-[#4E5D53]">
+                        <Users className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
                         {p.rsvp_count ?? 0} going
                       </span>
-                      <span className="inline-flex min-h-[44px] items-center rounded-[12px] bg-[#245330] px-4 py-2 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)]">
-                        Open
-                      </span>
+                      <span className={ui.btnPrimary}>Open</span>
                     </div>
                   </Link>
                 ))}
@@ -188,102 +187,113 @@ export function UnitHomePage() {
             )}
           </section>
 
-          {/* Unit Feed / Timeline — open editorial feed with hairline dividers */}
+          {/* Unit Feed / Timeline */}
           <section>
-            <h2 className="font-display border-b border-[#E5EAE6] pb-3 text-xl font-extrabold text-[#14261B]">
+            <h2 className={`font-display text-xl font-extrabold text-[#111A14] ${ui.sectionHeader}`}>
               Unit Feed and Timeline
             </h2>
-            <div className="divide-y divide-[#E5EAE6]">
-              {feedItems.map((item) => {
-                const Icon =
-                  item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
-                return (
-                  <article key={item.id} className="py-6">
-                    {item.imageUrl && (
-                      <img
-                        src={item.imageUrl}
-                        alt={item.title}
-                        className="mb-4 h-52 w-full rounded-[14px] border border-[#D6DFC8] object-cover sm:h-60"
-                        loading="lazy"
-                      />
-                    )}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#356E3E]">
-                        <Icon className="h-3.5 w-3.5" />
-                        {item.tag}
-                      </span>
-                      <span className="text-xs text-[#465F4C]">{item.subtitle}</span>
-                    </div>
-                    <h3 className="mt-2 text-lg font-bold text-[#14261B]">{item.title}</h3>
-                    <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-[#465F4C]">
-                      {item.body}
-                    </p>
-                    {item.href && (
-                      <Link
-                        to={item.href}
-                        className="mt-3 inline-block text-xs font-semibold text-[#356E3E] hover:underline"
-                      >
-                        View details
-                      </Link>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
+            {feedItems.length === 0 ? (
+              <div className="mt-4">
+                <EmptyState
+                  title="Nothing in the feed yet"
+                  description="Programs, circulars, and unit updates published by the committee will show up here."
+                />
+              </div>
+            ) : (
+              <div className={ui.dividerList}>
+                {feedItems.map((item) => {
+                  const Icon =
+                    item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
+                  return (
+                    <article key={item.id} className="py-6">
+                      {item.imageUrl && (
+                        <div className="mb-4 aspect-[16/9] overflow-hidden rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7]">
+                          <img
+                            src={item.imageUrl}
+                            alt={item.title}
+                            className="h-full w-full object-cover"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
+                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                          {item.tag}
+                        </span>
+                        <span className="text-xs text-[#4E5D53]">{item.subtitle}</span>
+                      </div>
+                      <h3 className="mt-2 break-words text-lg font-bold text-[#111A14]">{item.title}</h3>
+                      <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-[#4E5D53]">
+                        {item.body}
+                      </p>
+                      {item.href && (
+                        <Link
+                          to={item.href}
+                          className="mt-3 inline-block text-xs font-semibold text-[#1B4D3E] hover:underline"
+                        >
+                          View details
+                        </Link>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </section>
         </div>
 
-        {/* Right Sidebar */}
+        {/* Sidebar */}
         <aside className="space-y-8 lg:col-span-4">
-          <section className="rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]">
+          <section className={`${ui.panel} p-6`}>
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-extrabold text-[#14261B]">Monthly Top 5</h2>
+              <h2 className="font-display text-lg font-extrabold text-[#111A14]">Monthly Top 5</h2>
               <Link
                 to={`/u/${unit.slug}/leaderboard`}
-                className="text-xs font-semibold text-[#356E3E] hover:underline"
+                className="text-xs font-semibold text-[#1B4D3E] hover:underline"
               >
                 Full board
               </Link>
             </div>
-            <div className="mt-4 divide-y divide-[#E5EAE6]">
+            <div className={`mt-4 ${ui.dividerList}`}>
               {leaderboard.slice(0, 5).map((entry) => (
                 <div key={entry.user_id} className="flex items-center justify-between py-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={`font-display w-7 shrink-0 tabular-nums ${
-                        entry.rank === 1 ? 'text-lg font-extrabold text-[#245330]' : 'text-sm font-bold text-[#465F4C]'
+                        entry.rank === 1 ? 'text-lg font-extrabold text-[#1B4D3E]' : 'text-sm font-bold text-[#4E5D53]'
                       }`}
                     >
                       #{entry.rank}
                     </span>
                     <div className="min-w-0">
-                      <p className={`truncate text-[#14261B] ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
+                      <p className={`truncate text-[#111A14] ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
                         {entry.display_name}
                       </p>
-                      <p className="text-[11px] text-[#465F4C]">{entry.level}</p>
+                      <p className="text-[11px] text-[#4E5D53]">{entry.level}</p>
                     </div>
                   </div>
-                  <span className="font-display shrink-0 text-sm font-extrabold tabular-nums text-[#245330]">
+                  <span className="font-display shrink-0 text-sm font-extrabold tabular-nums text-[#1B4D3E]">
                     {entry.points} pts
                   </span>
                 </div>
               ))}
               {leaderboard.length === 0 && (
-                <p className="py-3 text-sm text-[#465F4C]">No points recorded this month yet.</p>
+                <p className="py-3 text-sm text-[#4E5D53]">No points recorded this month yet.</p>
               )}
             </div>
           </section>
 
-          <section className="border-t border-[#E5EAE6] pt-6">
-            <h2 className="font-display text-lg font-extrabold text-[#14261B]">About {unit.name}</h2>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-[#465F4C]">{unit.description}</p>
-            <div className="mt-4 space-y-1.5 text-xs text-[#465F4C]">
+          <section className="border-t border-[#E7ECE8] pt-6">
+            <h2 className="font-display text-lg font-extrabold text-[#111A14]">About {unit.name}</h2>
+            <p className="mt-2.5 break-words text-[15px] leading-relaxed text-[#4E5D53]">{unit.description}</p>
+            <div className="mt-4 space-y-1.5 text-xs text-[#4E5D53]">
               <p>
-                <strong className="text-[#14261B]">District:</strong> {unit.district}
+                <strong className="text-[#111A14]">District:</strong> {unit.district}
               </p>
               {unit.division && (
                 <p>
-                  <strong className="text-[#14261B]">Division / Sector:</strong> {unit.division}
+                  <strong className="text-[#111A14]">Division / Sector:</strong> {unit.division}
                 </p>
               )}
               {unit.whatsapp_number && (
@@ -291,7 +301,7 @@ export function UnitHomePage() {
                   href={`https://wa.me/${unit.whatsapp_number.replace(/\D/g, '')}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-flex min-h-[44px] items-center rounded-[12px] bg-[#245330] px-4 py-2.5 font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] transition duration-150 ease-out hover:-translate-y-px hover:bg-[#1C4125]"
+                  className={`${ui.btnPrimary} mt-3`}
                 >
                   Message Unit on WhatsApp
                 </a>
@@ -299,27 +309,27 @@ export function UnitHomePage() {
             </div>
           </section>
 
-          <section className="border-t border-[#E5EAE6] pt-6">
-            <h2 className="font-display text-base font-extrabold text-[#14261B]">How Points Work</h2>
-            <ul className="mt-3 space-y-2 text-xs text-[#465F4C]">
+          <section className="border-t border-[#E7ECE8] pt-6">
+            <h2 className="font-display text-base font-extrabold text-[#111A14]">How Points Work</h2>
+            <ul className="mt-3 space-y-2 text-xs text-[#4E5D53]">
               <li className="flex justify-between">
                 <span>Attend a program</span>
-                <strong className="tabular-nums text-[#14261B]">+10 pts</strong>
+                <strong className="tabular-nums text-[#111A14]">+10 pts</strong>
               </li>
               <li className="flex justify-between">
                 <span>RSVP and attend</span>
-                <strong className="tabular-nums text-[#14261B]">+5 bonus pts</strong>
+                <strong className="tabular-nums text-[#111A14]">+5 bonus pts</strong>
               </li>
               <li className="flex justify-between">
                 <span>Volunteer or help organise</span>
-                <strong className="tabular-nums text-[#14261B]">+20 pts</strong>
+                <strong className="tabular-nums text-[#111A14]">+20 pts</strong>
               </li>
               <li className="flex justify-between">
                 <span>Lead, win, or perform</span>
-                <strong className="tabular-nums text-[#14261B]">+30 pts</strong>
+                <strong className="tabular-nums text-[#111A14]">+30 pts</strong>
               </li>
             </ul>
-            <p className="mt-3 text-[11px] leading-relaxed text-[#465F4C]">
+            <p className="mt-3 text-[11px] leading-relaxed text-[#4E5D53]">
               Reach 150 points for a Silver certificate or 300 points for Gold priority seats and certificate.
             </p>
           </section>

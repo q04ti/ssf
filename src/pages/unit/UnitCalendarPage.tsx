@@ -1,10 +1,12 @@
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { PageSkeleton } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatTime } from '../../lib/levels';
+import { ui } from '../../lib/ui';
 import type { Program } from '../../types';
 
 export function UnitCalendarPage() {
@@ -51,40 +53,36 @@ export function UnitCalendarPage() {
   const selectedPrograms = programsByDate.get(selectedDate) || [];
 
   if (loading || !unit) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <div className="h-64 rounded-[16px] bg-[#F5F8F4]" />
-      </div>
-    );
+    return <PageSkeleton rows={3} />;
   }
 
   return (
     <UnitShell unit={unit}>
       <div className="grid gap-8 lg:grid-cols-12">
-        <div className="rounded-[16px] border border-[#D6DFC8] bg-white p-5 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)] sm:p-6 lg:col-span-7">
+        <div className={`${ui.panel} p-5 sm:p-6 lg:col-span-7`}>
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-extrabold text-[#14261B]">{monthLabel}</h2>
+            <h2 className="font-display text-xl font-extrabold text-[#111A14]">{monthLabel}</h2>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 aria-label="Previous month"
                 onClick={() => setCursor(new Date(year, month - 1, 1))}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] border border-[#D6DFC8] bg-white text-[#14261B] transition hover:border-[#245330]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#DCE3DD] bg-white text-[#111A14] hover:border-[#1B4D3E]"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 aria-label="Next month"
                 onClick={() => setCursor(new Date(year, month + 1, 1))}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] border border-[#D6DFC8] bg-white text-[#14261B] transition hover:border-[#245330]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#DCE3DD] bg-white text-[#111A14] hover:border-[#1B4D3E]"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-[#465F4C]">
+          <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-[#4E5D53]">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
               <div key={d} className="py-1">
                 {d}
@@ -106,19 +104,20 @@ export function UnitCalendarPage() {
                   key={iso}
                   type="button"
                   onClick={() => setSelectedDate(iso)}
-                  className={`flex h-12 flex-col items-center justify-center rounded-[12px] border text-xs font-semibold tabular-nums transition sm:h-14 ${
+                  aria-label={`${formatDate(iso)}${dayPrograms.length > 0 ? `, ${dayPrograms.length} programs` : ''}`}
+                  className={`flex h-12 flex-col items-center justify-center rounded-[10px] border text-xs font-semibold tabular-nums transition-colors sm:h-14 ${
                     isSelected
-                      ? 'border-[#245330] bg-[#245330] text-white'
+                      ? 'border-[#1B4D3E] bg-[#1B4D3E] text-white'
                       : dayPrograms.length > 0
-                        ? 'border-[#356E3E] bg-white font-bold text-[#245330] hover:bg-[#F5F8F4]'
-                        : 'border-[#E5EAE6] bg-white text-[#14261B] hover:bg-[#F5F8F4]'
+                        ? 'border-[#1B4D3E] bg-white font-bold text-[#1B4D3E] hover:bg-[#F7F9F7]'
+                        : 'border-[#E7ECE8] bg-white text-[#111A14] hover:bg-[#F7F9F7]'
                   }`}
                 >
                   <span>{dayNum}</span>
                   {dayPrograms.length > 0 && (
                     <span
                       className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
-                        isSelected ? 'bg-white' : 'bg-[#245330]'
+                        isSelected ? 'bg-white' : 'bg-[#1B4D3E]'
                       }`}
                     />
                   )}
@@ -129,32 +128,32 @@ export function UnitCalendarPage() {
         </div>
 
         <div className="lg:col-span-5">
-          <div className="flex items-center gap-2 border-b border-[#E5EAE6] pb-3">
-            <CalendarIcon className="h-4 w-4 text-[#356E3E]" />
-            <h3 className="font-display text-lg font-extrabold text-[#14261B]">
+          <div className={`flex items-center gap-2 ${ui.sectionHeader}`}>
+            <CalendarIcon className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
+            <h3 className="font-display text-lg font-extrabold text-[#111A14]">
               Programs on {formatDate(selectedDate)}
             </h3>
           </div>
           {selectedPrograms.length === 0 ? (
-            <p className="mt-4 text-sm text-[#465F4C]">No programs scheduled on this date.</p>
+            <p className="mt-4 text-sm text-[#4E5D53]">No programs scheduled on this date.</p>
           ) : (
-            <div className="divide-y divide-[#E5EAE6]">
+            <div className={ui.dividerList}>
               {selectedPrograms.map((p) => (
                 <Link
                   key={p.id}
                   to={`/u/${unit.slug}/programs/${p.id}`}
-                  className="block py-4 transition duration-150 hover:bg-[#F5F8F4]"
+                  className="block py-4 transition-colors hover:bg-[#F7F9F7]"
                 >
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#356E3E]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B4D3E]">
                     {p.category}
                   </span>
-                  <h4 className="mt-1 text-base font-bold text-[#14261B]">{p.title}</h4>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[#465F4C]">
-                    <Clock className="h-3.5 w-3.5 text-[#356E3E]" />
+                  <h4 className="mt-1 break-words text-base font-bold text-[#111A14]">{p.title}</h4>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-[#4E5D53]">
+                    <Clock className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
                     {formatTime(p.start_time)} to {formatTime(p.end_time)}
                   </p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#465F4C]">
-                    <MapPin className="h-3.5 w-3.5 text-[#356E3E]" />
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#4E5D53]">
+                    <MapPin className="h-3.5 w-3.5 text-[#1B4D3E]" aria-hidden="true" />
                     {p.venue}
                   </p>
                 </Link>

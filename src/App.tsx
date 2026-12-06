@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
+import { OfflineBanner, PageSkeleton } from './components/StateViews';
 import { AuthProvider } from './context/AuthContext';
 import { useUnit } from './hooks/useUnit';
 import { getSubdomainUnitSlug } from './lib/subdomain';
@@ -25,11 +26,7 @@ function SubdomainVerifiedRedirect({ slug }: { slug: string }) {
   const { unit, loading } = useUnit(slug);
 
   if (loading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">
-        Loading unit...
-      </div>
-    );
+    return <PageSkeleton rows={2} />;
   }
 
   if (unit && unit.status === 'approved') {
@@ -51,66 +48,76 @@ export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <div className="min-h-screen bg-white text-[#465F4C]">
+        <div className="min-h-screen bg-white text-[#4E5D53]">
+          <div className="ssf-noise-overlay" aria-hidden="true" />
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[10px] focus:bg-[#1B4D3E] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          >
+            Skip to main content
+          </a>
+          <OfflineBanner />
           <Navbar />
-          <Routes>
-            <Route path="/" element={<RootRoute />} />
-            <Route path="/auth/login" element={<LoginPage />} />
-            <Route path="/auth/signup" element={<SignupPage />} />
-            <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
+          <div id="main-content" tabIndex={-1}>
+            <Routes>
+              <Route path="/" element={<RootRoute />} />
+              <Route path="/auth/login" element={<LoginPage />} />
+              <Route path="/auth/signup" element={<SignupPage />} />
+              <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
 
-            <Route
-              path="/create-unit"
-              element={
-                <RequireAuth>
-                  <CreateUnitPage />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/dashboard"
-              element={
-                <RequireAuth>
-                  <DashboardPage />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/certificate/:unitSlug"
-              element={
-                <RequireAuth>
-                  <CertificatePage />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <RequirePlatformAdmin>
-                  <PlatformAdminPage />
-                </RequirePlatformAdmin>
-              }
-            />
+              <Route
+                path="/create-unit"
+                element={
+                  <RequireAuth>
+                    <CreateUnitPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/dashboard"
+                element={
+                  <RequireAuth>
+                    <DashboardPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/certificate/:unitSlug"
+                element={
+                  <RequireAuth>
+                    <CertificatePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <RequirePlatformAdmin>
+                    <PlatformAdminPage />
+                  </RequirePlatformAdmin>
+                }
+              />
 
-            {/* Unit-scoped multi-tenant routes */}
-            <Route path="/u/:slug" element={<UnitHomePage />} />
-            <Route path="/u/:slug/programs" element={<UnitProgramsPage />} />
-            <Route path="/u/:slug/programs/:id" element={<UnitProgramDetailPage />} />
-            <Route path="/u/:slug/circulars" element={<UnitCircularsPage />} />
-            <Route path="/u/:slug/calendar" element={<UnitCalendarPage />} />
-            <Route path="/u/:slug/leaderboard" element={<UnitLeaderboardPage />} />
-            <Route path="/u/:slug/members" element={<UnitMembersPage />} />
-            <Route
-              path="/u/:slug/admin"
-              element={
-                <RequireAuth>
-                  <UnitAdminPage />
-                </RequireAuth>
-              }
-            />
+              {/* Unit-scoped multi-tenant routes */}
+              <Route path="/u/:slug" element={<UnitHomePage />} />
+              <Route path="/u/:slug/programs" element={<UnitProgramsPage />} />
+              <Route path="/u/:slug/programs/:id" element={<UnitProgramDetailPage />} />
+              <Route path="/u/:slug/circulars" element={<UnitCircularsPage />} />
+              <Route path="/u/:slug/calendar" element={<UnitCalendarPage />} />
+              <Route path="/u/:slug/leaderboard" element={<UnitLeaderboardPage />} />
+              <Route path="/u/:slug/members" element={<UnitMembersPage />} />
+              <Route
+                path="/u/:slug/admin"
+                element={
+                  <RequireAuth>
+                    <UnitAdminPage />
+                  </RequireAuth>
+                }
+              />
 
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
         </div>
       </AuthProvider>
     </BrowserRouter>

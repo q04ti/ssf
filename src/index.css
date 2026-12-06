@@ -1,31 +1,71 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    --ssf-ink: #111A14;
+    --ssf-muted: #4E5D53;
+    --ssf-accent: #1B4D3E;
+    --ssf-accent-hover: #143A2F;
+    --ssf-border: #DCE3DD;
+    --ssf-divider: #E7ECE8;
+    --ssf-surface-subtle: #F7F9F7;
+    --ssf-danger: #992B2B;
+  }
+
   html {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Inter', 'Noto Sans Malayalam', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #FFFFFF;
-    color: #465F4C;
+    color: var(--ssf-muted);
   }
 
   body {
     overflow-x: hidden;
     background-color: #FFFFFF;
-    color: #465F4C;
-    line-height: 1.6;
+    color: var(--ssf-muted);
+    line-height: 1.65;
   }
 
   h1,
   h2,
   h3,
   .font-display {
-    font-family: 'Inter Tight', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: 'Inter Tight', 'Inter', 'Noto Sans Malayalam', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.02em;
     line-height: 1.2;
-    color: #14261B;
+    color: var(--ssf-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ssf-accent);
+    outline-offset: 2px;
+  }
+}
+
+.ssf-noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
 @media print {
+  .ssf-noise-overlay,
   .no-print {
     display: none !important;
   }

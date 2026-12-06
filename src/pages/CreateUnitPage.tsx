@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { slugify } from '../lib/levels';
+import { ui } from '../lib/ui';
 import { KERALA_DISTRICTS, THEME_COLOURS, type Unit } from '../types';
 
 export function CreateUnitPage() {
@@ -101,37 +102,34 @@ export function CreateUnitPage() {
     }
   };
 
-  const fieldClass =
-    'min-h-[44px] w-full rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2.5 text-sm text-[#14261B] outline-none transition duration-150 focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20';
-
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <div className="rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)] sm:p-9">
-        <h1 className="font-display text-[28px] font-extrabold text-[#14261B]">
+    <main className="mx-auto max-w-2xl px-4 py-10">
+      <div className={`${ui.panel} p-6 sm:p-9`}>
+        <h1 className="font-display text-[28px] font-extrabold text-[#111A14]">
           {editingRejected ? `Edit and Resubmit: ${editingRejected.name}` : 'Create a Unit'}
         </h1>
-        <p className="mt-1.5 text-[15px] text-[#465F4C]">
+        <p className="mt-1.5 text-[15px] text-[#4E5D53]">
           Launch an independent hub for your unit. District and Division act as search tags only while your unit
           committee stays autonomous.
         </p>
 
         {rejectedUnits.length > 0 && !editingRejected && (
-          <div className="mt-6 space-y-2 rounded-[12px] border border-[#D8C284] bg-white p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#7A5C12]">
+          <div className="mt-6 space-y-2 rounded-[10px] border border-[#DEC88D] bg-white p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#705412]">
               Rejected Unit Requests
             </p>
             {rejectedUnits.map((ru) => (
-              <div key={ru.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5EAE6] pt-3">
+              <div key={ru.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E7ECE8] pt-3">
                 <div>
-                  <p className="text-sm font-bold text-[#14261B]">{ru.name}</p>
-                  <p className="text-xs text-[#9B3B2B]">Reason: {ru.rejection_reason || 'Needs more info'}</p>
+                  <p className="text-sm font-bold text-[#111A14]">{ru.name}</p>
+                  <p className="text-xs text-[#992B2B]">Reason: {ru.rejection_reason || 'Needs more info'}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => startResubmit(ru)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#245330] px-4 py-2 text-xs font-semibold text-white"
+                  className={ui.btnPrimary}
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   Edit and Resubmit
                 </button>
               </div>
@@ -140,25 +138,19 @@ export function CreateUnitPage() {
         )}
 
         {submittedUnit ? (
-          <div className="mt-6 rounded-[12px] border border-[#D6DFC8] bg-white p-6 text-center">
-            <CheckCircle2 className="mx-auto h-10 w-10 text-[#245330]" />
-            <h2 className="font-display mt-3 text-xl font-bold text-[#14261B]">Unit Submitted for Approval</h2>
-            <p className="mt-1.5 text-sm text-[#465F4C]">
-              <strong className="text-[#14261B]">{submittedUnit.name}</strong> has status{' '}
-              <strong className="text-[#14261B]">Pending Approval</strong>. Once the Platform Admin approves it, it will
+          <div className="mt-6 rounded-[10px] border border-[#DCE3DD] bg-[#F7F9F7] p-6 text-center">
+            <CheckCircle2 className="mx-auto h-10 w-10 text-[#1B4D3E]" aria-hidden="true" />
+            <h2 className="font-display mt-3 text-xl font-bold text-[#111A14]">Unit Submitted for Approval</h2>
+            <p className="mt-1.5 text-sm text-[#4E5D53]">
+              <strong className="text-[#111A14]">{submittedUnit.name}</strong> has status{' '}
+              <strong className="text-[#111A14]">Pending Approval</strong>. Once the Platform Admin approves it, it will
               go live at <code>/u/{submittedUnit.slug}</code> and you will become its first Unit Admin.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Link
-                to="/dashboard"
-                className="inline-flex min-h-[44px] items-center rounded-[12px] bg-[#245330] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)]"
-              >
+              <Link to="/dashboard" className={ui.btnPrimary}>
                 Go to My Dashboard
               </Link>
-              <Link
-                to="/"
-                className="inline-flex min-h-[44px] items-center rounded-[12px] border border-[#D6DFC8] bg-white px-5 py-2.5 text-sm font-semibold text-[#14261B]"
-              >
+              <Link to="/" className={ui.btnSecondary}>
                 Back to Home
               </Link>
             </div>
@@ -166,13 +158,13 @@ export function CreateUnitPage() {
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             {error && (
-              <div className="rounded-[12px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#9B3B2B]">
+              <div role="alert" className="rounded-[10px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#992B2B]">
                 {error}
               </div>
             )}
 
             <div>
-              <label htmlFor="unit-name" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
+              <label htmlFor="unit-name" className={ui.label}>
                 Unit Name *
               </label>
               <input
@@ -182,16 +174,16 @@ export function CreateUnitPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Pattuvam Unit"
-                className={fieldClass}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label htmlFor="unit-slug" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
+              <label htmlFor="unit-slug" className={ui.label}>
                 Public URL Slug *
               </label>
-              <div className="flex items-center rounded-[12px] border border-[#D6DFC8] bg-white focus-within:border-[#245330] focus-within:ring-2 focus-within:ring-[#245330]/20">
-                <span className="pl-3.5 text-xs font-medium text-[#465F4C]">/u/</span>
+              <div className="flex items-center rounded-[10px] border border-[#DCE3DD] bg-white focus-within:border-[#1B4D3E] focus-within:ring-2 focus-within:ring-[#1B4D3E]/20">
+                <span className="pl-3.5 text-xs font-medium text-[#4E5D53]">/u/</span>
                 <input
                   id="unit-slug"
                   type="text"
@@ -203,21 +195,21 @@ export function CreateUnitPage() {
                     setSlug(slugify(e.target.value));
                   }}
                   placeholder="pattuvam-unit"
-                  className="min-h-[44px] w-full rounded-r-[12px] bg-white px-2.5 py-2.5 text-sm text-[#14261B] outline-none disabled:bg-[#F5F8F4]"
+                  className="min-h-[44px] w-full rounded-r-[10px] bg-white px-2.5 py-2.5 text-sm text-[#111A14] outline-none disabled:bg-[#F7F9F7]"
                 />
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="unit-district" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
+                <label htmlFor="unit-district" className={ui.label}>
                   District (Tag) *
                 </label>
                 <select
                   id="unit-district"
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
-                  className={fieldClass}
+                  className={ui.input}
                 >
                   {KERALA_DISTRICTS.map((d) => (
                     <option key={d} value={d}>
@@ -227,7 +219,7 @@ export function CreateUnitPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="unit-division" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
+                <label htmlFor="unit-division" className={ui.label}>
                   Division / Sector
                 </label>
                 <input
@@ -236,13 +228,13 @@ export function CreateUnitPage() {
                   value={division}
                   onChange={(e) => setDivision(e.target.value)}
                   placeholder="e.g. Taliparamba"
-                  className={fieldClass}
+                  className={ui.input}
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="unit-desc" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
+              <label htmlFor="unit-desc" className={ui.label}>
                 Description *
               </label>
               <textarea
@@ -252,13 +244,13 @@ export function CreateUnitPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe your unit's weekly study circles, library, or community programs"
-                className="w-full rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2.5 text-sm text-[#14261B] outline-none transition duration-150 focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20"
+                className={ui.textarea}
               />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <span className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">Theme Colour</span>
+                <span className={ui.label}>Theme Colour</span>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {THEME_COLOURS.map((c) => (
                     <button
@@ -266,8 +258,8 @@ export function CreateUnitPage() {
                       type="button"
                       onClick={() => setThemeColour(c.value)}
                       aria-label={c.name}
-                      className={`h-8 w-8 rounded-full border-2 transition ${
-                        themeColour === c.value ? 'scale-110 border-[#14261B]' : 'border-transparent'
+                      className={`h-8 w-8 rounded-full border-2 ${
+                        themeColour === c.value ? 'scale-110 border-[#111A14]' : 'border-transparent'
                       }`}
                       style={{ backgroundColor: c.value }}
                       title={c.name}
@@ -277,8 +269,8 @@ export function CreateUnitPage() {
               </div>
 
               <div>
-                <label htmlFor="unit-wa" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
-                  Contact WhatsApp <span className="text-xs font-normal text-[#465F4C]">(optional)</span>
+                <label htmlFor="unit-wa" className={ui.label}>
+                  Contact WhatsApp <span className="text-xs font-normal text-[#4E5D53]">(optional)</span>
                 </label>
                 <input
                   id="unit-wa"
@@ -286,23 +278,25 @@ export function CreateUnitPage() {
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
                   placeholder="919876543210"
-                  className={fieldClass}
+                  className={ui.input}
                 />
               </div>
             </div>
 
             <div>
-              <span className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">Unit Logo (optional)</span>
+              <span className={ui.label}>Unit Logo (optional)</span>
               <div className="flex items-center gap-3">
                 {logoUrl && (
                   <img
                     src={logoUrl}
                     alt="Unit logo preview"
-                    className="h-12 w-12 rounded-[12px] border border-[#D6DFC8] object-cover"
+                    width={48}
+                    height={48}
+                    className="h-12 w-12 rounded-[10px] border border-[#DCE3DD] object-cover"
                   />
                 )}
-                <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-2 text-xs font-semibold text-[#14261B] hover:border-[#245330]">
-                  <Upload className="h-4 w-4 text-[#245330]" />
+                <label className={`${ui.btnSecondary} cursor-pointer text-xs`}>
+                  <Upload className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
                   {uploading ? 'Uploading...' : 'Upload Logo'}
                   <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
                 </label>
@@ -312,13 +306,13 @@ export function CreateUnitPage() {
             <button
               type="submit"
               disabled={submitting || uploading}
-              className="min-h-[44px] w-full rounded-[12px] bg-[#245330] px-5 py-3 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] transition duration-150 ease-out hover:-translate-y-px hover:bg-[#1C4125] disabled:opacity-50"
+              className={`${ui.btnPrimary} w-full`}
             >
               {submitting ? 'Submitting...' : editingRejected ? 'Resubmit Unit' : 'Submit Unit for Approval'}
             </button>
           </form>
         )}
       </div>
-    </div>
+    </main>
   );
 }
