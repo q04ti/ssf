@@ -1,4 +1,4 @@
-import { ArrowRight, KeyRound, Mail } from 'lucide-react';
+import { KeyRound, Mail } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -31,7 +31,7 @@ export function LoginPage() {
       await signIn(email, password);
       navigate(next, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed.');
+      setError(err instanceof Error ? err.message : 'Login failed. Check your email and password and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -52,25 +52,25 @@ export function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <div className="rounded-[20px] border border-[#D6DFC8] bg-white p-6 sm:p-8">
-        <h1 className="font-display text-2xl font-bold text-[#245330]">Welcome back</h1>
+      <div className="rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)] sm:p-8">
+        <h1 className="font-display text-2xl font-extrabold text-[#14261B]">Welcome back</h1>
         <p className="mt-1.5 text-sm text-[#465F4C]">
-          Log in to RSVP for unit programs, track points, or manage your unit.
+          Log in to RSVP for unit programs, track your points, or manage your unit.
         </p>
 
         {error && (
-          <div className="mt-4 rounded-xl border border-[#DFC896] bg-[#F5ECD7] px-3.5 py-2.5 text-sm text-[#9B3B2B]">
+          <div className="mt-4 rounded-[12px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#9B3B2B]">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-[#1B3B24]">
+            <label htmlFor="login-email" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
               Email
             </label>
-            <div className="relative mt-1">
-              <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#465F4C]" />
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#465F4C]" />
               <input
                 id="login-email"
                 type="email"
@@ -78,30 +78,30 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] py-2.5 pl-10 pr-3 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
+                className="min-h-[44px] w-full rounded-[12px] border border-[#D6DFC8] bg-white py-2.5 pl-10 pr-3 text-sm text-[#14261B] outline-none transition duration-150 focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20"
               />
             </div>
           </div>
 
           <div>
-            <div className="flex items-center justify-between">
-              <label htmlFor="login-password" className="block text-sm font-medium text-[#1B3B24]">
+            <div className="mb-1.5 flex items-center justify-between">
+              <label htmlFor="login-password" className="block text-[13px] font-semibold text-[#14261B]">
                 Password
               </label>
               <Link to="/auth/forgot-password" className="text-xs font-semibold text-[#356E3E] hover:underline">
                 Forgot password?
               </Link>
             </div>
-            <div className="relative mt-1">
-              <KeyRound className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#465F4C]" />
+            <div className="relative">
+              <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#465F4C]" />
               <input
                 id="login-password"
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] py-2.5 pl-10 pr-3 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
+                placeholder="Enter your password"
+                className="min-h-[44px] w-full rounded-[12px] border border-[#D6DFC8] bg-white py-2.5 pl-10 pr-3 text-sm text-[#14261B] outline-none transition duration-150 focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20"
               />
             </div>
           </div>
@@ -109,10 +109,9 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#245330] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#356E3E] disabled:opacity-60"
+            className="min-h-[44px] w-full rounded-[12px] bg-[#245330] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] transition duration-150 ease-out hover:-translate-y-px hover:bg-[#1C4125] disabled:opacity-50"
           >
             {submitting ? 'Signing in...' : 'Log in'}
-            <ArrowRight className="h-4 w-4" />
           </button>
         </form>
 
@@ -124,7 +123,7 @@ export function LoginPage() {
         </p>
 
         {api.isDemoMode && (
-          <div className="mt-6 border-t border-[#D6DFC8] pt-5">
+          <div className="mt-6 border-t border-[#E5EAE6] pt-5">
             <p className="text-xs font-bold uppercase tracking-wider text-[#465F4C]">
               Quick Demo Logins (Password: DemoPass123!)
             </p>
@@ -135,12 +134,10 @@ export function LoginPage() {
                   type="button"
                   disabled={submitting}
                   onClick={() => quickLogin(acc.email)}
-                  className="flex items-center justify-between rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-3.5 py-2.5 text-left text-xs font-medium text-[#1B3B24] transition hover:border-[#B6C89F] hover:bg-[#DCE5CD]/60"
+                  className="flex min-h-[44px] items-center justify-between rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2.5 text-left text-xs font-medium text-[#14261B] transition duration-150 hover:border-[#245330] hover:bg-[#F5F8F4]"
                 >
                   <span>{acc.label}</span>
-                  <span className="rounded-full bg-[#DCE5CD] px-2.5 py-0.5 text-[11px] font-semibold text-[#245330]">
-                    {acc.role}
-                  </span>
+                  <span className="text-[11px] font-semibold text-[#245330]">{acc.role}</span>
                 </button>
               ))}
             </div>

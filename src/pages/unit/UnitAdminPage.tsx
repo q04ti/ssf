@@ -143,7 +143,11 @@ export function UnitAdminPage() {
   const pendingMembers = useMemo(() => members.filter((m) => m.status === 'pending'), [members]);
 
   if (authLoading || unitLoading) {
-    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#465F4C]">Checking permissions...</div>;
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="h-10 w-64 rounded-lg bg-[#EEF2EC]" />
+      </div>
+    );
   }
 
   if (!user) {
@@ -153,7 +157,7 @@ export function UnitAdminPage() {
   if (!unit) {
     return (
       <div className="mx-auto max-w-xl px-4 py-12 text-center">
-        <p className="font-bold text-[#1B3B24]">Unit not found.</p>
+        <p className="font-bold text-[#14261B]">Unit not found.</p>
         <Link to="/" className="mt-3 inline-block text-sm text-[#356E3E]">
           Back to Home
         </Link>
@@ -164,16 +168,16 @@ export function UnitAdminPage() {
   if (!authorized) {
     return (
       <UnitShell unit={unit}>
-        <div className="mx-auto max-w-lg rounded-[20px] border border-[#DFC896] bg-[#F5ECD7] p-6 text-center">
+        <div className="mx-auto max-w-lg rounded-[16px] border border-[#E5C9C5] bg-white p-6 text-center shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]">
           <ShieldAlert className="mx-auto h-10 w-10 text-[#9B3B2B]" />
-          <h2 className="font-display mt-3 text-xl font-bold text-[#1B3B24]">Unit Admin Access Only</h2>
+          <h2 className="font-display mt-3 text-xl font-bold text-[#14261B]">Unit Admin Access Only</h2>
           <p className="mt-1.5 text-sm text-[#465F4C]">
-            You are not an authorised Unit Admin of <strong className="text-[#1B3B24]">{unit.name}</strong>. Unit
+            You are not an authorised Unit Admin of <strong className="text-[#14261B]">{unit.name}</strong>. Unit
             Admins can only manage their own unit.
           </p>
           <Link
             to={`/u/${unit.slug}`}
-            className="mt-4 inline-block rounded-full bg-[#245330] px-5 py-2 text-xs font-semibold text-white"
+            className="mt-5 inline-flex min-h-[44px] items-center rounded-[12px] bg-[#245330] px-5 py-2 text-xs font-semibold text-white"
           >
             Back to {unit.name}
           </Link>
@@ -190,7 +194,7 @@ export function UnitAdminPage() {
 
   const showError = (err: unknown) => {
     setFeedback(null);
-    setErrMsg(err instanceof Error ? err.message : 'Action failed');
+    setErrMsg(err instanceof Error ? err.message : 'Action failed. Please check the fields and try again.');
   };
 
   const handleSaveProgram = async (e: React.FormEvent) => {
@@ -212,7 +216,7 @@ export function UnitAdminPage() {
         showToast('Program updated.');
       } else {
         await api.createProgram(unit.id, payload);
-        showToast('Program created!');
+        showToast('Program created.');
       }
       setEditingProgId(null);
       setPTitle('');
@@ -243,7 +247,7 @@ export function UnitAdminPage() {
       await api.markAttendance(activeProgram.id, userId);
       await loadAttendancePanel(activeProgram);
       await loadAdminData();
-      showToast("Attendance marked & points awarded (+10 pts, +5 if RSVP'd).");
+      showToast("Attendance marked and points awarded (+10 pts, +5 if RSVP'd).");
     } catch (err) {
       showError(err);
     }
@@ -266,7 +270,7 @@ export function UnitAdminPage() {
       await api.confirmCheckInSubmission(subId);
       await loadAttendancePanel(activeProgram);
       await loadAdminData();
-      showToast('Check-in confirmed & points awarded!');
+      showToast('Check-in confirmed and points awarded.');
     } catch (err) {
       showError(err);
     }
@@ -295,7 +299,7 @@ export function UnitAdminPage() {
       setCBody('');
       setCAttachUrl(null);
       await loadAdminData();
-      showToast('Circular published!');
+      showToast('Circular published.');
     } catch (err) {
       showError(err);
     }
@@ -307,7 +311,7 @@ export function UnitAdminPage() {
       await api.createUnitUpdate(unit.id, { title: uTitle, body: uBody, update_type: uType });
       setUTitle('');
       setUBody('');
-      showToast('Posted to unit feed!');
+      showToast('Posted to unit feed.');
     } catch (err) {
       showError(err);
     }
@@ -317,7 +321,7 @@ export function UnitAdminPage() {
     e.preventDefault();
     try {
       const pts = parseInt(ptAmount, 10);
-      if (!ptUserId || isNaN(pts) || pts <= 0) throw new Error('Enter a valid member and positive points.');
+      if (!ptUserId || isNaN(pts) || pts <= 0) throw new Error('Select a member and enter positive points.');
       await api.awardPoints(unit.id, {
         user_id: ptUserId,
         points: pts,
@@ -327,7 +331,7 @@ export function UnitAdminPage() {
       });
       setPtReason('');
       await loadAdminData();
-      showToast(`Awarded +${pts} points!`);
+      showToast(`Awarded +${pts} points.`);
     } catch (err) {
       showError(err);
     }
@@ -347,7 +351,7 @@ export function UnitAdminPage() {
       });
       await reloadUnit();
       await refreshAuth();
-      showToast('Unit settings saved!');
+      showToast('Unit settings saved.');
     } catch (err) {
       showError(err);
     }
@@ -367,28 +371,44 @@ export function UnitAdminPage() {
   ];
 
   const inputClass =
-    'w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-3 py-2 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white';
+    'min-h-[44px] w-full rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2 text-sm text-[#14261B] outline-none transition duration-150 focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20';
+  const labelClass = 'mb-1.5 block text-[13px] font-semibold text-[#14261B]';
 
   return (
     <UnitShell unit={unit}>
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-[#245330]">Unit Admin Dashboard</h2>
-            <p className="text-xs text-[#465F4C]">Scoped strictly to {unit.name}.</p>
+      <div className="space-y-8">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-[28px] font-extrabold text-[#14261B]">Unit Admin Dashboard</h2>
+              <p className="text-xs text-[#465F4C]">Committee controls scoped strictly to {unit.name}.</p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setTab('programs')}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#245330] px-4 py-2 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] transition hover:bg-[#1C4125]"
+              >
+                <Plus className="h-4 w-4" />
+                Create Program
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+
+          {/* Clear Tab Bar */}
+          <div className="-mx-4 flex gap-5 overflow-x-auto border-b border-[#E5EAE6] px-4">
             {tabs.map((t) => {
               const Icon = t.icon;
+              const active = tab === t.id;
               return (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-                    tab === t.id
-                      ? 'bg-[#245330] text-white'
-                      : 'border border-[#D6DFC8] bg-white text-[#465F4C] hover:bg-[#DCE5CD]/50 hover:text-[#245330]'
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-b-2 px-1 py-2 text-xs font-semibold transition duration-150 sm:text-sm ${
+                    active
+                      ? 'border-[#245330] font-bold text-[#245330]'
+                      : 'border-transparent text-[#465F4C] hover:text-[#14261B]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -400,66 +420,87 @@ export function UnitAdminPage() {
         </div>
 
         {feedback && (
-          <div className="rounded-2xl border border-[#B6C89F] bg-[#DCE5CD] px-4 py-2.5 text-sm font-medium text-[#245330]">
+          <div className="rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-3 text-sm font-medium text-[#245330] shadow-[0_1px_2px_rgba(20,40,25,0.06)]">
             {feedback}
           </div>
         )}
         {errMsg && (
-          <div className="rounded-2xl border border-[#DFC896] bg-[#F5ECD7] px-4 py-2.5 text-sm font-medium text-[#9B3B2B]">
+          <div className="rounded-[12px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm font-medium text-[#9B3B2B] shadow-[0_1px_2px_rgba(20,40,25,0.06)]">
             {errMsg}
           </div>
         )}
 
         {/* OVERVIEW TAB */}
         {tab === 'overview' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="space-y-8">
+            <div className="grid grid-cols-2 gap-4 border-b border-[#E5EAE6] pb-8 sm:grid-cols-4">
               {[
                 { label: 'Approved Members', value: approvedMembers.length },
                 { label: 'Programs This Month', value: programsThisMonth },
                 { label: 'Total Points Awarded', value: unit.total_points },
                 { label: 'Total Program RSVPs', value: totalRsvps },
               ].map((stat) => (
-                <div key={stat.label} className="rounded-[20px] border border-[#D6DFC8] bg-white p-5">
-                  <p className="text-xs font-medium text-[#465F4C]">{stat.label}</p>
-                  <p className="font-display mt-1.5 text-3xl font-bold text-[#245330]">{stat.value}</p>
+                <div key={stat.label} className="py-2">
+                  <p className="font-display text-3xl font-extrabold tabular-nums text-[#245330]">{stat.value}</p>
+                  <p className="mt-1 text-xs font-medium text-[#465F4C]">{stat.label}</p>
                 </div>
               ))}
             </div>
 
-            <form onSubmit={handleCreateUpdate} className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
-              <h3 className="font-display text-lg font-bold text-[#245330]">Post Unit Update / Shoutout</h3>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <input
-                  type="text"
-                  required
-                  value={uTitle}
-                  onChange={(e) => setUTitle(e.target.value)}
-                  placeholder="Headline (e.g. Shoutout: New Silver Member!)"
-                  className={inputClass}
-                />
-                <select
-                  value={uType}
-                  onChange={(e) => setUType(e.target.value as UnitUpdate['update_type'])}
-                  className={inputClass}
-                >
-                  <option value="update">General Update</option>
-                  <option value="shoutout">Member Shoutout</option>
-                  <option value="result">Competition Result</option>
-                  <option value="photo">Photo Post</option>
-                </select>
+            <form
+              onSubmit={handleCreateUpdate}
+              className="rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]"
+            >
+              <h3 className="font-display text-lg font-bold text-[#14261B]">Post Unit Update or Shoutout</h3>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="upd-title" className={labelClass}>
+                    Headline *
+                  </label>
+                  <input
+                    id="upd-title"
+                    type="text"
+                    required
+                    value={uTitle}
+                    onChange={(e) => setUTitle(e.target.value)}
+                    placeholder="e.g. Shoutout: New Silver Member"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="upd-type" className={labelClass}>
+                    Post Type
+                  </label>
+                  <select
+                    id="upd-type"
+                    value={uType}
+                    onChange={(e) => setUType(e.target.value as UnitUpdate['update_type'])}
+                    className={inputClass}
+                  >
+                    <option value="update">General Update</option>
+                    <option value="shoutout">Member Shoutout</option>
+                    <option value="result">Competition Result</option>
+                    <option value="photo">Photo Post</option>
+                  </select>
+                </div>
               </div>
-              <textarea
-                rows={2}
-                required
-                value={uBody}
-                onChange={(e) => setUBody(e.target.value)}
-                placeholder="Write a short post for your unit timeline..."
-                className={`${inputClass} mt-3`}
-              />
+              <div className="mt-4">
+                <label htmlFor="upd-body" className={labelClass}>
+                  Message *
+                </label>
+                <textarea
+                  id="upd-body"
+                  rows={2}
+                  required
+                  value={uBody}
+                  onChange={(e) => setUBody(e.target.value)}
+                  placeholder="Write a post for your unit timeline"
+                  className="w-full rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2.5 text-sm text-[#14261B] outline-none focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20"
+                />
+              </div>
               <button
                 type="submit"
-                className="mt-4 rounded-full bg-[#245330] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#356E3E]"
+                className="mt-4 min-h-[44px] rounded-[12px] bg-[#245330] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] transition hover:bg-[#1C4125]"
               >
                 Post to Unit Feed
               </button>
@@ -469,79 +510,130 @@ export function UnitAdminPage() {
 
         {/* PROGRAMS & ATTENDANCE TAB */}
         {tab === 'programs' && (
-          <div className="grid gap-6 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-5">
-              <form onSubmit={handleSaveProgram} className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
-                <h3 className="font-display flex items-center gap-1.5 text-lg font-bold text-[#245330]">
-                  <Plus className="h-4 w-4 text-[#356E3E]" />
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="space-y-8 lg:col-span-5">
+              <form
+                onSubmit={handleSaveProgram}
+                className="rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]"
+              >
+                <h3 className="font-display flex items-center gap-1.5 text-lg font-bold text-[#14261B]">
+                  <Plus className="h-4 w-4 text-[#245330]" />
                   {editingProgId ? 'Edit Program' : 'Create Program'}
                 </h3>
-                <div className="mt-4 space-y-3">
-                  <input
-                    type="text"
-                    required
-                    value={pTitle}
-                    onChange={(e) => setPTitle(e.target.value)}
-                    placeholder="Program Title *"
-                    className={inputClass}
-                  />
-                  <div className="grid grid-cols-2 gap-2">
+                <div className="mt-4 space-y-4">
+                  <div>
+                    <label htmlFor="prog-title" className={labelClass}>
+                      Program Title *
+                    </label>
                     <input
+                      id="prog-title"
                       type="text"
-                      value={pCat}
-                      onChange={(e) => setPCat(e.target.value)}
-                      placeholder="Category"
+                      required
+                      value={pTitle}
+                      onChange={(e) => setPTitle(e.target.value)}
+                      placeholder="Program Title *"
                       className={inputClass}
                     />
-                    <input
-                      type="number"
-                      min={1}
-                      value={pMaxSeats}
-                      onChange={(e) => setPMaxSeats(e.target.value)}
-                      placeholder="Max seats (optional)"
-                      className={inputClass}
-                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="prog-cat" className={labelClass}>
+                        Category
+                      </label>
+                      <input
+                        id="prog-cat"
+                        type="text"
+                        value={pCat}
+                        onChange={(e) => setPCat(e.target.value)}
+                        placeholder="Category"
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="prog-seats" className={labelClass}>
+                        Max Seats
+                      </label>
+                      <input
+                        id="prog-seats"
+                        type="number"
+                        min={1}
+                        value={pMaxSeats}
+                        onChange={(e) => setPMaxSeats(e.target.value)}
+                        placeholder="Optional"
+                        className={inputClass}
+                      />
+                    </div>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label htmlFor="prog-date" className={labelClass}>
+                        Date *
+                      </label>
+                      <input
+                        id="prog-date"
+                        type="date"
+                        required
+                        value={pDate}
+                        onChange={(e) => setPDate(e.target.value)}
+                        className="min-h-[44px] w-full rounded-[12px] border border-[#D6DFC8] bg-white px-2 py-2 text-xs text-[#14261B] outline-none focus:border-[#245330]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="prog-start" className={labelClass}>
+                        Start *
+                      </label>
+                      <input
+                        id="prog-start"
+                        type="time"
+                        required
+                        value={pStart}
+                        onChange={(e) => setPStart(e.target.value)}
+                        className="min-h-[44px] w-full rounded-[12px] border border-[#D6DFC8] bg-white px-2 py-2 text-xs text-[#14261B] outline-none focus:border-[#245330]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="prog-end" className={labelClass}>
+                        End *
+                      </label>
+                      <input
+                        id="prog-end"
+                        type="time"
+                        required
+                        value={pEnd}
+                        onChange={(e) => setPEnd(e.target.value)}
+                        className="min-h-[44px] w-full rounded-[12px] border border-[#D6DFC8] bg-white px-2 py-2 text-xs text-[#14261B] outline-none focus:border-[#245330]"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="prog-venue" className={labelClass}>
+                      Venue *
+                    </label>
                     <input
-                      type="date"
+                      id="prog-venue"
+                      type="text"
                       required
-                      value={pDate}
-                      onChange={(e) => setPDate(e.target.value)}
-                      className="rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-2 py-2 text-xs text-[#1B3B24]"
-                    />
-                    <input
-                      type="time"
-                      required
-                      value={pStart}
-                      onChange={(e) => setPStart(e.target.value)}
-                      className="rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-2 py-2 text-xs text-[#1B3B24]"
-                    />
-                    <input
-                      type="time"
-                      required
-                      value={pEnd}
-                      onChange={(e) => setPEnd(e.target.value)}
-                      className="rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-2 py-2 text-xs text-[#1B3B24]"
+                      value={pVenue}
+                      onChange={(e) => setPVenue(e.target.value)}
+                      placeholder="Venue *"
+                      className={inputClass}
                     />
                   </div>
-                  <input
-                    type="text"
-                    required
-                    value={pVenue}
-                    onChange={(e) => setPVenue(e.target.value)}
-                    placeholder="Venue *"
-                    className={inputClass}
-                  />
-                  <textarea
-                    rows={3}
-                    value={pDesc}
-                    onChange={(e) => setPDesc(e.target.value)}
-                    placeholder="Short description..."
-                    className={inputClass}
-                  />
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#DCE5CD] px-4 py-2 text-xs font-semibold text-[#245330]">
-                    <Upload className="h-3.5 w-3.5" />
+                  <div>
+                    <label htmlFor="prog-desc" className={labelClass}>
+                      Description
+                    </label>
+                    <textarea
+                      id="prog-desc"
+                      rows={3}
+                      value={pDesc}
+                      onChange={(e) => setPDesc(e.target.value)}
+                      placeholder="Short description..."
+                      className="w-full rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2.5 text-sm text-[#14261B] outline-none focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20"
+                    />
+                  </div>
+                  <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-2 text-xs font-semibold text-[#14261B] hover:border-[#245330]">
+                    <Upload className="h-3.5 w-3.5 text-[#245330]" />
                     {pImageUrl ? 'Poster Attached ✓' : 'Upload Poster (optional)'}
                     <input
                       type="file"
@@ -556,7 +648,7 @@ export function UnitAdminPage() {
                   <div className="flex gap-2">
                     <button
                       type="submit"
-                      className="flex-1 rounded-full bg-[#245330] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#356E3E]"
+                      className="min-h-[44px] flex-1 rounded-[12px] bg-[#245330] px-4 py-2.5 text-xs font-bold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] transition hover:bg-[#1C4125]"
                     >
                       {editingProgId ? 'Save Changes' : 'Publish Program'}
                     </button>
@@ -569,7 +661,7 @@ export function UnitAdminPage() {
                           setPDesc('');
                           setPVenue('');
                         }}
-                        className="rounded-full bg-[#DCE5CD] px-4 py-2 text-xs font-semibold text-[#245330]"
+                        className="min-h-[44px] rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-2 text-xs font-semibold text-[#14261B]"
                       >
                         Cancel
                       </button>
@@ -578,32 +670,32 @@ export function UnitAdminPage() {
                 </div>
               </form>
 
-              <div className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
-                <h3 className="font-display text-lg font-bold text-[#245330]">Unit Programs ({programs.length})</h3>
-                <div className="mt-4 space-y-2.5">
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#14261B]">Unit Programs ({programs.length})</h3>
+                <div className="mt-3 divide-y divide-[#E5EAE6] border-y border-[#E5EAE6]">
                   {programs.map((p) => (
-                    <div key={p.id} className="rounded-2xl border border-[#D6DFC8] bg-[#ECF1E2] p-3.5">
+                    <div key={p.id} className="py-4">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-bold text-[#1B3B24]">{p.title}</p>
-                          <p className="text-xs text-[#465F4C]">
-                            {formatDate(p.date)} · {formatTime(p.start_time)} · {p.rsvp_count ?? 0} RSVPs
+                          <p className="text-sm font-bold text-[#14261B]">{p.title}</p>
+                          <p className="mt-0.5 text-xs text-[#465F4C]">
+                            {formatDate(p.date)}, {formatTime(p.start_time)}, {p.rsvp_count ?? 0} RSVPs
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleDeleteProgram(p.id)}
                           aria-label={`Delete ${p.title}`}
-                          className="rounded-full p-1.5 text-[#465F4C] hover:bg-[#F5ECD7] hover:text-[#9B3B2B]"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-transparent text-[#9B3B2B] transition hover:border-[#E5C9C5]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
-                      <div className="mt-2.5 flex flex-wrap gap-2">
+                      <div className="mt-3 flex flex-wrap gap-2">
                         <button
                           type="button"
                           onClick={() => loadAttendancePanel(p)}
-                          className="inline-flex items-center gap-1 rounded-full bg-[#245330] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#356E3E]"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#245330] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.2)] hover:bg-[#1C4125]"
                         >
                           <CheckSquare className="h-3.5 w-3.5" />
                           Attendance &amp; Check-In
@@ -622,7 +714,7 @@ export function UnitAdminPage() {
                             setPMaxSeats(p.max_seats ? String(p.max_seats) : '');
                             setPImageUrl(p.image_url || null);
                           }}
-                          className="rounded-full bg-[#DCE5CD] px-3 py-1.5 text-xs font-semibold text-[#245330]"
+                          className="min-h-[44px] rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2 text-xs font-semibold text-[#14261B] hover:border-[#245330]"
                         >
                           Edit
                         </button>
@@ -636,25 +728,25 @@ export function UnitAdminPage() {
             {/* Attendance & Check-In Panel */}
             <div className="lg:col-span-7">
               {!activeProgram ? (
-                <div className="rounded-[20px] border border-[#D6DFC8] bg-white p-10 text-center text-sm text-[#465F4C]">
-                  Select <strong>Attendance &amp; Check-In</strong> on any program to mark attendance or generate a
-                  venue Check-In Code / QR.
+                <div className="rounded-[16px] border border-[#D6DFC8] bg-white p-10 text-center text-sm text-[#465F4C]">
+                  Select <strong>Attendance &amp; Check-In</strong> on any program to mark attendance from the checklist
+                  or generate a venue Check-In Code.
                 </div>
               ) : (
-                <div className="space-y-6 rounded-[20px] border border-[#D6DFC8] bg-white p-6">
-                  <div>
+                <div className="space-y-6 rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]">
+                  <div className="border-b border-[#E5EAE6] pb-4">
                     <p className="text-xs font-bold uppercase tracking-wider text-[#356E3E]">
-                      Attendance &amp; Venue Check-In
+                      Attendance and Venue Check-In
                     </p>
-                    <h3 className="font-display mt-1 text-xl font-bold text-[#245330]">{activeProgram.title}</h3>
+                    <h3 className="font-display mt-1 text-xl font-extrabold text-[#14261B]">{activeProgram.title}</h3>
                   </div>
 
                   {/* Check-in Code & QR */}
-                  <div className="rounded-2xl border border-[#D6DFC8] bg-[#ECF1E2] p-4">
+                  <div className="border-b border-[#E5EAE6] pb-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="flex items-center gap-1.5 text-sm font-bold text-[#1B3B24]">
-                          <QrCode className="h-4 w-4 text-[#356E3E]" />
+                        <p className="flex items-center gap-1.5 text-sm font-bold text-[#14261B]">
+                          <QrCode className="h-4 w-4 text-[#245330]" />
                           Live Venue Check-In Code
                         </p>
                         <p className="text-xs text-[#465F4C]">
@@ -664,14 +756,14 @@ export function UnitAdminPage() {
                       <button
                         type="button"
                         onClick={handleGenerateCode}
-                        className="rounded-full bg-[#245330] px-4 py-2 text-xs font-semibold text-white hover:bg-[#356E3E]"
+                        className="min-h-[44px] rounded-[12px] bg-[#245330] px-4 py-2 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] hover:bg-[#1C4125]"
                       >
                         {checkInCode ? 'Regenerate Code' : 'Generate Check-In Code'}
                       </button>
                     </div>
 
                     {checkInCode && (
-                      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-[#D6DFC8] bg-white p-4">
+                      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-[14px] border border-[#D6DFC8] bg-white p-4">
                         <QRCodeSVG
                           value={`${window.location.origin}/u/${unit.slug}/programs/${activeProgram.id}?code=${checkInCode.code}`}
                           size={96}
@@ -688,33 +780,29 @@ export function UnitAdminPage() {
                       </div>
                     )}
 
-                    {/* Incoming Check-in Submissions */}
                     {checkInSubs.length > 0 && (
-                      <div className="mt-4 border-t border-[#D6DFC8] pt-3">
+                      <div className="mt-4 border-t border-[#E5EAE6] pt-3">
                         <p className="text-xs font-bold uppercase text-[#465F4C]">Venue Check-In Requests</p>
-                        <div className="mt-2 space-y-2">
+                        <div className="mt-2 divide-y divide-[#E5EAE6]">
                           {checkInSubs.map((sub) => (
-                            <div
-                              key={sub.id}
-                              className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs"
-                            >
+                            <div key={sub.id} className="flex items-center justify-between py-2.5 text-xs">
                               <span>
-                                <strong className="text-[#1B3B24]">{sub.user_name || sub.user_id}</strong> entered{' '}
+                                <strong className="text-[#14261B]">{sub.user_name || sub.user_id}</strong> entered{' '}
                                 <code>{sub.code_entered}</code> ({sub.status})
                               </span>
                               {sub.status === 'pending' && (
-                                <div className="flex gap-1.5">
+                                <div className="flex gap-2">
                                   <button
                                     type="button"
                                     onClick={() => handleConfirmSubmission(sub.id)}
-                                    className="rounded-full bg-[#245330] px-3 py-1 font-semibold text-white"
+                                    className="min-h-[36px] rounded-[10px] bg-[#245330] px-3 py-1 font-semibold text-white"
                                   >
                                     Confirm
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleRejectSubmission(sub.id)}
-                                    className="rounded-full bg-[#DCE5CD] px-3 py-1 font-semibold text-[#245330]"
+                                    className="min-h-[36px] rounded-[10px] border border-[#D6DFC8] bg-white px-3 py-1 font-semibold text-[#14261B]"
                                   >
                                     Reject
                                   </button>
@@ -729,25 +817,22 @@ export function UnitAdminPage() {
 
                   {/* Checklist Attendance */}
                   <div>
-                    <h4 className="text-sm font-bold text-[#1B3B24]">
+                    <h4 className="text-sm font-bold text-[#14261B]">
                       Mark Attendance Checklist (+10 pts, +5 if RSVP&apos;d)
                     </h4>
-                    <div className="mt-3 space-y-2">
+                    <div className="mt-3 divide-y divide-[#E5EAE6]">
                       {approvedMembers.map((m) => {
                         const marked = attendances.some((a) => a.user_id === m.user_id);
                         return (
-                          <div
-                            key={m.user_id}
-                            className="flex items-center justify-between rounded-2xl border border-[#D6DFC8] bg-[#ECF1E2] px-4 py-2.5"
-                          >
+                          <div key={m.user_id} className="flex items-center justify-between py-3">
                             <div>
-                              <p className="text-sm font-bold text-[#1B3B24]">{m.full_name}</p>
-                              <p className="text-[11px] text-[#465F4C]">
-                                {m.level} · {m.total_points ?? 0} pts
+                              <p className="text-sm font-bold text-[#14261B]">{m.full_name}</p>
+                              <p className="text-[11px] tabular-nums text-[#465F4C]">
+                                {m.level}, {m.total_points ?? 0} pts
                               </p>
                             </div>
                             {marked ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE5CD] px-3 py-1.5 text-xs font-bold text-[#245330]">
+                              <span className="inline-flex min-h-[40px] items-center gap-1 rounded-[10px] border border-[#B6C89F] bg-white px-3 py-1.5 text-xs font-bold text-[#245330]">
                                 <Check className="h-3.5 w-3.5" />
                                 Attended
                               </span>
@@ -755,7 +840,7 @@ export function UnitAdminPage() {
                               <button
                                 type="button"
                                 onClick={() => handleMarkAttendance(m.user_id)}
-                                className="rounded-full bg-[#245330] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#356E3E]"
+                                className="min-h-[44px] rounded-[12px] bg-[#245330] px-4 py-1.5 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.2)] hover:bg-[#1C4125]"
                               >
                                 Mark Attended
                               </button>
@@ -773,37 +858,55 @@ export function UnitAdminPage() {
 
         {/* CIRCULARS TAB */}
         {tab === 'circulars' && (
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div className="grid gap-8 lg:grid-cols-12">
             <form
               onSubmit={handleCreateCircular}
-              className="space-y-3 rounded-[20px] border border-[#D6DFC8] bg-white p-6 lg:col-span-5"
+              className="space-y-4 rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)] lg:col-span-5"
             >
-              <h3 className="font-display text-lg font-bold text-[#245330]">Publish Circular / Notice</h3>
-              <input
-                type="text"
-                required
-                value={cTitle}
-                onChange={(e) => setCTitle(e.target.value)}
-                placeholder="Circular Title *"
-                className={inputClass}
-              />
-              <input
-                type="text"
-                value={cCat}
-                onChange={(e) => setCCat(e.target.value)}
-                placeholder="Category (e.g. Committee Notice, Volunteer Call)"
-                className={inputClass}
-              />
-              <textarea
-                rows={4}
-                required
-                value={cBody}
-                onChange={(e) => setCBody(e.target.value)}
-                placeholder="Full notice text..."
-                className={inputClass}
-              />
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#DCE5CD] px-4 py-2 text-xs font-semibold text-[#245330]">
-                <Upload className="h-3.5 w-3.5" />
+              <h3 className="font-display text-lg font-bold text-[#14261B]">Publish Circular or Notice</h3>
+              <div>
+                <label htmlFor="circ-title" className={labelClass}>
+                  Circular Title *
+                </label>
+                <input
+                  id="circ-title"
+                  type="text"
+                  required
+                  value={cTitle}
+                  onChange={(e) => setCTitle(e.target.value)}
+                  placeholder="Enter circular title"
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label htmlFor="circ-cat" className={labelClass}>
+                  Category
+                </label>
+                <input
+                  id="circ-cat"
+                  type="text"
+                  value={cCat}
+                  onChange={(e) => setCCat(e.target.value)}
+                  placeholder="Committee Notice, Volunteer Call"
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label htmlFor="circ-body" className={labelClass}>
+                  Notice Text *
+                </label>
+                <textarea
+                  id="circ-body"
+                  rows={4}
+                  required
+                  value={cBody}
+                  onChange={(e) => setCBody(e.target.value)}
+                  placeholder="Full notice details"
+                  className="w-full rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2.5 text-sm text-[#14261B] outline-none focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20"
+                />
+              </div>
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-2 text-xs font-semibold text-[#14261B]">
+                <Upload className="h-3.5 w-3.5 text-[#245330]" />
                 {cAttachUrl ? 'Attachment Added ✓' : 'Attach PDF / Image (optional)'}
                 <input
                   type="file"
@@ -817,33 +920,31 @@ export function UnitAdminPage() {
               </label>
               <button
                 type="submit"
-                className="w-full rounded-full bg-[#245330] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#356E3E]"
+                className="min-h-[44px] w-full rounded-[12px] bg-[#245330] px-4 py-2.5 text-xs font-bold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] hover:bg-[#1C4125]"
               >
                 Publish Circular
               </button>
             </form>
 
-            <div className="space-y-3 lg:col-span-7">
+            <div className="divide-y divide-[#E5EAE6] border-y border-[#E5EAE6] lg:col-span-7">
               {circulars.map((c) => (
-                <div
-                  key={c.id}
-                  className="flex items-start justify-between gap-3 rounded-[20px] border border-[#D6DFC8] bg-white p-5"
-                >
+                <div key={c.id} className="flex items-start justify-between gap-3 py-5">
                   <div>
-                    <span className="rounded-full bg-[#DCE5CD] px-2.5 py-0.5 text-[11px] font-semibold text-[#245330]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#356E3E]">
                       {c.category}
                     </span>
-                    <h4 className="mt-1.5 font-bold text-[#1B3B24]">{c.title}</h4>
-                    <p className="mt-1 text-xs text-[#465F4C]">{c.body}</p>
+                    <h4 className="mt-1 font-bold text-[#14261B]">{c.title}</h4>
+                    <p className="mt-1 text-xs leading-relaxed text-[#465F4C]">{c.body}</p>
                   </div>
                   <button
                     type="button"
+                    aria-label={`Delete ${c.title}`}
                     onClick={async () => {
                       await api.deleteCircular(c.id);
                       await loadAdminData();
                       showToast('Circular deleted.');
                     }}
-                    className="rounded-full p-1.5 text-[#465F4C] hover:bg-[#F5ECD7] hover:text-[#9B3B2B]"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[#9B3B2B] hover:bg-[#FDF6F5]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -855,28 +956,25 @@ export function UnitAdminPage() {
 
         {/* MEMBERS TAB */}
         {tab === 'members' && (
-          <div className="space-y-6">
+          <div className="space-y-8">
             {pendingMembers.length > 0 && (
-              <section className="rounded-[20px] border border-[#DFC896] bg-[#F5ECD7]/70 p-6">
-                <h3 className="font-display text-lg font-bold text-[#7C5D1A]">
+              <section className="rounded-[16px] border border-[#D8C284] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06)]">
+                <h3 className="font-display text-lg font-bold text-[#7A5C12]">
                   Pending Join Requests ({pendingMembers.length})
                 </h3>
-                <div className="mt-3 space-y-2">
+                <div className="mt-3 divide-y divide-[#E5EAE6]">
                   {pendingMembers.map((m) => (
-                    <div
-                      key={m.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white p-3.5"
-                    >
-                      <span className="text-sm font-bold text-[#1B3B24]">{m.full_name}</span>
+                    <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
+                      <span className="text-sm font-bold text-[#14261B]">{m.full_name}</span>
                       <div className="flex gap-2">
                         <button
                           type="button"
                           onClick={async () => {
                             await api.updateMemberStatusOrRole(unit.id, m.id, { status: 'approved' });
                             await loadAdminData();
-                            showToast(`${m.full_name} approved!`);
+                            showToast(`${m.full_name} approved.`);
                           }}
-                          className="inline-flex items-center gap-1 rounded-full bg-[#245330] px-3.5 py-1.5 text-xs font-semibold text-white"
+                          className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] bg-[#245330] px-4 py-2 text-xs font-semibold text-white"
                         >
                           <Check className="h-3.5 w-3.5" />
                           Approve
@@ -888,7 +986,7 @@ export function UnitAdminPage() {
                             await loadAdminData();
                             showToast('Request rejected.');
                           }}
-                          className="inline-flex items-center gap-1 rounded-full bg-[#DCE5CD] px-3.5 py-1.5 text-xs font-semibold text-[#245330]"
+                          className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-2 text-xs font-semibold text-[#14261B]"
                         >
                           <X className="h-3.5 w-3.5" />
                           Reject
@@ -900,39 +998,39 @@ export function UnitAdminPage() {
               </section>
             )}
 
-            <section className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
-              <h3 className="font-display text-lg font-bold text-[#245330]">
+            <section>
+              <h3 className="font-display text-lg font-bold text-[#14261B]">
                 Approved Members ({approvedMembers.length})
               </h3>
-              <div className="mt-4 space-y-2.5">
-                {approvedMembers.map((m) => (
-                  <div
-                    key={m.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D6DFC8] bg-[#ECF1E2] px-4 py-3"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-sm font-bold text-[#1B3B24]">{m.full_name}</span>
-                      {m.level && <LevelBadge level={m.level} />}
-                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#465F4C]">
-                        {m.role}
-                      </span>
+              <div className="mt-4 overflow-x-auto rounded-[16px] border border-[#D6DFC8] bg-white shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]">
+                <div className="divide-y divide-[#E5EAE6]">
+                  {approvedMembers.map((m) => (
+                    <div
+                      key={m.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 transition hover:bg-[#F5F8F4]"
+                    >
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="text-sm font-bold text-[#14261B]">{m.full_name}</span>
+                        {m.level && <LevelBadge level={m.level} />}
+                        <span className="text-xs font-semibold uppercase text-[#465F4C]">{m.role}</span>
+                      </div>
+                      {m.user_id !== user.id && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const nextRole = m.role === 'admin' ? 'member' : 'admin';
+                            await api.updateMemberStatusOrRole(unit.id, m.id, { role: nextRole });
+                            await loadAdminData();
+                            showToast(`Updated ${m.full_name} role to ${nextRole}.`);
+                          }}
+                          className="min-h-[44px] rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-2 text-xs font-semibold text-[#14261B] hover:border-[#245330]"
+                        >
+                          {m.role === 'admin' ? 'Remove Admin' : 'Make Unit Admin'}
+                        </button>
+                      )}
                     </div>
-                    {m.user_id !== user.id && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const nextRole = m.role === 'admin' ? 'member' : 'admin';
-                          await api.updateMemberStatusOrRole(unit.id, m.id, { role: nextRole });
-                          await loadAdminData();
-                          showToast(`Updated ${m.full_name} role to ${nextRole}.`);
-                        }}
-                        className="rounded-full bg-[#DCE5CD] px-3.5 py-1.5 text-xs font-semibold text-[#245330] hover:bg-[#B6C89F]/70"
-                      >
-                        {m.role === 'admin' ? 'Remove Admin' : 'Make Unit Admin'}
-                      </button>
-                    )}
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </section>
           </div>
@@ -940,13 +1038,13 @@ export function UnitAdminPage() {
 
         {/* POINTS & LOG TAB */}
         {tab === 'points' && (
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div className="grid gap-8 lg:grid-cols-12">
             <form
               onSubmit={handleAwardPoints}
-              className="space-y-3 rounded-[20px] border border-[#D6DFC8] bg-white p-6 lg:col-span-5"
+              className="space-y-4 rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)] lg:col-span-5"
             >
-              <h3 className="font-display text-lg font-bold text-[#245330]">Award Points (Admin Only)</h3>
-              <div className="flex flex-wrap gap-1.5">
+              <h3 className="font-display text-lg font-bold text-[#14261B]">Award Points (Admin Only)</h3>
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -954,7 +1052,7 @@ export function UnitAdminPage() {
                     setPtAmount('20');
                     setPtReason('Volunteered / helped organise program');
                   }}
-                  className="rounded-full bg-[#DCE5CD] px-3 py-1 text-xs font-semibold text-[#245330]"
+                  className="min-h-[38px] rounded-[10px] border border-[#D6DFC8] bg-white px-3 py-1 text-xs font-semibold text-[#245330] hover:border-[#245330]"
                 >
                   +20 Volunteered
                 </button>
@@ -965,14 +1063,21 @@ export function UnitAdminPage() {
                     setPtAmount('30');
                     setPtReason('Led program / Performed');
                   }}
-                  className="rounded-full bg-[#F5ECD7] px-3 py-1 text-xs font-semibold text-[#7C5D1A]"
+                  className="min-h-[38px] rounded-[10px] border border-[#D8C284] bg-white px-3 py-1 text-xs font-semibold text-[#7A5C12] hover:border-[#7A5C12]"
                 >
                   +30 Led / Won
                 </button>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#465F4C]">Member *</label>
-                <select value={ptUserId} onChange={(e) => setPtUserId(e.target.value)} className={`${inputClass} mt-1`}>
+                <label htmlFor="pt-member" className={labelClass}>
+                  Member *
+                </label>
+                <select
+                  id="pt-member"
+                  value={ptUserId}
+                  onChange={(e) => setPtUserId(e.target.value)}
+                  className={inputClass}
+                >
                   {approvedMembers.map((m) => (
                     <option key={m.user_id} value={m.user_id}>
                       {m.full_name} ({m.total_points ?? 0} pts)
@@ -980,13 +1085,16 @@ export function UnitAdminPage() {
                   ))}
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#465F4C]">Source Type *</label>
+                  <label htmlFor="pt-source" className={labelClass}>
+                    Source Type *
+                  </label>
                   <select
+                    id="pt-source"
                     value={ptSource}
                     onChange={(e) => setPtSource(e.target.value as PointSourceType)}
-                    className={`${inputClass} mt-1`}
+                    className={inputClass}
                   >
                     <option value="volunteer">Volunteer (+20)</option>
                     <option value="lead">Led Program (+30)</option>
@@ -995,24 +1103,30 @@ export function UnitAdminPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#465F4C]">Points *</label>
+                  <label htmlFor="pt-amount" className={labelClass}>
+                    Points *
+                  </label>
                   <input
+                    id="pt-amount"
                     type="number"
                     required
                     min={1}
                     max={500}
                     value={ptAmount}
                     onChange={(e) => setPtAmount(e.target.value)}
-                    className={`${inputClass} mt-1`}
+                    className={inputClass}
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#465F4C]">Related Program (optional)</label>
+                <label htmlFor="pt-prog" className={labelClass}>
+                  Related Program (optional)
+                </label>
                 <select
+                  id="pt-prog"
                   value={ptProgramId}
                   onChange={(e) => setPtProgramId(e.target.value)}
-                  className={`${inputClass} mt-1`}
+                  className={inputClass}
                 >
                   <option value="">None / General unit contribution</option>
                   {programs.map((p) => (
@@ -1023,46 +1137,59 @@ export function UnitAdminPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#465F4C]">Reason *</label>
+                <label htmlFor="pt-reason" className={labelClass}>
+                  Reason *
+                </label>
                 <input
+                  id="pt-reason"
                   type="text"
                   required
                   value={ptReason}
                   onChange={(e) => setPtReason(e.target.value)}
                   placeholder="e.g. Volunteered at registration desk"
-                  className={`${inputClass} mt-1`}
+                  className={inputClass}
                 />
               </div>
               <button
                 type="submit"
-                className="w-full rounded-full bg-[#245330] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#356E3E]"
+                className="min-h-[44px] w-full rounded-[12px] bg-[#245330] px-4 py-2.5 text-xs font-bold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] hover:bg-[#1C4125]"
               >
                 Award Points
               </button>
             </form>
 
-            <div className="rounded-[20px] border border-[#D6DFC8] bg-white p-6 lg:col-span-7">
-              <h3 className="font-display text-lg font-bold text-[#245330]">Points Audit Log</h3>
+            <div className="lg:col-span-7">
+              <h3 className="font-display text-lg font-bold text-[#14261B]">Points Audit Log</h3>
               <p className="text-xs text-[#465F4C]">Every point award records the member, reason, and awarding admin.</p>
-              <div className="mt-4 max-h-[420px] space-y-2 overflow-y-auto">
-                {pointsLog.map((log) => (
-                  <div
-                    key={log.id}
-                    className="flex items-center justify-between gap-2 rounded-2xl border border-[#D6DFC8] bg-[#ECF1E2] px-4 py-2.5 text-xs"
-                  >
-                    <div>
-                      <p className="font-bold text-[#1B3B24]">
-                        {log.user_name || log.user_id}{' '}
-                        <span className="font-normal text-[#465F4C]">· {log.source_type}</span>
-                      </p>
-                      <p className="text-[#465F4C]">{log.reason}</p>
-                      <p className="text-[11px] text-[#465F4C]/80">
-                        {formatDate(log.created_at)} · By {log.awarded_by_name || 'Admin'}
-                      </p>
-                    </div>
-                    <span className="font-display shrink-0 text-base font-bold text-[#245330]">+{log.points}</span>
-                  </div>
-                ))}
+              <div className="mt-4 max-h-[460px] overflow-y-auto rounded-[16px] border border-[#D6DFC8] bg-white shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]">
+                <table className="w-full text-left text-xs">
+                  <thead className="sticky top-0 border-b border-[#E5EAE6] bg-white font-bold uppercase text-[#465F4C]">
+                    <tr>
+                      <th className="px-4 py-3">Member</th>
+                      <th className="px-4 py-3">Reason</th>
+                      <th className="px-4 py-3 text-right">Points</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E5EAE6]">
+                    {pointsLog.map((log) => (
+                      <tr key={log.id} className="hover:bg-[#F5F8F4]">
+                        <td className="px-4 py-3 align-top">
+                          <p className="font-bold text-[#14261B]">{log.user_name || log.user_id}</p>
+                          <p className="text-[11px] capitalize text-[#465F4C]">{log.source_type}</p>
+                        </td>
+                        <td className="px-4 py-3 align-top">
+                          <p className="text-[#14261B]">{log.reason}</p>
+                          <p className="text-[11px] text-[#465F4C]">
+                            {formatDate(log.created_at)}, By {log.awarded_by_name || 'Admin'}
+                          </p>
+                        </td>
+                        <td className="font-display px-4 py-3 text-right align-top text-sm font-bold tabular-nums text-[#245330]">
+                          +{log.points}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -1070,25 +1197,34 @@ export function UnitAdminPage() {
 
         {/* UNIT SETTINGS TAB */}
         {tab === 'settings' && (
-          <form onSubmit={handleSaveSettings} className="max-w-2xl space-y-4 rounded-[20px] border border-[#D6DFC8] bg-white p-6">
-            <h3 className="font-display text-lg font-bold text-[#245330]">Unit Settings</h3>
+          <form
+            onSubmit={handleSaveSettings}
+            className="max-w-2xl space-y-4 rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]"
+          >
+            <h3 className="font-display text-lg font-bold text-[#14261B]">Unit Settings</h3>
             <div>
-              <label className="block text-xs font-medium text-[#465F4C]">Unit Name</label>
+              <label htmlFor="set-name" className={labelClass}>
+                Unit Name
+              </label>
               <input
+                id="set-name"
                 type="text"
                 required
                 value={sName}
                 onChange={(e) => setSName(e.target.value)}
-                className={`${inputClass} mt-1`}
+                className={inputClass}
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-[#465F4C]">District (Tag)</label>
+                <label htmlFor="set-district" className={labelClass}>
+                  District (Tag)
+                </label>
                 <select
+                  id="set-district"
                   value={sDistrict}
                   onChange={(e) => setSDistrict(e.target.value)}
-                  className={`${inputClass} mt-1`}
+                  className={inputClass}
                 >
                   {KERALA_DISTRICTS.map((d) => (
                     <option key={d} value={d}>
@@ -1098,34 +1234,40 @@ export function UnitAdminPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#465F4C]">Division / Sector</label>
+                <label htmlFor="set-division" className={labelClass}>
+                  Division / Sector
+                </label>
                 <input
+                  id="set-division"
                   type="text"
                   value={sDivision}
                   onChange={(e) => setSDivision(e.target.value)}
-                  className={`${inputClass} mt-1`}
+                  className={inputClass}
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#465F4C]">Description</label>
+              <label htmlFor="set-desc" className={labelClass}>
+                Description
+              </label>
               <textarea
+                id="set-desc"
                 rows={3}
                 value={sDesc}
                 onChange={(e) => setSDesc(e.target.value)}
-                className={`${inputClass} mt-1`}
+                className="w-full rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2.5 text-sm text-[#14261B] outline-none focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#465F4C]">Theme Colour</label>
-              <div className="mt-2 flex gap-2">
+              <span className={labelClass}>Theme Colour</span>
+              <div className="mt-1 flex gap-2">
                 {THEME_COLOURS.map((c) => (
                   <button
                     key={c.value}
                     type="button"
                     onClick={() => setSColour(c.value)}
                     className={`h-8 w-8 rounded-full border-2 ${
-                      sColour === c.value ? 'scale-110 border-[#245330]' : 'border-transparent'
+                      sColour === c.value ? 'scale-110 border-[#14261B]' : 'border-transparent'
                     }`}
                     style={{ backgroundColor: c.value }}
                     title={c.name}
@@ -1134,17 +1276,20 @@ export function UnitAdminPage() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#465F4C]">Contact WhatsApp</label>
+              <label htmlFor="set-wa" className={labelClass}>
+                Contact WhatsApp
+              </label>
               <input
+                id="set-wa"
                 type="tel"
                 value={sWhatsapp}
                 onChange={(e) => setSWhatsapp(e.target.value)}
-                className={`${inputClass} mt-1`}
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#DCE5CD] px-4 py-2 text-xs font-semibold text-[#245330]">
-                <Upload className="h-3.5 w-3.5" />
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-2 text-xs font-semibold text-[#14261B] hover:border-[#245330]">
+                <Upload className="h-3.5 w-3.5 text-[#245330]" />
                 Change Logo
                 <input
                   type="file"
@@ -1159,7 +1304,7 @@ export function UnitAdminPage() {
             </div>
             <button
               type="submit"
-              className="rounded-full bg-[#245330] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#356E3E]"
+              className="min-h-[44px] rounded-[12px] bg-[#245330] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] hover:bg-[#1C4125]"
             >
               Save Settings
             </button>

@@ -51,21 +51,25 @@ export function UnitCalendarPage() {
   const selectedPrograms = programsByDate.get(selectedDate) || [];
 
   if (loading || !unit) {
-    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#465F4C]">Loading calendar...</div>;
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="h-64 rounded-[16px] bg-[#F5F8F4]" />
+      </div>
+    );
   }
 
   return (
     <UnitShell unit={unit}>
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-[20px] border border-[#D6DFC8] bg-white p-5 sm:p-6 lg:col-span-7">
+      <div className="grid gap-8 lg:grid-cols-12">
+        <div className="rounded-[16px] border border-[#D6DFC8] bg-white p-5 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)] sm:p-6 lg:col-span-7">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold text-[#245330]">{monthLabel}</h2>
-            <div className="flex items-center gap-1.5">
+            <h2 className="font-display text-xl font-extrabold text-[#14261B]">{monthLabel}</h2>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 aria-label="Previous month"
                 onClick={() => setCursor(new Date(year, month - 1, 1))}
-                className="rounded-full border border-[#D6DFC8] bg-[#ECF1E2] p-2 text-[#245330] hover:bg-[#DCE5CD]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] border border-[#D6DFC8] bg-white text-[#14261B] transition hover:border-[#245330]"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -73,7 +77,7 @@ export function UnitCalendarPage() {
                 type="button"
                 aria-label="Next month"
                 onClick={() => setCursor(new Date(year, month + 1, 1))}
-                className="rounded-full border border-[#D6DFC8] bg-[#ECF1E2] p-2 text-[#245330] hover:bg-[#DCE5CD]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] border border-[#D6DFC8] bg-white text-[#14261B] transition hover:border-[#245330]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -102,19 +106,19 @@ export function UnitCalendarPage() {
                   key={iso}
                   type="button"
                   onClick={() => setSelectedDate(iso)}
-                  className={`flex h-12 flex-col items-center justify-center rounded-2xl border text-xs font-semibold transition sm:h-14 ${
+                  className={`flex h-12 flex-col items-center justify-center rounded-[12px] border text-xs font-semibold tabular-nums transition sm:h-14 ${
                     isSelected
                       ? 'border-[#245330] bg-[#245330] text-white'
                       : dayPrograms.length > 0
-                        ? 'border-[#B6C89F] bg-[#DCE5CD] text-[#245330] hover:border-[#356E3E]'
-                        : 'border-[#D6DFC8] bg-[#ECF1E2] text-[#1B3B24] hover:bg-[#DCE5CD]/40'
+                        ? 'border-[#356E3E] bg-white font-bold text-[#245330] hover:bg-[#F5F8F4]'
+                        : 'border-[#E5EAE6] bg-white text-[#14261B] hover:bg-[#F5F8F4]'
                   }`}
                 >
                   <span>{dayNum}</span>
                   {dayPrograms.length > 0 && (
                     <span
                       className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
-                        isSelected ? 'bg-[#DCE5CD]' : 'bg-[#356E3E]'
+                        isSelected ? 'bg-white' : 'bg-[#245330]'
                       }`}
                     />
                   )}
@@ -124,30 +128,30 @@ export function UnitCalendarPage() {
           </div>
         </div>
 
-        <div className="rounded-[20px] border border-[#D6DFC8] bg-white p-6 lg:col-span-5">
-          <div className="flex items-center gap-2">
+        <div className="lg:col-span-5">
+          <div className="flex items-center gap-2 border-b border-[#E5EAE6] pb-3">
             <CalendarIcon className="h-4 w-4 text-[#356E3E]" />
-            <h3 className="font-display text-lg font-bold text-[#245330]">
+            <h3 className="font-display text-lg font-extrabold text-[#14261B]">
               Programs on {formatDate(selectedDate)}
             </h3>
           </div>
           {selectedPrograms.length === 0 ? (
             <p className="mt-4 text-sm text-[#465F4C]">No programs scheduled on this date.</p>
           ) : (
-            <div className="mt-4 space-y-3">
+            <div className="divide-y divide-[#E5EAE6]">
               {selectedPrograms.map((p) => (
                 <Link
                   key={p.id}
                   to={`/u/${unit.slug}/programs/${p.id}`}
-                  className="block rounded-2xl border border-[#D6DFC8] bg-[#ECF1E2] p-4 transition hover:border-[#B6C89F] hover:bg-white"
+                  className="block py-4 transition duration-150 hover:bg-[#F5F8F4]"
                 >
-                  <span className="rounded-full bg-[#DCE5CD] px-2.5 py-0.5 text-[11px] font-semibold text-[#245330]">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#356E3E]">
                     {p.category}
                   </span>
-                  <h4 className="mt-2 text-sm font-bold text-[#1B3B24]">{p.title}</h4>
+                  <h4 className="mt-1 text-base font-bold text-[#14261B]">{p.title}</h4>
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-[#465F4C]">
                     <Clock className="h-3.5 w-3.5 text-[#356E3E]" />
-                    {formatTime(p.start_time)} – {formatTime(p.end_time)}
+                    {formatTime(p.start_time)} to {formatTime(p.end_time)}
                   </p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#465F4C]">
                     <MapPin className="h-3.5 w-3.5 text-[#356E3E]" />

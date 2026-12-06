@@ -35,76 +35,75 @@ export function PlatformAdminPage() {
   const pendingUnits = units.filter((u) => u.status === 'pending');
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-10">
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#245330] text-[#ECF1E2]">
+    <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
+      <div className="flex items-center gap-3 border-b border-[#E5EAE6] pb-6">
+        <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#245330] text-white">
           <Shield className="h-5 w-5" />
         </div>
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#245330]">Platform Admin</h1>
+          <h1 className="font-display text-[28px] font-extrabold text-[#14261B]">Platform Admin</h1>
           <p className="text-sm text-[#465F4C]">
-            Approve new unit creations or suspend spam units. Units remain autonomous for their own programs &amp;
+            Approve new unit creations or suspend spam units. Units remain autonomous for their own programs and
             circulars.
           </p>
         </div>
       </div>
 
       {message && (
-        <div className="rounded-2xl border border-[#B6C89F] bg-[#DCE5CD] px-4 py-3 text-sm font-medium text-[#245330]">
+        <div className="rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-3 text-sm font-medium text-[#245330] shadow-[0_1px_2px_rgba(20,40,25,0.06)]">
           {message}
         </div>
       )}
 
       {/* Pending Approvals */}
-      <section className="rounded-[20px] border border-[#DFC896] bg-[#F5ECD7]/60 p-6">
-        <h2 className="font-display text-lg font-bold text-[#7C5D1A]">
+      <section className="rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]">
+        <h2 className="font-display text-xl font-extrabold text-[#14261B]">
           Pending Unit Approvals ({pendingUnits.length})
         </h2>
         {loading ? (
-          <p className="mt-3 text-sm text-[#465F4C]">Loading...</p>
+          <div className="mt-4 h-24 rounded-[12px] bg-[#F5F8F4]" />
         ) : pendingUnits.length === 0 ? (
           <p className="mt-2 text-sm text-[#465F4C]">No pending unit requests right now.</p>
         ) : (
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 divide-y divide-[#E5EAE6]">
             {pendingUnits.map((u) => (
-              <div key={u.id} className="rounded-2xl border border-[#D6DFC8] bg-white p-5">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                  <div>
-                    <h3 className="text-base font-bold text-[#1B3B24]">{u.name}</h3>
-                    <p className="text-xs text-[#465F4C]">
-                      Slug: <code>/u/{u.slug}</code> · {u.district}
-                      {u.division ? ` · ${u.division}` : ''} · Requested {formatDate(u.created_at)}
-                    </p>
-                    <p className="mt-2 text-sm text-[#465F4C]">{u.description}</p>
-                  </div>
-                  <div className="flex shrink-0 flex-col gap-2 sm:w-64">
+              <div key={u.id} className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-start">
+                <div>
+                  <h3 className="text-base font-bold text-[#14261B]">{u.name}</h3>
+                  <p className="text-xs text-[#465F4C]">
+                    Slug: <code>/u/{u.slug}</code>, {u.district}
+                    {u.division ? `, ${u.division}` : ''}, Requested {formatDate(u.created_at)}
+                  </p>
+                  <p className="mt-2 text-sm text-[#465F4C]">{u.description}</p>
+                </div>
+                <div className="flex shrink-0 flex-col gap-2 sm:w-72">
+                  <button
+                    type="button"
+                    onClick={() => handleStatusChange(u.id, 'approved')}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-[#245330] px-4 py-2 text-xs font-bold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] transition hover:bg-[#1C4125]"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    Approve Unit
+                  </button>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      aria-label={`Rejection reason for ${u.name}`}
+                      placeholder="Rejection reason..."
+                      value={rejectReasons[u.id] || ''}
+                      onChange={(e) =>
+                        setRejectReasons((prev) => ({ ...prev, [u.id]: e.target.value }))
+                      }
+                      className="min-h-[44px] flex-1 rounded-[12px] border border-[#D6DFC8] bg-white px-3 py-1.5 text-xs text-[#14261B] outline-none focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20"
+                    />
                     <button
                       type="button"
-                      onClick={() => handleStatusChange(u.id, 'approved')}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#245330] px-4 py-2 text-xs font-bold text-white hover:bg-[#356E3E]"
+                      onClick={() => handleStatusChange(u.id, 'rejected')}
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] border border-[#E5C9C5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#9B3B2B] hover:border-[#9B3B2B]"
                     >
-                      <CheckCircle2 className="h-4 w-4" />
-                      Approve Unit
+                      <XCircle className="h-3.5 w-3.5" />
+                      Reject
                     </button>
-                    <div className="flex gap-1.5">
-                      <input
-                        type="text"
-                        placeholder="Rejection reason..."
-                        value={rejectReasons[u.id] || ''}
-                        onChange={(e) =>
-                          setRejectReasons((prev) => ({ ...prev, [u.id]: e.target.value }))
-                        }
-                        className="flex-1 rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-2.5 py-1.5 text-xs text-[#1B3B24]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleStatusChange(u.id, 'rejected')}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#9B3B2B] px-3 py-1.5 text-xs font-semibold text-white"
-                      >
-                        <XCircle className="h-3.5 w-3.5" />
-                        Reject
-                      </button>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -114,64 +113,66 @@ export function PlatformAdminPage() {
       </section>
 
       {/* All Units Directory */}
-      <section className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
-        <h2 className="font-display text-lg font-bold text-[#245330]">All Units ({units.length})</h2>
-        <div className="mt-4 space-y-2.5">
-          {units.map((u) => (
-            <div
-              key={u.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D6DFC8] bg-[#ECF1E2] p-4"
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-[#1B3B24]">{u.name}</span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
-                      u.status === 'approved'
-                        ? 'bg-[#DCE5CD] text-[#245330]'
-                        : 'bg-[#F5ECD7] text-[#7C5D1A]'
-                    }`}
-                  >
-                    {u.status}
-                  </span>
-                </div>
-                <p className="text-xs text-[#465F4C]">
-                  /u/{u.slug} · {u.district}
-                  {u.division ? ` · ${u.division}` : ''}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                {u.status === 'approved' && (
-                  <>
-                    <Link
-                      to={`/u/${u.slug}`}
-                      className="rounded-full bg-[#DCE5CD] px-3.5 py-1.5 text-xs font-semibold text-[#245330]"
+      <section>
+        <h2 className="font-display text-xl font-extrabold text-[#14261B]">All Units ({units.length})</h2>
+        <div className="mt-4 overflow-x-auto rounded-[16px] border border-[#D6DFC8] bg-white shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)]">
+          <div className="divide-y divide-[#E5EAE6]">
+            {units.map((u) => (
+              <div
+                key={u.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 transition hover:bg-[#F5F8F4]"
+              >
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-bold text-[#14261B]">{u.name}</span>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                        u.status === 'approved'
+                          ? 'border-[#B6C89F] bg-white text-[#245330]'
+                          : 'border-[#D8C284] bg-white text-[#7A5C12]'
+                      }`}
                     >
-                      View
-                    </Link>
+                      {u.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#465F4C]">
+                    /u/{u.slug}, {u.district}
+                    {u.division ? `, ${u.division}` : ''}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  {u.status === 'approved' && (
+                    <>
+                      <Link
+                        to={`/u/${u.slug}`}
+                        className="inline-flex min-h-[44px] items-center rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-2 text-xs font-semibold text-[#14261B] hover:border-[#245330]"
+                      >
+                        View
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange(u.id, 'suspended')}
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] border border-[#E5C9C5] bg-white px-4 py-2 text-xs font-semibold text-[#9B3B2B] hover:border-[#9B3B2B]"
+                      >
+                        <Ban className="h-3.5 w-3.5" />
+                        Suspend
+                      </button>
+                    </>
+                  )}
+                  {u.status === 'suspended' && (
                     <button
                       type="button"
-                      onClick={() => handleStatusChange(u.id, 'suspended')}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#F5ECD7] px-3.5 py-1.5 text-xs font-semibold text-[#9B3B2B]"
+                      onClick={() => handleStatusChange(u.id, 'approved')}
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] bg-[#245330] px-4 py-2 text-xs font-semibold text-white"
                     >
-                      <Ban className="h-3.5 w-3.5" />
-                      Suspend
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Reactivate
                     </button>
-                  </>
-                )}
-                {u.status === 'suspended' && (
-                  <button
-                    type="button"
-                    onClick={() => handleStatusChange(u.id, 'approved')}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#245330] px-3.5 py-1.5 text-xs font-semibold text-white"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    Reactivate
-                  </button>
-                )}
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
     </div>

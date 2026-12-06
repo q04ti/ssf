@@ -101,35 +101,38 @@ export function CreateUnitPage() {
     }
   };
 
+  const fieldClass =
+    'min-h-[44px] w-full rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2.5 text-sm text-[#14261B] outline-none transition duration-150 focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20';
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
-      <div className="rounded-[20px] border border-[#D6DFC8] bg-white p-6 sm:p-9">
-        <h1 className="font-display text-2xl font-bold text-[#245330] sm:text-3xl">
-          {editingRejected ? `Edit & Resubmit: ${editingRejected.name}` : 'Create a Unit'}
+      <div className="rounded-[16px] border border-[#D6DFC8] bg-white p-6 shadow-[0_1px_2px_rgba(20,40,25,0.06),0_8px_24px_rgba(20,40,25,0.08)] sm:p-9">
+        <h1 className="font-display text-[28px] font-extrabold text-[#14261B]">
+          {editingRejected ? `Edit and Resubmit: ${editingRejected.name}` : 'Create a Unit'}
         </h1>
-        <p className="mt-1.5 text-sm text-[#465F4C]">
-          Launch an independent mini-website for your unit. District &amp; Division are search tags only—your committee
-          stays autonomous.
+        <p className="mt-1.5 text-[15px] text-[#465F4C]">
+          Launch an independent hub for your unit. District and Division act as search tags only while your unit
+          committee stays autonomous.
         </p>
 
         {rejectedUnits.length > 0 && !editingRejected && (
-          <div className="mt-5 space-y-2 rounded-2xl border border-[#DFC896] bg-[#F5ECD7] p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#7C5D1A]">
-              Rejected Unit Requests (Can be edited &amp; resubmitted)
+          <div className="mt-6 space-y-2 rounded-[12px] border border-[#D8C284] bg-white p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#7A5C12]">
+              Rejected Unit Requests
             </p>
             {rejectedUnits.map((ru) => (
-              <div key={ru.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3">
+              <div key={ru.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5EAE6] pt-3">
                 <div>
-                  <p className="text-sm font-bold text-[#1B3B24]">{ru.name}</p>
+                  <p className="text-sm font-bold text-[#14261B]">{ru.name}</p>
                   <p className="text-xs text-[#9B3B2B]">Reason: {ru.rejection_reason || 'Needs more info'}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => startResubmit(ru)}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#245330] px-3.5 py-1.5 text-xs font-semibold text-white"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#245330] px-4 py-2 text-xs font-semibold text-white"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Edit &amp; Resubmit
+                  Edit and Resubmit
                 </button>
               </div>
             ))}
@@ -137,39 +140,39 @@ export function CreateUnitPage() {
         )}
 
         {submittedUnit ? (
-          <div className="mt-6 rounded-2xl border border-[#B6C89F] bg-[#DCE5CD]/60 p-6 text-center">
-            <CheckCircle2 className="mx-auto h-10 w-10 text-[#356E3E]" />
-            <h2 className="font-display mt-3 text-xl font-bold text-[#245330]">Unit Submitted for Approval!</h2>
-            <p className="mt-1.5 text-sm text-[#1B3B24]">
-              <strong>{submittedUnit.name}</strong> has status <strong>Pending Approval</strong>. Once the Platform
-              Admin approves it, it will go live at <code>/u/{submittedUnit.slug}</code> and you will automatically
-              become its first Unit Admin.
+          <div className="mt-6 rounded-[12px] border border-[#D6DFC8] bg-white p-6 text-center">
+            <CheckCircle2 className="mx-auto h-10 w-10 text-[#245330]" />
+            <h2 className="font-display mt-3 text-xl font-bold text-[#14261B]">Unit Submitted for Approval</h2>
+            <p className="mt-1.5 text-sm text-[#465F4C]">
+              <strong className="text-[#14261B]">{submittedUnit.name}</strong> has status{' '}
+              <strong className="text-[#14261B]">Pending Approval</strong>. Once the Platform Admin approves it, it will
+              go live at <code>/u/{submittedUnit.slug}</code> and you will become its first Unit Admin.
             </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
               <Link
                 to="/dashboard"
-                className="rounded-full bg-[#245330] px-5 py-2.5 text-sm font-semibold text-white"
+                className="inline-flex min-h-[44px] items-center rounded-[12px] bg-[#245330] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)]"
               >
                 Go to My Dashboard
               </Link>
               <Link
                 to="/"
-                className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#245330]"
+                className="inline-flex min-h-[44px] items-center rounded-[12px] border border-[#D6DFC8] bg-white px-5 py-2.5 text-sm font-semibold text-[#14261B]"
               >
                 Back to Home
               </Link>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             {error && (
-              <div className="rounded-xl border border-[#DFC896] bg-[#F5ECD7] px-3.5 py-2.5 text-sm text-[#9B3B2B]">
+              <div className="rounded-[12px] border border-[#E5C9C5] bg-white px-4 py-3 text-sm text-[#9B3B2B]">
                 {error}
               </div>
             )}
 
             <div>
-              <label htmlFor="unit-name" className="block text-sm font-medium text-[#1B3B24]">
+              <label htmlFor="unit-name" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
                 Unit Name *
               </label>
               <input
@@ -179,16 +182,16 @@ export function CreateUnitPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Pattuvam Unit"
-                className="mt-1 w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-3.5 py-2.5 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
+                className={fieldClass}
               />
             </div>
 
             <div>
-              <label htmlFor="unit-slug" className="block text-sm font-medium text-[#1B3B24]">
+              <label htmlFor="unit-slug" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
                 Public URL Slug *
               </label>
-              <div className="mt-1 flex items-center rounded-xl border border-[#D6DFC8] bg-[#DCE5CD]/40">
-                <span className="pl-3 text-xs font-medium text-[#465F4C]">/u/</span>
+              <div className="flex items-center rounded-[12px] border border-[#D6DFC8] bg-white focus-within:border-[#245330] focus-within:ring-2 focus-within:ring-[#245330]/20">
+                <span className="pl-3.5 text-xs font-medium text-[#465F4C]">/u/</span>
                 <input
                   id="unit-slug"
                   type="text"
@@ -200,21 +203,21 @@ export function CreateUnitPage() {
                     setSlug(slugify(e.target.value));
                   }}
                   placeholder="pattuvam-unit"
-                  className="w-full rounded-r-xl bg-white px-2.5 py-2.5 text-sm text-[#1B3B24] outline-none disabled:bg-[#ECF1E2]"
+                  className="min-h-[44px] w-full rounded-r-[12px] bg-white px-2.5 py-2.5 text-sm text-[#14261B] outline-none disabled:bg-[#F5F8F4]"
                 />
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="unit-district" className="block text-sm font-medium text-[#1B3B24]">
+                <label htmlFor="unit-district" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
                   District (Tag) *
                 </label>
                 <select
                   id="unit-district"
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-3 py-2.5 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
+                  className={fieldClass}
                 >
                   {KERALA_DISTRICTS.map((d) => (
                     <option key={d} value={d}>
@@ -224,7 +227,7 @@ export function CreateUnitPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="unit-division" className="block text-sm font-medium text-[#1B3B24]">
+                <label htmlFor="unit-division" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
                   Division / Sector
                 </label>
                 <input
@@ -233,13 +236,13 @@ export function CreateUnitPage() {
                   value={division}
                   onChange={(e) => setDivision(e.target.value)}
                   placeholder="e.g. Taliparamba"
-                  className="mt-1 w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-3.5 py-2.5 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
+                  className={fieldClass}
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="unit-desc" className="block text-sm font-medium text-[#1B3B24]">
+              <label htmlFor="unit-desc" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
                 Description *
               </label>
               <textarea
@@ -248,14 +251,14 @@ export function CreateUnitPage() {
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Tell students what your unit does — study circles, library, service drives..."
-                className="mt-1 w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-3.5 py-2.5 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
+                placeholder="Describe your unit's weekly study circles, library, or community programs"
+                className="w-full rounded-[12px] border border-[#D6DFC8] bg-white px-3.5 py-2.5 text-sm text-[#14261B] outline-none transition duration-150 focus:border-[#245330] focus:ring-2 focus:ring-[#245330]/20"
               />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <span className="block text-sm font-medium text-[#1B3B24]">Theme Colour</span>
+                <span className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">Theme Colour</span>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {THEME_COLOURS.map((c) => (
                     <button
@@ -264,7 +267,7 @@ export function CreateUnitPage() {
                       onClick={() => setThemeColour(c.value)}
                       aria-label={c.name}
                       className={`h-8 w-8 rounded-full border-2 transition ${
-                        themeColour === c.value ? 'scale-110 border-[#245330]' : 'border-transparent'
+                        themeColour === c.value ? 'scale-110 border-[#14261B]' : 'border-transparent'
                       }`}
                       style={{ backgroundColor: c.value }}
                       title={c.name}
@@ -274,8 +277,8 @@ export function CreateUnitPage() {
               </div>
 
               <div>
-                <label htmlFor="unit-wa" className="block text-sm font-medium text-[#1B3B24]">
-                  Contact WhatsApp <span className="text-xs text-[#465F4C]">(optional)</span>
+                <label htmlFor="unit-wa" className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">
+                  Contact WhatsApp <span className="text-xs font-normal text-[#465F4C]">(optional)</span>
                 </label>
                 <input
                   id="unit-wa"
@@ -283,19 +286,23 @@ export function CreateUnitPage() {
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
                   placeholder="919876543210"
-                  className="mt-1 w-full rounded-xl border border-[#D6DFC8] bg-[#ECF1E2] px-3.5 py-2.5 text-sm text-[#1B3B24] outline-none focus:border-[#356E3E] focus:bg-white"
+                  className={fieldClass}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#1B3B24]">Unit Logo (optional)</label>
-              <div className="mt-1.5 flex items-center gap-3">
+              <span className="mb-1.5 block text-[13px] font-semibold text-[#14261B]">Unit Logo (optional)</span>
+              <div className="flex items-center gap-3">
                 {logoUrl && (
-                  <img src={logoUrl} alt="Unit logo preview" className="h-12 w-12 rounded-xl border border-[#D6DFC8] object-cover" />
+                  <img
+                    src={logoUrl}
+                    alt="Unit logo preview"
+                    className="h-12 w-12 rounded-[12px] border border-[#D6DFC8] object-cover"
+                  />
                 )}
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#DCE5CD] px-4 py-2 text-xs font-semibold text-[#245330] hover:bg-[#B6C89F]/70">
-                  <Upload className="h-4 w-4" />
+                <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-[#D6DFC8] bg-white px-4 py-2 text-xs font-semibold text-[#14261B] hover:border-[#245330]">
+                  <Upload className="h-4 w-4 text-[#245330]" />
                   {uploading ? 'Uploading...' : 'Upload Logo'}
                   <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
                 </label>
@@ -305,7 +312,7 @@ export function CreateUnitPage() {
             <button
               type="submit"
               disabled={submitting || uploading}
-              className="w-full rounded-full bg-[#245330] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#356E3E] disabled:opacity-60"
+              className="min-h-[44px] w-full rounded-[12px] bg-[#245330] px-5 py-3 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(36,83,48,0.25)] transition duration-150 ease-out hover:-translate-y-px hover:bg-[#1C4125] disabled:opacity-50"
             >
               {submitting ? 'Submitting...' : editingRejected ? 'Resubmit Unit' : 'Submit Unit for Approval'}
             </button>

@@ -1,4 +1,4 @@
-import { ShieldCheck, Users } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
@@ -18,36 +18,37 @@ export function UnitMembersPage() {
   }, [unit]);
 
   if (loading || !unit) {
-    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#465F4C]">Loading members...</div>;
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="h-48 rounded-[16px] bg-[#F5F8F4]" />
+      </div>
+    );
   }
 
   return (
     <UnitShell unit={unit}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Users className="h-5 w-5 text-[#356E3E]" />
-          <div>
-            <h2 className="font-display text-2xl font-bold text-[#245330]">Unit Members</h2>
-            <p className="text-sm text-[#465F4C]">
-              First names, levels, and badges only. Phone numbers &amp; emails are always kept private.
-            </p>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5EAE6] pb-6">
+        <div>
+          <h2 className="font-display text-[28px] font-extrabold text-[#14261B]">Unit Members</h2>
+          <p className="mt-1 text-[15px] text-[#465F4C]">
+            First names, levels, and badges only. Phone numbers and emails are always kept private.
+          </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE5CD] px-3.5 py-1 text-xs font-semibold text-[#245330]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DFC8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#245330]">
           <ShieldCheck className="h-3.5 w-3.5 text-[#356E3E]" />
           Privacy Protected
         </span>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="divide-y divide-[#E5EAE6]">
         {members.map((m) => (
-          <div key={m.user_id} className="rounded-[18px] border border-[#D6DFC8] bg-white p-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-base font-bold text-[#1B3B24]">{m.first_name}</p>
+          <div key={m.user_id} className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-3">
+              <p className="text-base font-bold text-[#14261B]">{m.first_name}</p>
               <LevelBadge level={m.level} />
             </div>
             {m.badges.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {m.badges.map((b) => (
                   <AchievementBadge key={b} name={b} />
                 ))}
