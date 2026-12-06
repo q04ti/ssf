@@ -1,4 +1,4 @@
-import { ArrowRight, Calendar, Flame, MapPin, Search, Sparkles, Trophy, Users } from 'lucide-react';
+import { ArrowRight, Calendar, MapPin, Search, Trophy, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CardCornerMotif, HeroAbstractArt } from '../components/AbstractArt';
@@ -55,8 +55,8 @@ export function HomePage() {
             </div>
 
             <div className="order-2 lg:order-1 lg:col-span-7">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B6C89F] bg-[#DCE5CD] px-3.5 py-1 text-xs font-semibold text-[#245330]">
-                <Sparkles className="h-3.5 w-3.5 text-[#6B9436]" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#B6C89F] bg-[#DCE5CD] px-3.5 py-1 text-xs font-semibold text-[#245330]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#6B9436]" aria-hidden="true" />
                 Independent Unit-Level Platform for Kerala
               </span>
               <h1 className="font-display mt-5 text-3xl font-extrabold leading-[1.06] tracking-tight text-[#245330] sm:text-5xl">
@@ -208,8 +208,7 @@ export function HomePage() {
                       <Users className="h-3.5 w-3.5 text-[#356E3E]" />
                       {unit.member_count} members
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE5CD]/70 px-2.5 py-0.5 font-semibold text-[#245330]">
-                      <Flame className="h-3 w-3 text-[#7DA343]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE5CD]/70 px-2.5 py-0.5 font-semibold text-[#245330]">
                       {unit.activity_score} pts/mo
                     </span>
                     <span className="inline-flex w-full items-center gap-1 pt-1 text-[11px] text-[#465F4C]">

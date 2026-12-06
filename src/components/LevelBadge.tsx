@@ -1,15 +1,15 @@
-import { Award, Star } from 'lucide-react';
+import { Award } from 'lucide-react';
 import { getLevelBadgeClasses } from '../lib/levels';
 import type { MemberLevel } from '../types';
 
 export function LevelBadge({ level }: { level: MemberLevel }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getLevelBadgeClasses(
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${getLevelBadgeClasses(
         level
       )}`}
     >
-      <Star className="h-3 w-3" />
+      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
       {level}
     </span>
   );

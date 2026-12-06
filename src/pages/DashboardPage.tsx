@@ -1,4 +1,4 @@
-import { Award, Calendar, CheckCircle2, FileBadge, History, Settings, Sparkles, Trophy } from 'lucide-react';
+import { Award, Calendar, CheckCircle2, FileBadge, History, Plus, Settings, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../components/LevelBadge';
@@ -53,7 +53,7 @@ export function DashboardPage() {
           to="/create-unit"
           className="inline-flex items-center gap-1.5 rounded-full bg-[#245330] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#356E3E]"
         >
-          <Sparkles className="h-4 w-4" />
+          <Plus className="h-4 w-4" />
           Create a Unit
         </Link>
       </div>

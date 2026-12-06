@@ -1,4 +1,4 @@
-import { Award, Calendar, Crown, FileText, MapPin, Megaphone, Sparkles, Trophy, Users } from 'lucide-react';
+import { Award, Calendar, FileText, Info, MapPin, Megaphone, Trophy, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
@@ -118,7 +118,7 @@ export function UnitHomePage() {
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3.5">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#245330] text-[#F5ECD7]">
-                    <Crown className="h-5 w-5" />
+                    <Award className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-[#7C5D1A]">
@@ -276,7 +276,7 @@ export function UnitHomePage() {
 
           <section className="rounded-[20px] border border-[#D6DFC8] bg-white p-6">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#356E3E]" />
+              <Info className="h-4 w-4 text-[#356E3E]" />
               <h2 className="font-display text-lg font-bold text-[#245330]">About {unit.name}</h2>
             </div>
             <p className="mt-2.5 text-sm leading-relaxed text-[#465F4C]">{unit.description}</p>

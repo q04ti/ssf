@@ -1,4 +1,4 @@
-import { ChevronDown, Menu, Settings, Shield, Sparkles, User, X } from 'lucide-react';
+import { ChevronDown, Menu, Plus, Settings, Shield, User, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -67,7 +67,7 @@ export function Navbar() {
             to="/create-unit"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#DCE5CD] px-3.5 py-2 text-sm font-semibold text-[#245330] transition hover:bg-[#B6C89F]/60"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#356E3E]" />
+            <Plus className="h-3.5 w-3.5 text-[#356E3E]" />
             Create a Unit
           </Link>
           {user ? (
