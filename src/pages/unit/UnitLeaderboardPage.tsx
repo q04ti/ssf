@@ -19,26 +19,26 @@ export function UnitLeaderboardPage() {
   }, [unit, scope]);
 
   if (loading || !unit) {
-    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-slate-500">Loading leaderboard...</div>;
+    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#4A5D52]">Loading leaderboard...</div>;
   }
 
   return (
     <UnitShell unit={unit}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Trophy className="h-6 w-6 text-amber-500" />
+        <div className="flex items-center gap-2.5">
+          <Trophy className="h-6 w-6 text-[#1B6B4A]" />
           <div>
-            <h2 className="text-xl font-extrabold text-slate-900">{unit.name} Leaderboard</h2>
-            <p className="text-sm text-slate-600">Points are verified by unit admins only.</p>
+            <h2 className="font-display text-2xl font-bold text-[#0F3D2E]">{unit.name} Leaderboard</h2>
+            <p className="text-sm text-[#4A5D52]">Points are verified by unit admins only.</p>
           </div>
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+        <div className="inline-flex rounded-full border border-[#E3E7DF] bg-white p-1">
           <button
             type="button"
             onClick={() => setScope('month')}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-              scope === 'month' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              scope === 'month' ? 'bg-[#0F3D2E] text-white' : 'text-[#4A5D52] hover:bg-[#DCE8D5]/50'
             }`}
           >
             This Month
@@ -46,8 +46,8 @@ export function UnitLeaderboardPage() {
           <button
             type="button"
             onClick={() => setScope('all')}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-              scope === 'all' ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              scope === 'all' ? 'bg-[#0F3D2E] text-white' : 'text-[#4A5D52] hover:bg-[#DCE8D5]/50'
             }`}
           >
             All Time
@@ -55,37 +55,35 @@ export function UnitLeaderboardPage() {
         </div>
       </div>
 
-      <div className="mt-5 space-y-2.5">
+      <div className="mt-6 space-y-3">
         {entries.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+          <div className="rounded-[20px] border border-[#E3E7DF] bg-white p-10 text-center text-sm text-[#4A5D52]">
             No leaderboard entries yet.
           </div>
         ) : (
           entries.map((entry) => (
             <div
               key={entry.user_id}
-              className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-3 rounded-[18px] border border-[#E3E7DF] bg-white p-5 sm:flex-row sm:items-center"
             >
-              <div className="flex items-start gap-3 sm:items-center">
+              <div className="flex items-start gap-3.5 sm:items-center">
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold ${
+                  className={`font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                     entry.rank === 1
-                      ? 'bg-amber-100 text-amber-800'
-                      : entry.rank === 2
-                        ? 'bg-slate-200 text-slate-800'
-                        : entry.rank === 3
-                          ? 'bg-orange-100 text-orange-800'
-                          : 'bg-slate-100 text-slate-700'
+                      ? 'bg-[#F5ECD7] text-[#7C5D1A]'
+                      : entry.rank <= 3
+                        ? 'bg-[#DCE8D5] text-[#0F3D2E]'
+                        : 'bg-[#F7F5EF] text-[#4A5D52]'
                   }`}
                 >
                   #{entry.rank}
                 </span>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-base font-bold text-slate-900">{entry.display_name}</p>
+                    <p className="text-base font-bold text-[#14261C]">{entry.display_name}</p>
                     <LevelBadge level={entry.level} />
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-[#4A5D52]">
                     {entry.programs_attended} program{entry.programs_attended === 1 ? '' : 's'} attended
                   </p>
                   {entry.badges.length > 0 && (
@@ -98,11 +96,11 @@ export function UnitLeaderboardPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-slate-100 pt-2 sm:border-0 sm:pt-0">
-                <span className="text-xs font-medium text-slate-500 sm:hidden">
+              <div className="flex items-center justify-between border-t border-[#E3E7DF] pt-2.5 sm:border-0 sm:pt-0">
+                <span className="text-xs font-medium text-[#4A5D52] sm:hidden">
                   {scope === 'month' ? 'This Month' : 'All Time'}
                 </span>
-                <span className="text-lg font-extrabold text-emerald-700">{entry.points} pts</span>
+                <span className="font-display text-xl font-bold text-[#0F3D2E]">{entry.points} pts</span>
               </div>
             </div>
           ))

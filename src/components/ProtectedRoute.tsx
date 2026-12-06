@@ -8,7 +8,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-[#4A5D52]">
         Loading...
       </div>
     );
@@ -25,7 +25,7 @@ export function RequirePlatformAdmin({ children }: { children: React.ReactNode }
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-[#4A5D52]">
         Loading...
       </div>
     );
@@ -36,9 +36,9 @@ export function RequirePlatformAdmin({ children }: { children: React.ReactNode }
   if (!user.is_platform_admin) {
     return (
       <div className="mx-auto max-w-xl px-4 py-12 text-center">
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6">
-          <h2 className="text-lg font-bold text-rose-900">Access Restricted</h2>
-          <p className="mt-2 text-sm text-rose-700">
+        <div className="rounded-[20px] border border-[#DFC896] bg-[#F5ECD7] p-6">
+          <h2 className="font-display text-lg font-bold text-[#14261C]">Access Restricted</h2>
+          <p className="mt-2 text-sm text-[#4A5D52]">
             Only the Platform Admin can access this panel.
           </p>
         </div>

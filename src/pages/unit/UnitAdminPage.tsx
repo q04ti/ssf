@@ -52,13 +52,11 @@ export function UnitAdminPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
-  // Selected program for attendance & check-in
   const [activeProgram, setActiveProgram] = useState<Program | null>(null);
   const [attendances, setAttendances] = useState<Attendance[]>([]);
   const [checkInCode, setCheckInCode] = useState<CheckInCode | null>(null);
   const [checkInSubs, setCheckInSubs] = useState<CheckInSubmission[]>([]);
 
-  // Program form
   const [editingProgId, setEditingProgId] = useState<string | null>(null);
   const [pTitle, setPTitle] = useState('');
   const [pDesc, setPDesc] = useState('');
@@ -70,25 +68,21 @@ export function UnitAdminPage() {
   const [pMaxSeats, setPMaxSeats] = useState('');
   const [pImageUrl, setPImageUrl] = useState<string | null>(null);
 
-  // Circular form
   const [cTitle, setCTitle] = useState('');
   const [cBody, setCBody] = useState('');
   const [cCat, setCCat] = useState('Notice');
   const [cAttachUrl, setCAttachUrl] = useState<string | null>(null);
 
-  // Feed update / shoutout form
   const [uTitle, setUTitle] = useState('');
   const [uBody, setUBody] = useState('');
   const [uType, setUType] = useState<UnitUpdate['update_type']>('update');
 
-  // Points award form
   const [ptUserId, setPtUserId] = useState('');
   const [ptAmount, setPtAmount] = useState('20');
   const [ptSource, setPtSource] = useState<PointSourceType>('volunteer');
   const [ptReason, setPtReason] = useState('');
   const [ptProgramId, setPtProgramId] = useState('');
 
-  // Unit settings form
   const [sName, setSName] = useState('');
   const [sDesc, setSDesc] = useState('');
   const [sDistrict, setSDistrict] = useState('Kannur');
@@ -149,10 +143,9 @@ export function UnitAdminPage() {
   const pendingMembers = useMemo(() => members.filter((m) => m.status === 'pending'), [members]);
 
   if (authLoading || unitLoading) {
-    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-slate-500">Checking permissions...</div>;
+    return <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-[#4A5D52]">Checking permissions...</div>;
   }
 
-  // Visitor cannot see admin page -> redirect to login
   if (!user) {
     return <Navigate to={`/auth/login?next=${encodeURIComponent(`/u/${slug}/admin`)}`} replace />;
   }
@@ -160,28 +153,27 @@ export function UnitAdminPage() {
   if (!unit) {
     return (
       <div className="mx-auto max-w-xl px-4 py-12 text-center">
-        <p className="font-bold text-slate-900">Unit not found.</p>
-        <Link to="/" className="mt-3 inline-block text-sm text-emerald-700">
+        <p className="font-bold text-[#14261C]">Unit not found.</p>
+        <Link to="/" className="mt-3 inline-block text-sm text-[#1B6B4A]">
           Back to Home
         </Link>
       </div>
     );
   }
 
-  // Tenant isolation: Unit Admin A CANNOT access Unit B's admin panel
   if (!authorized) {
     return (
       <UnitShell unit={unit}>
-        <div className="mx-auto max-w-lg rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
-          <ShieldAlert className="mx-auto h-10 w-10 text-rose-600" />
-          <h2 className="mt-3 text-lg font-extrabold text-rose-900">Unit Admin Access Only</h2>
-          <p className="mt-1.5 text-sm text-rose-700">
-            You are not an authorised Unit Admin of <strong>{unit.name}</strong>. Unit Admins can only manage their
-            own unit.
+        <div className="mx-auto max-w-lg rounded-[20px] border border-[#DFC896] bg-[#F5ECD7] p-6 text-center">
+          <ShieldAlert className="mx-auto h-10 w-10 text-[#9B3B2B]" />
+          <h2 className="font-display mt-3 text-xl font-bold text-[#14261C]">Unit Admin Access Only</h2>
+          <p className="mt-1.5 text-sm text-[#4A5D52]">
+            You are not an authorised Unit Admin of <strong className="text-[#14261C]">{unit.name}</strong>. Unit
+            Admins can only manage their own unit.
           </p>
           <Link
             to={`/u/${unit.slug}`}
-            className="mt-4 inline-block rounded-xl bg-rose-700 px-4 py-2 text-xs font-semibold text-white"
+            className="mt-4 inline-block rounded-full bg-[#0F3D2E] px-5 py-2 text-xs font-semibold text-white"
           >
             Back to {unit.name}
           </Link>
@@ -251,7 +243,7 @@ export function UnitAdminPage() {
       await api.markAttendance(activeProgram.id, userId);
       await loadAttendancePanel(activeProgram);
       await loadAdminData();
-      showToast('Attendance marked & points awarded (+10 pts, +5 if RSVP\'d).');
+      showToast("Attendance marked & points awarded (+10 pts, +5 if RSVP'd).");
     } catch (err) {
       showError(err);
     }
@@ -374,13 +366,16 @@ export function UnitAdminPage() {
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
+  const inputClass =
+    'w-full rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] px-3 py-2 text-sm text-[#14261C] outline-none focus:border-[#1B6B4A] focus:bg-white';
+
   return (
     <UnitShell unit={unit}>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-extrabold text-slate-900">Unit Admin Dashboard</h2>
-            <p className="text-xs text-slate-600">Scoped strictly to {unit.name}.</p>
+            <h2 className="font-display text-2xl font-bold text-[#0F3D2E]">Unit Admin Dashboard</h2>
+            <p className="text-xs text-[#4A5D52]">Scoped strictly to {unit.name}.</p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {tabs.map((t) => {
@@ -390,10 +385,10 @@ export function UnitAdminPage() {
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
                     tab === t.id
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#0F3D2E] text-white'
+                      : 'border border-[#E3E7DF] bg-white text-[#4A5D52] hover:bg-[#DCE8D5]/50 hover:text-[#0F3D2E]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -405,12 +400,12 @@ export function UnitAdminPage() {
         </div>
 
         {feedback && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800">
+          <div className="rounded-2xl border border-[#C8D8BF] bg-[#DCE8D5] px-4 py-2.5 text-sm font-medium text-[#0F3D2E]">
             {feedback}
           </div>
         )}
         {errMsg && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700">
+          <div className="rounded-2xl border border-[#DFC896] bg-[#F5ECD7] px-4 py-2.5 text-sm font-medium text-[#9B3B2B]">
             {errMsg}
           </div>
         )}
@@ -418,35 +413,35 @@ export function UnitAdminPage() {
         {/* OVERVIEW TAB */}
         {tab === 'overview' && (
           <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {[
                 { label: 'Approved Members', value: approvedMembers.length },
                 { label: 'Programs This Month', value: programsThisMonth },
                 { label: 'Total Points Awarded', value: unit.total_points },
                 { label: 'Total Program RSVPs', value: totalRsvps },
               ].map((stat) => (
-                <div key={stat.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                  <p className="text-xs font-medium text-slate-500">{stat.label}</p>
-                  <p className="mt-1 text-2xl font-extrabold text-slate-900">{stat.value}</p>
+                <div key={stat.label} className="rounded-[20px] border border-[#E3E7DF] bg-white p-5">
+                  <p className="text-xs font-medium text-[#4A5D52]">{stat.label}</p>
+                  <p className="font-display mt-1.5 text-3xl font-bold text-[#0F3D2E]">{stat.value}</p>
                 </div>
               ))}
             </div>
 
-            <form onSubmit={handleCreateUpdate} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <h3 className="text-base font-extrabold text-slate-900">Post Unit Update / Shoutout</h3>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <form onSubmit={handleCreateUpdate} className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+              <h3 className="font-display text-lg font-bold text-[#0F3D2E]">Post Unit Update / Shoutout</h3>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <input
                   type="text"
                   required
                   value={uTitle}
                   onChange={(e) => setUTitle(e.target.value)}
                   placeholder="Headline (e.g. Shoutout: New Silver Member!)"
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className={inputClass}
                 />
                 <select
                   value={uType}
                   onChange={(e) => setUType(e.target.value as UnitUpdate['update_type'])}
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className={inputClass}
                 >
                   <option value="update">General Update</option>
                   <option value="shoutout">Member Shoutout</option>
@@ -460,11 +455,11 @@ export function UnitAdminPage() {
                 value={uBody}
                 onChange={(e) => setUBody(e.target.value)}
                 placeholder="Write a short post for your unit timeline..."
-                className="mt-3 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                className={`${inputClass} mt-3`}
               />
               <button
                 type="submit"
-                className="mt-3 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="mt-4 rounded-full bg-[#0F3D2E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B6B4A]"
               >
                 Post to Unit Feed
               </button>
@@ -476,19 +471,19 @@ export function UnitAdminPage() {
         {tab === 'programs' && (
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-5">
-              <form onSubmit={handleSaveProgram} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <h3 className="flex items-center gap-1.5 text-base font-extrabold text-slate-900">
-                  <Plus className="h-4 w-4 text-emerald-600" />
+              <form onSubmit={handleSaveProgram} className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+                <h3 className="font-display flex items-center gap-1.5 text-lg font-bold text-[#0F3D2E]">
+                  <Plus className="h-4 w-4 text-[#1B6B4A]" />
                   {editingProgId ? 'Edit Program' : 'Create Program'}
                 </h3>
-                <div className="mt-3 space-y-3">
+                <div className="mt-4 space-y-3">
                   <input
                     type="text"
                     required
                     value={pTitle}
                     onChange={(e) => setPTitle(e.target.value)}
                     placeholder="Program Title *"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputClass}
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <input
@@ -496,7 +491,7 @@ export function UnitAdminPage() {
                       value={pCat}
                       onChange={(e) => setPCat(e.target.value)}
                       placeholder="Category"
-                      className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                     <input
                       type="number"
@@ -504,7 +499,7 @@ export function UnitAdminPage() {
                       value={pMaxSeats}
                       onChange={(e) => setPMaxSeats(e.target.value)}
                       placeholder="Max seats (optional)"
-                      className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                      className={inputClass}
                     />
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -513,21 +508,21 @@ export function UnitAdminPage() {
                       required
                       value={pDate}
                       onChange={(e) => setPDate(e.target.value)}
-                      className="rounded-xl border border-slate-300 px-2 py-2 text-xs"
+                      className="rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] px-2 py-2 text-xs text-[#14261C]"
                     />
                     <input
                       type="time"
                       required
                       value={pStart}
                       onChange={(e) => setPStart(e.target.value)}
-                      className="rounded-xl border border-slate-300 px-2 py-2 text-xs"
+                      className="rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] px-2 py-2 text-xs text-[#14261C]"
                     />
                     <input
                       type="time"
                       required
                       value={pEnd}
                       onChange={(e) => setPEnd(e.target.value)}
-                      className="rounded-xl border border-slate-300 px-2 py-2 text-xs"
+                      className="rounded-xl border border-[#E3E7DF] bg-[#F7F5EF] px-2 py-2 text-xs text-[#14261C]"
                     />
                   </div>
                   <input
@@ -536,16 +531,16 @@ export function UnitAdminPage() {
                     value={pVenue}
                     onChange={(e) => setPVenue(e.target.value)}
                     placeholder="Venue *"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputClass}
                   />
                   <textarea
                     rows={3}
                     value={pDesc}
                     onChange={(e) => setPDesc(e.target.value)}
                     placeholder="Short description..."
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputClass}
                   />
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#DCE8D5] px-4 py-2 text-xs font-semibold text-[#0F3D2E]">
                     <Upload className="h-3.5 w-3.5" />
                     {pImageUrl ? 'Poster Attached ✓' : 'Upload Poster (optional)'}
                     <input
@@ -561,7 +556,7 @@ export function UnitAdminPage() {
                   <div className="flex gap-2">
                     <button
                       type="submit"
-                      className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                      className="flex-1 rounded-full bg-[#0F3D2E] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#1B6B4A]"
                     >
                       {editingProgId ? 'Save Changes' : 'Publish Program'}
                     </button>
@@ -574,7 +569,7 @@ export function UnitAdminPage() {
                           setPDesc('');
                           setPVenue('');
                         }}
-                        className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold"
+                        className="rounded-full bg-[#DCE8D5] px-4 py-2 text-xs font-semibold text-[#0F3D2E]"
                       >
                         Cancel
                       </button>
@@ -583,15 +578,15 @@ export function UnitAdminPage() {
                 </div>
               </form>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <h3 className="text-base font-extrabold text-slate-900">Unit Programs ({programs.length})</h3>
-                <div className="mt-3 space-y-2.5">
+              <div className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+                <h3 className="font-display text-lg font-bold text-[#0F3D2E]">Unit Programs ({programs.length})</h3>
+                <div className="mt-4 space-y-2.5">
                   {programs.map((p) => (
-                    <div key={p.id} className="rounded-xl border border-slate-200 p-3">
+                    <div key={p.id} className="rounded-2xl border border-[#E3E7DF] bg-[#F7F5EF] p-3.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-bold text-slate-900">{p.title}</p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-sm font-bold text-[#14261C]">{p.title}</p>
+                          <p className="text-xs text-[#4A5D52]">
                             {formatDate(p.date)} · {formatTime(p.start_time)} · {p.rsvp_count ?? 0} RSVPs
                           </p>
                         </div>
@@ -599,7 +594,7 @@ export function UnitAdminPage() {
                           type="button"
                           onClick={() => handleDeleteProgram(p.id)}
                           aria-label={`Delete ${p.title}`}
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          className="rounded-full p-1.5 text-[#4A5D52] hover:bg-[#F5ECD7] hover:text-[#9B3B2B]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -608,7 +603,7 @@ export function UnitAdminPage() {
                         <button
                           type="button"
                           onClick={() => loadAttendancePanel(p)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#0F3D2E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1B6B4A]"
                         >
                           <CheckSquare className="h-3.5 w-3.5" />
                           Attendance &amp; Check-In
@@ -627,7 +622,7 @@ export function UnitAdminPage() {
                             setPMaxSeats(p.max_seats ? String(p.max_seats) : '');
                             setPImageUrl(p.image_url || null);
                           }}
-                          className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700"
+                          className="rounded-full bg-[#DCE8D5] px-3 py-1.5 text-xs font-semibold text-[#0F3D2E]"
                         >
                           Edit
                         </button>
@@ -641,52 +636,52 @@ export function UnitAdminPage() {
             {/* Attendance & Check-In Panel */}
             <div className="lg:col-span-7">
               {!activeProgram ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+                <div className="rounded-[20px] border border-[#E3E7DF] bg-white p-10 text-center text-sm text-[#4A5D52]">
                   Select <strong>Attendance &amp; Check-In</strong> on any program to mark attendance or generate a
                   venue Check-In Code / QR.
                 </div>
               ) : (
-                <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="space-y-6 rounded-[20px] border border-[#E3E7DF] bg-white p-6">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#1B6B4A]">
                       Attendance &amp; Venue Check-In
                     </p>
-                    <h3 className="text-lg font-extrabold text-slate-900">{activeProgram.title}</h3>
+                    <h3 className="font-display mt-1 text-xl font-bold text-[#0F3D2E]">{activeProgram.title}</h3>
                   </div>
 
                   {/* Check-in Code & QR */}
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="rounded-2xl border border-[#E3E7DF] bg-[#F7F5EF] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                          <QrCode className="h-4 w-4 text-emerald-600" />
+                        <p className="flex items-center gap-1.5 text-sm font-bold text-[#14261C]">
+                          <QrCode className="h-4 w-4 text-[#1B6B4A]" />
                           Live Venue Check-In Code
                         </p>
-                        <p className="text-xs text-slate-600">
+                        <p className="text-xs text-[#4A5D52]">
                           Expires 2 hours after program ends ({formatTime(activeProgram.end_time)} + 2h).
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={handleGenerateCode}
-                        className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                        className="rounded-full bg-[#0F3D2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B6B4A]"
                       >
                         {checkInCode ? 'Regenerate Code' : 'Generate Check-In Code'}
                       </button>
                     </div>
 
                     {checkInCode && (
-                      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl bg-white p-4">
+                      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-[#E3E7DF] bg-white p-4">
                         <QRCodeSVG
                           value={`${window.location.origin}/u/${unit.slug}/programs/${activeProgram.id}?code=${checkInCode.code}`}
                           size={96}
                         />
                         <div>
-                          <p className="text-xs text-slate-500">Share this code at the venue:</p>
-                          <p className="mt-0.5 font-mono text-2xl font-extrabold tracking-widest text-emerald-700">
+                          <p className="text-xs text-[#4A5D52]">Share this code at the venue:</p>
+                          <p className="mt-0.5 font-mono text-2xl font-extrabold tracking-widest text-[#0F3D2E]">
                             {checkInCode.code}
                           </p>
-                          <p className="mt-1 text-[11px] text-slate-500">
+                          <p className="mt-1 text-[11px] text-[#4A5D52]">
                             Expires: {new Date(checkInCode.expires_at).toLocaleString('en-IN')}
                           </p>
                         </div>
@@ -695,16 +690,16 @@ export function UnitAdminPage() {
 
                     {/* Incoming Check-in Submissions */}
                     {checkInSubs.length > 0 && (
-                      <div className="mt-4 border-t border-slate-200 pt-3">
-                        <p className="text-xs font-bold uppercase text-slate-600">Venue Check-In Requests</p>
+                      <div className="mt-4 border-t border-[#E3E7DF] pt-3">
+                        <p className="text-xs font-bold uppercase text-[#4A5D52]">Venue Check-In Requests</p>
                         <div className="mt-2 space-y-2">
                           {checkInSubs.map((sub) => (
                             <div
                               key={sub.id}
-                              className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs"
+                              className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs"
                             >
                               <span>
-                                <strong>{sub.user_name || sub.user_id}</strong> entered{' '}
+                                <strong className="text-[#14261C]">{sub.user_name || sub.user_id}</strong> entered{' '}
                                 <code>{sub.code_entered}</code> ({sub.status})
                               </span>
                               {sub.status === 'pending' && (
@@ -712,14 +707,14 @@ export function UnitAdminPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleConfirmSubmission(sub.id)}
-                                    className="rounded-lg bg-emerald-600 px-2.5 py-1 font-semibold text-white"
+                                    className="rounded-full bg-[#0F3D2E] px-3 py-1 font-semibold text-white"
                                   >
                                     Confirm
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleRejectSubmission(sub.id)}
-                                    className="rounded-lg border border-slate-200 px-2.5 py-1 font-semibold text-slate-600"
+                                    className="rounded-full bg-[#DCE8D5] px-3 py-1 font-semibold text-[#0F3D2E]"
                                   >
                                     Reject
                                   </button>
@@ -734,25 +729,25 @@ export function UnitAdminPage() {
 
                   {/* Checklist Attendance */}
                   <div>
-                    <h4 className="text-sm font-extrabold text-slate-900">
+                    <h4 className="text-sm font-bold text-[#14261C]">
                       Mark Attendance Checklist (+10 pts, +5 if RSVP&apos;d)
                     </h4>
-                    <div className="mt-2.5 space-y-2">
+                    <div className="mt-3 space-y-2">
                       {approvedMembers.map((m) => {
                         const marked = attendances.some((a) => a.user_id === m.user_id);
                         return (
                           <div
                             key={m.user_id}
-                            className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5"
+                            className="flex items-center justify-between rounded-2xl border border-[#E3E7DF] bg-[#F7F5EF] px-4 py-2.5"
                           >
                             <div>
-                              <p className="text-sm font-bold text-slate-900">{m.full_name}</p>
-                              <p className="text-[11px] text-slate-500">
+                              <p className="text-sm font-bold text-[#14261C]">{m.full_name}</p>
+                              <p className="text-[11px] text-[#4A5D52]">
                                 {m.level} · {m.total_points ?? 0} pts
                               </p>
                             </div>
                             {marked ? (
-                              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE8D5] px-3 py-1.5 text-xs font-bold text-[#0F3D2E]">
                                 <Check className="h-3.5 w-3.5" />
                                 Attended
                               </span>
@@ -760,7 +755,7 @@ export function UnitAdminPage() {
                               <button
                                 type="button"
                                 onClick={() => handleMarkAttendance(m.user_id)}
-                                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                                className="rounded-full bg-[#0F3D2E] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1B6B4A]"
                               >
                                 Mark Attended
                               </button>
@@ -781,23 +776,23 @@ export function UnitAdminPage() {
           <div className="grid gap-6 lg:grid-cols-12">
             <form
               onSubmit={handleCreateCircular}
-              className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5"
+              className="space-y-3 rounded-[20px] border border-[#E3E7DF] bg-white p-6 lg:col-span-5"
             >
-              <h3 className="text-base font-extrabold text-slate-900">Publish Circular / Notice</h3>
+              <h3 className="font-display text-lg font-bold text-[#0F3D2E]">Publish Circular / Notice</h3>
               <input
                 type="text"
                 required
                 value={cTitle}
                 onChange={(e) => setCTitle(e.target.value)}
                 placeholder="Circular Title *"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className={inputClass}
               />
               <input
                 type="text"
                 value={cCat}
                 onChange={(e) => setCCat(e.target.value)}
                 placeholder="Category (e.g. Committee Notice, Volunteer Call)"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className={inputClass}
               />
               <textarea
                 rows={4}
@@ -805,9 +800,9 @@ export function UnitAdminPage() {
                 value={cBody}
                 onChange={(e) => setCBody(e.target.value)}
                 placeholder="Full notice text..."
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className={inputClass}
               />
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#DCE8D5] px-4 py-2 text-xs font-semibold text-[#0F3D2E]">
                 <Upload className="h-3.5 w-3.5" />
                 {cAttachUrl ? 'Attachment Added ✓' : 'Attach PDF / Image (optional)'}
                 <input
@@ -822,7 +817,7 @@ export function UnitAdminPage() {
               </label>
               <button
                 type="submit"
-                className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                className="w-full rounded-full bg-[#0F3D2E] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1B6B4A]"
               >
                 Publish Circular
               </button>
@@ -830,13 +825,16 @@ export function UnitAdminPage() {
 
             <div className="space-y-3 lg:col-span-7">
               {circulars.map((c) => (
-                <div key={c.id} className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                <div
+                  key={c.id}
+                  className="flex items-start justify-between gap-3 rounded-[20px] border border-[#E3E7DF] bg-white p-5"
+                >
                   <div>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                    <span className="rounded-full bg-[#DCE8D5] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F3D2E]">
                       {c.category}
                     </span>
-                    <h4 className="mt-1 font-bold text-slate-900">{c.title}</h4>
-                    <p className="mt-1 text-xs text-slate-600">{c.body}</p>
+                    <h4 className="mt-1.5 font-bold text-[#14261C]">{c.title}</h4>
+                    <p className="mt-1 text-xs text-[#4A5D52]">{c.body}</p>
                   </div>
                   <button
                     type="button"
@@ -845,7 +843,7 @@ export function UnitAdminPage() {
                       await loadAdminData();
                       showToast('Circular deleted.');
                     }}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    className="rounded-full p-1.5 text-[#4A5D52] hover:bg-[#F5ECD7] hover:text-[#9B3B2B]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -859,17 +857,17 @@ export function UnitAdminPage() {
         {tab === 'members' && (
           <div className="space-y-6">
             {pendingMembers.length > 0 && (
-              <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-                <h3 className="text-base font-extrabold text-amber-900">
+              <section className="rounded-[20px] border border-[#DFC896] bg-[#F5ECD7]/70 p-6">
+                <h3 className="font-display text-lg font-bold text-[#7C5D1A]">
                   Pending Join Requests ({pendingMembers.length})
                 </h3>
                 <div className="mt-3 space-y-2">
                   {pendingMembers.map((m) => (
                     <div
                       key={m.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white p-3.5"
                     >
-                      <span className="text-sm font-bold text-slate-900">{m.full_name}</span>
+                      <span className="text-sm font-bold text-[#14261C]">{m.full_name}</span>
                       <div className="flex gap-2">
                         <button
                           type="button"
@@ -878,7 +876,7 @@ export function UnitAdminPage() {
                             await loadAdminData();
                             showToast(`${m.full_name} approved!`);
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#0F3D2E] px-3.5 py-1.5 text-xs font-semibold text-white"
                         >
                           <Check className="h-3.5 w-3.5" />
                           Approve
@@ -890,7 +888,7 @@ export function UnitAdminPage() {
                             await loadAdminData();
                             showToast('Request rejected.');
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#DCE8D5] px-3.5 py-1.5 text-xs font-semibold text-[#0F3D2E]"
                         >
                           <X className="h-3.5 w-3.5" />
                           Reject
@@ -902,20 +900,20 @@ export function UnitAdminPage() {
               </section>
             )}
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <h3 className="text-base font-extrabold text-slate-900">
+            <section className="rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+              <h3 className="font-display text-lg font-bold text-[#0F3D2E]">
                 Approved Members ({approvedMembers.length})
               </h3>
-              <div className="mt-3 space-y-2">
+              <div className="mt-4 space-y-2.5">
                 {approvedMembers.map((m) => (
                   <div
                     key={m.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E3E7DF] bg-[#F7F5EF] px-4 py-3"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="text-sm font-bold text-slate-900">{m.full_name}</span>
+                      <span className="text-sm font-bold text-[#14261C]">{m.full_name}</span>
                       {m.level && <LevelBadge level={m.level} />}
-                      <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-600">
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#4A5D52]">
                         {m.role}
                       </span>
                     </div>
@@ -928,7 +926,7 @@ export function UnitAdminPage() {
                           await loadAdminData();
                           showToast(`Updated ${m.full_name} role to ${nextRole}.`);
                         }}
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                        className="rounded-full bg-[#DCE8D5] px-3.5 py-1.5 text-xs font-semibold text-[#0F3D2E] hover:bg-[#A8C3A0]/70"
                       >
                         {m.role === 'admin' ? 'Remove Admin' : 'Make Unit Admin'}
                       </button>
@@ -945,9 +943,9 @@ export function UnitAdminPage() {
           <div className="grid gap-6 lg:grid-cols-12">
             <form
               onSubmit={handleAwardPoints}
-              className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5"
+              className="space-y-3 rounded-[20px] border border-[#E3E7DF] bg-white p-6 lg:col-span-5"
             >
-              <h3 className="text-base font-extrabold text-slate-900">Award Points (Admin Only)</h3>
+              <h3 className="font-display text-lg font-bold text-[#0F3D2E]">Award Points (Admin Only)</h3>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
@@ -956,7 +954,7 @@ export function UnitAdminPage() {
                     setPtAmount('20');
                     setPtReason('Volunteered / helped organise program');
                   }}
-                  className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+                  className="rounded-full bg-[#DCE8D5] px-3 py-1 text-xs font-semibold text-[#0F3D2E]"
                 >
                   +20 Volunteered
                 </button>
@@ -967,18 +965,14 @@ export function UnitAdminPage() {
                     setPtAmount('30');
                     setPtReason('Led program / Performed');
                   }}
-                  className="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800"
+                  className="rounded-full bg-[#F5ECD7] px-3 py-1 text-xs font-semibold text-[#7C5D1A]"
                 >
                   +30 Led / Won
                 </button>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600">Member *</label>
-                <select
-                  value={ptUserId}
-                  onChange={(e) => setPtUserId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                >
+                <label className="block text-xs font-medium text-[#4A5D52]">Member *</label>
+                <select value={ptUserId} onChange={(e) => setPtUserId(e.target.value)} className={`${inputClass} mt-1`}>
                   {approvedMembers.map((m) => (
                     <option key={m.user_id} value={m.user_id}>
                       {m.full_name} ({m.total_points ?? 0} pts)
@@ -988,11 +982,11 @@ export function UnitAdminPage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600">Source Type *</label>
+                  <label className="block text-xs font-medium text-[#4A5D52]">Source Type *</label>
                   <select
                     value={ptSource}
                     onChange={(e) => setPtSource(e.target.value as PointSourceType)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm"
+                    className={`${inputClass} mt-1`}
                   >
                     <option value="volunteer">Volunteer (+20)</option>
                     <option value="lead">Led Program (+30)</option>
@@ -1001,7 +995,7 @@ export function UnitAdminPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600">Points *</label>
+                  <label className="block text-xs font-medium text-[#4A5D52]">Points *</label>
                   <input
                     type="number"
                     required
@@ -1009,16 +1003,16 @@ export function UnitAdminPage() {
                     max={500}
                     value={ptAmount}
                     onChange={(e) => setPtAmount(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={`${inputClass} mt-1`}
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600">Related Program (optional)</label>
+                <label className="block text-xs font-medium text-[#4A5D52]">Related Program (optional)</label>
                 <select
                   value={ptProgramId}
                   onChange={(e) => setPtProgramId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={`${inputClass} mt-1`}
                 >
                   <option value="">None / General unit contribution</option>
                   {programs.map((p) => (
@@ -1029,43 +1023,44 @@ export function UnitAdminPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600">Reason *</label>
+                <label className="block text-xs font-medium text-[#4A5D52]">Reason *</label>
                 <input
                   type="text"
                   required
                   value={ptReason}
                   onChange={(e) => setPtReason(e.target.value)}
                   placeholder="e.g. Volunteered at registration desk"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={`${inputClass} mt-1`}
                 />
               </div>
               <button
                 type="submit"
-                className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                className="w-full rounded-full bg-[#0F3D2E] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1B6B4A]"
               >
                 Award Points
               </button>
             </form>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
-              <h3 className="text-base font-extrabold text-slate-900">Points Audit Log</h3>
-              <p className="text-xs text-slate-500">Every point award records the member, reason, and awarding admin.</p>
-              <div className="mt-3 max-h-[420px] space-y-2 overflow-y-auto">
+            <div className="rounded-[20px] border border-[#E3E7DF] bg-white p-6 lg:col-span-7">
+              <h3 className="font-display text-lg font-bold text-[#0F3D2E]">Points Audit Log</h3>
+              <p className="text-xs text-[#4A5D52]">Every point award records the member, reason, and awarding admin.</p>
+              <div className="mt-4 max-h-[420px] space-y-2 overflow-y-auto">
                 {pointsLog.map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-2xl border border-[#E3E7DF] bg-[#F7F5EF] px-4 py-2.5 text-xs"
                   >
                     <div>
-                      <p className="font-bold text-slate-900">
-                        {log.user_name || log.user_id} <span className="font-normal text-slate-500">· {log.source_type}</span>
+                      <p className="font-bold text-[#14261C]">
+                        {log.user_name || log.user_id}{' '}
+                        <span className="font-normal text-[#4A5D52]">· {log.source_type}</span>
                       </p>
-                      <p className="text-slate-600">{log.reason}</p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[#4A5D52]">{log.reason}</p>
+                      <p className="text-[11px] text-[#4A5D52]/80">
                         {formatDate(log.created_at)} · By {log.awarded_by_name || 'Admin'}
                       </p>
                     </div>
-                    <span className="shrink-0 font-extrabold text-emerald-700">+{log.points}</span>
+                    <span className="font-display shrink-0 text-base font-bold text-[#0F3D2E]">+{log.points}</span>
                   </div>
                 ))}
               </div>
@@ -1075,25 +1070,25 @@ export function UnitAdminPage() {
 
         {/* UNIT SETTINGS TAB */}
         {tab === 'settings' && (
-          <form onSubmit={handleSaveSettings} className="max-w-2xl space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <h3 className="text-base font-extrabold text-slate-900">Unit Settings</h3>
+          <form onSubmit={handleSaveSettings} className="max-w-2xl space-y-4 rounded-[20px] border border-[#E3E7DF] bg-white p-6">
+            <h3 className="font-display text-lg font-bold text-[#0F3D2E]">Unit Settings</h3>
             <div>
-              <label className="block text-xs font-medium text-slate-600">Unit Name</label>
+              <label className="block text-xs font-medium text-[#4A5D52]">Unit Name</label>
               <input
                 type="text"
                 required
                 value={sName}
                 onChange={(e) => setSName(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className={`${inputClass} mt-1`}
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-slate-600">District (Tag)</label>
+                <label className="block text-xs font-medium text-[#4A5D52]">District (Tag)</label>
                 <select
                   value={sDistrict}
                   onChange={(e) => setSDistrict(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={`${inputClass} mt-1`}
                 >
                   {KERALA_DISTRICTS.map((d) => (
                     <option key={d} value={d}>
@@ -1103,26 +1098,26 @@ export function UnitAdminPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600">Division / Sector</label>
+                <label className="block text-xs font-medium text-[#4A5D52]">Division / Sector</label>
                 <input
                   type="text"
                   value={sDivision}
                   onChange={(e) => setSDivision(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={`${inputClass} mt-1`}
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600">Description</label>
+              <label className="block text-xs font-medium text-[#4A5D52]">Description</label>
               <textarea
                 rows={3}
                 value={sDesc}
                 onChange={(e) => setSDesc(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className={`${inputClass} mt-1`}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600">Theme Colour</label>
+              <label className="block text-xs font-medium text-[#4A5D52]">Theme Colour</label>
               <div className="mt-2 flex gap-2">
                 {THEME_COLOURS.map((c) => (
                   <button
@@ -1130,7 +1125,7 @@ export function UnitAdminPage() {
                     type="button"
                     onClick={() => setSColour(c.value)}
                     className={`h-8 w-8 rounded-full border-2 ${
-                      sColour === c.value ? 'border-slate-900 scale-110' : 'border-transparent'
+                      sColour === c.value ? 'scale-110 border-[#0F3D2E]' : 'border-transparent'
                     }`}
                     style={{ backgroundColor: c.value }}
                     title={c.name}
@@ -1139,16 +1134,16 @@ export function UnitAdminPage() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600">Contact WhatsApp</label>
+              <label className="block text-xs font-medium text-[#4A5D52]">Contact WhatsApp</label>
               <input
                 type="tel"
                 value={sWhatsapp}
                 onChange={(e) => setSWhatsapp(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className={`${inputClass} mt-1`}
               />
             </div>
             <div>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#DCE8D5] px-4 py-2 text-xs font-semibold text-[#0F3D2E]">
                 <Upload className="h-3.5 w-3.5" />
                 Change Logo
                 <input
@@ -1164,7 +1159,7 @@ export function UnitAdminPage() {
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+              className="rounded-full bg-[#0F3D2E] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1B6B4A]"
             >
               Save Settings
             </button>
