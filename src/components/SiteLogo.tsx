@@ -21,7 +21,7 @@ const IMG_SIZE: Record<LogoSize, string> = {
 
 export function SiteLogo({ size = 'md', className = '' }: { size?: LogoSize; className?: string }) {
   if (LOGO_SRC) {
-    return <img src={LOGO_SRC} alt="SSF" className={`${IMG_SIZE[size]} w-auto ${className}`} />;
+    return <img src={LOGO_SRC} alt="SSF" className={`${IMG_SIZE[size]} w-auto object-contain ${className}`} />;
   }
   // The hero already carries the brand in its heading, so the large size renders only with the image.
   if (size === 'lg') return null;
