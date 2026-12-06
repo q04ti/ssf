@@ -27,14 +27,13 @@ export function UnitCalendarPage() {
     if (!unit) return;
     api.getProgramsForUnit(unit.id).then((list) => {
       setPrograms(list);
-      setLoadedFor(unit.id);
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const next = list.find((p) => p.date >= todayStr) || list[0];
       if (next) {
         setSelectedDate(next.date);
       }
-    });
+    }).finally(() => setLoadedFor(unit.id));
   }, [unit]);
 
   const year = cursor.getFullYear();

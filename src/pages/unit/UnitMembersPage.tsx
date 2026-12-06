@@ -20,8 +20,7 @@ export function UnitMembersPage() {
     if (!unit) return;
     api.getPublicUnitMembers(unit.id).then((list) => {
       setMembers(list);
-      setLoadedFor(unit.id);
-    });
+    }).finally(() => setLoadedFor(unit.id));
   }, [unit]);
 
   if (loading || !unit) {

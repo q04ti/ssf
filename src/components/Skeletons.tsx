@@ -410,9 +410,6 @@ export function UnitShellSkeleton({ children }: { children?: ReactNode }) {
     <div className="min-h-screen pb-16">
       <section className="border-b border-ssf-border">
         <div className="mx-auto max-w-6xl px-4 pt-10" aria-busy="true">
-          <span className="sr-only" role="status">
-            Loading unit
-          </span>
           <Skeleton className="mb-5 h-1.5 w-48" />
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between" aria-hidden="true">
             <div className="space-y-3">

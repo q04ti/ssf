@@ -22,8 +22,7 @@ export function UnitProgramsPage() {
     if (!unit) return;
     api.getProgramsForUnit(unit.id).then((list) => {
       setPrograms(list);
-      setLoadedFor(unit.id);
-    });
+    }).finally(() => setLoadedFor(unit.id));
   }, [unit]);
 
   if (loading || !unit) {

@@ -40,17 +40,20 @@ export function UnitHomePage() {
 
   const loadContent = useCallback(async () => {
     if (!unit) return;
-    const [p, c, u, lb] = await Promise.all([
-      api.getProgramsForUnit(unit.id),
-      api.getCircularsForUnit(unit.id),
-      api.getUpdatesForUnit(unit.id),
-      api.getLeaderboard(unit.id, 'month'),
-    ]);
-    setPrograms(p);
-    setCirculars(c);
-    setUpdates(u);
-    setLeaderboard(lb);
-    setLoadedFor(unit.id);
+    try {
+      const [p, c, u, lb] = await Promise.all([
+        api.getProgramsForUnit(unit.id),
+        api.getCircularsForUnit(unit.id),
+        api.getUpdatesForUnit(unit.id),
+        api.getLeaderboard(unit.id, 'month'),
+      ]);
+      setPrograms(p);
+      setCirculars(c);
+      setUpdates(u);
+      setLeaderboard(lb);
+    } finally {
+      setLoadedFor(unit.id);
+    }
   }, [unit]);
 
   useEffect(() => {

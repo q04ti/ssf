@@ -86,23 +86,16 @@ export function UnitAdminPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!unit || !authorized) return;
-    let progs, circs, mems, logs;
-    try {
-      [progs, circs, mems, logs] = await Promise.all([
-        api.getProgramsForUnit(unit.id),
-        api.getCircularsForUnit(unit.id),
-        api.getUnitMembersAdmin(unit.id),
-        api.getUnitPointsLogAdmin(unit.id),
-      ]);
-    } catch (err) {
-      setAdminLoadedFor(unit.id);
-      throw err;
-    }
+    const [progs, circs, mems, logs] = await Promise.all([
+      api.getProgramsForUnit(unit.id),
+      api.getCircularsForUnit(unit.id),
+      api.getUnitMembersAdmin(unit.id),
+      api.getUnitPointsLogAdmin(unit.id),
+    ]);
     setPrograms(progs);
     setCirculars(circs);
     setMembers(mems);
     setPointsLog(logs);
-    setAdminLoadedFor(unit.id);
     const approved = mems.filter((m) => m.status === 'approved');
     if (approved[0] && !ptUserId) {
       setPtUserId(approved[0].user_id);
@@ -121,8 +114,11 @@ export function UnitAdminPage() {
   }, [unit]);
 
   useEffect(() => {
-    void loadAdminData();
-  }, [loadAdminData]);
+    const id = unit?.id;
+    void loadAdminData().finally(() => {
+      if (id) setAdminLoadedFor(id);
+    });
+  }, [loadAdminData, unit?.id]);
 
   const loadAttendancePanel = useCallback(async (prog: Program) => {
     setActiveProgram(prog);

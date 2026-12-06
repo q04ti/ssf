@@ -21,8 +21,7 @@ export function UnitLeaderboardPage() {
     if (!unit) return;
     api.getLeaderboard(unit.id, scope).then((list) => {
       setEntries(list);
-      setLoadedKey(`${unit.id}:${scope}`);
-    });
+    }).finally(() => setLoadedKey(`${unit.id}:${scope}`));
   }, [unit, scope]);
 
   if (loading || !unit) {

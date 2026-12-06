@@ -23,8 +23,7 @@ export function UnitCircularsPage() {
     if (!unit) return;
     api.getCircularsForUnit(unit.id).then((list) => {
       setCirculars(list);
-      setLoadedFor(unit.id);
-    });
+    }).finally(() => setLoadedFor(unit.id));
   }, [unit]);
 
   const months = useMemo(() => {
