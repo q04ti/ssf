@@ -37,12 +37,24 @@ export function HeroBackdrop({ className = '' }: { className?: string }) {
     <div
       aria-hidden="true"
       className={`no-print pointer-events-none absolute inset-0 -z-10 overflow-hidden ${className}`}
+      style={{
+        WebkitMaskImage:
+          'linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%), linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%)',
+        WebkitMaskComposite: 'source-in',
+        maskImage:
+          'linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%), linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%)',
+        maskComposite: 'intersect',
+      }}
     >
       <div className="absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-ssf-green/15 to-ssf-blue/10 blur-3xl" />
       <div className="absolute -left-32 top-24 h-[280px] w-[280px] rounded-full bg-ssf-blue/5 blur-3xl" />
       <svg
         viewBox="0 0 400 400"
-        className="absolute right-0 top-0 hidden h-full max-h-[420px] w-auto text-ssf-blue opacity-[0.07] md:block"
+        className="absolute right-6 top-6 hidden h-[260px] w-auto text-ssf-blue opacity-[0.07] md:block"
+        style={{
+          WebkitMaskImage: 'radial-gradient(closest-side, #000 40%, transparent 100%)',
+          maskImage: 'radial-gradient(closest-side, #000 40%, transparent 100%)',
+        }}
         fill="none"
         stroke="currentColor"
         strokeWidth="14"
