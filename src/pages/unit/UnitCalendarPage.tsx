@@ -136,7 +136,7 @@ export function UnitCalendarPage() {
             </h3>
           </div>
           {selectedPrograms.length === 0 ? (
-            <p className="rounded-xl bg-white/60 px-4 py-4 text-sm text-ssf-ink/80">No programs scheduled on this date.</p>
+            <p className="rounded-xl bg-white px-4 py-4 text-sm text-ssf-ink/80">No programs scheduled on this date.</p>
           ) : (
             <div className={ui.dividerList}>
               {selectedPrograms.map((p) => (

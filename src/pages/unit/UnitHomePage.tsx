@@ -150,7 +150,7 @@ export function UnitHomePage() {
               </Link>
             </div>
             {upcomingPrograms.length === 0 ? (
-              <div className="rounded-2xl bg-white/60 px-4 py-8 text-center">
+              <div className="rounded-2xl bg-white px-4 py-8 text-center">
                 <p className="text-sm font-medium text-ssf-ink">No upcoming programs posted yet.</p>
               </div>
             ) : (
@@ -282,7 +282,7 @@ export function UnitHomePage() {
                 </div>
               ))}
               {leaderboard.length === 0 && (
-                <p className="rounded-xl bg-white/60 px-4 py-4 text-sm text-ssf-ink/80">No points recorded this month yet.</p>
+                <p className="rounded-xl bg-white px-4 py-4 text-sm text-ssf-ink/80">No points recorded this month yet.</p>
               )}
             </div>
           </section>

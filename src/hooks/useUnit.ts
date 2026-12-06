@@ -2,20 +2,28 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import type { UnitSummary } from '../types';
 
+// Last loaded unit per slug, so switching unit tabs shows content instantly
+// while a background refresh keeps data current.
+const unitCache = new Map<string, UnitSummary>();
+
 export function useUnit(slug: string | undefined) {
-  const [unit, setUnit] = useState<UnitSummary | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [unit, setUnit] = useState<UnitSummary | null>(
+    slug ? (unitCache.get(slug) ?? null) : null
+  );
+  const [loading, setLoading] = useState(!(slug && unitCache.has(slug)));
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     if (!slug) return;
-    setLoading(true);
+    if (!unitCache.has(slug)) setLoading(true);
     setError(null);
     try {
       const data = await api.getUnitBySlug(slug);
       if (!data) {
         setError('Unit not found or not yet approved.');
       }
+      if (data) unitCache.set(slug, data);
+      else unitCache.delete(slug);
       setUnit(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load unit');

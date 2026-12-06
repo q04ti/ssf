@@ -100,7 +100,7 @@ export function CreateUnitPage() {
             {rejectedUnits.map((ru) => (
               <div
                 key={ru.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/60 p-3"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3"
               >
                 <div>
                   <p className="text-sm font-bold text-ssf-ink">{ru.name}</p>

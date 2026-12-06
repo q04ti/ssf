@@ -58,7 +58,7 @@ export function Navbar() {
   const brandHref = inUnitMemberMode ? '/dashboard' : '/';
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-ssf-border bg-white/80 backdrop-blur-xl backdrop-saturate-150">
+    <header className="no-print sticky top-0 z-40 border-b border-ssf-border bg-white backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to={brandHref} className="flex items-center gap-3" aria-label="SSF Unit Hub home">
           <SiteLogo size="sm" />

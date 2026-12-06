@@ -287,7 +287,7 @@ export function DashboardPage() {
                   </Link>
                 </div>
                 {unitPrograms.length === 0 ? (
-                  <p className="rounded-xl bg-white/60 px-4 py-4 text-sm text-ssf-ink/80">No upcoming programs posted yet.</p>
+                  <p className="rounded-xl bg-white px-4 py-4 text-sm text-ssf-ink/80">No upcoming programs posted yet.</p>
                 ) : (
                   <div className={ui.dividerList}>
                     {unitPrograms.map((p) => (
@@ -405,7 +405,7 @@ export function DashboardPage() {
         <section className={`relative overflow-hidden ${ui.panel}`}>
           <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={CalendarCheck} />My Upcoming RSVPs</h2>
           {data.rsvps.length === 0 ? (
-            <div className="relative mt-4 rounded-2xl bg-white/60 px-4 py-8 text-center">
+            <div className="relative mt-4 rounded-2xl bg-white px-4 py-8 text-center">
               <p className="text-sm font-medium text-ssf-ink">No active RSVPs yet.</p>
             </div>
           ) : (
@@ -434,7 +434,7 @@ export function DashboardPage() {
         <section className={`relative overflow-hidden ${ui.panel}`}>
           <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={ClipboardCheck} />My Attendance History</h2>
           {data.attendanceHistory.length === 0 ? (
-            <div className="relative mt-4 rounded-2xl bg-white/60 px-4 py-8 text-center">
+            <div className="relative mt-4 rounded-2xl bg-white px-4 py-8 text-center">
               <p className="text-sm font-medium text-ssf-ink">No confirmed attendances yet.</p>
             </div>
           ) : (
@@ -465,13 +465,13 @@ export function DashboardPage() {
         </div>
 
         {data.pointsHistory.length === 0 ? (
-          <div className="mt-4 rounded-2xl bg-white/60 px-4 py-8 text-center">
+          <div className="mt-4 rounded-2xl bg-white px-4 py-8 text-center">
             <p className="text-sm font-medium text-ssf-ink">No points recorded yet.</p>
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-2xl bg-white/70">
+          <div className="mt-4 overflow-x-auto rounded-2xl bg-white">
             <table className="w-full text-left text-sm">
-              <thead className="bg-white/80 text-xs uppercase text-ssf-ink/80">
+              <thead className="bg-white text-xs uppercase text-ssf-ink/80">
                 <tr>
                   <th className="px-4 py-3.5">Date</th>
                   <th className="px-4 py-3.5">Unit</th>

@@ -251,15 +251,15 @@ export function UnitProgramDetailPage() {
             </p>
 
             {!user ? (
-              <div className="mt-4 rounded-xl bg-white/70 p-3 text-xs text-ssf-muted">
+              <div className="mt-4 rounded-xl bg-white p-3 text-xs text-ssf-muted">
                 Log in as an approved member of {unit.name} to submit a venue check-in code.
               </div>
             ) : !isApprovedMember ? (
-              <div className="mt-4 rounded-xl bg-white/70 p-3 text-xs text-ssf-muted">
+              <div className="mt-4 rounded-xl bg-white p-3 text-xs text-ssf-muted">
                 Only approved members of {unit.name} can submit a venue check-in code.
               </div>
             ) : program.user_attended ? (
-              <div className="mt-4 rounded-xl bg-white/70 p-3 text-xs font-semibold text-ssf-green">
+              <div className="mt-4 rounded-xl bg-white p-3 text-xs font-semibold text-ssf-green">
                 Attendance confirmed and points awarded.
               </div>
             ) : submission?.status === 'pending' ? (
@@ -310,7 +310,7 @@ export function UnitProgramDetailPage() {
                 {attendees.map((a) => (
                   <span
                     key={a.user_id}
-                    className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-ssf-ink"
+                    className="rounded-full bg-white px-3 py-1 text-xs font-medium text-ssf-ink"
                   >
                     {a.first_name}
                   </span>

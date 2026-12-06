@@ -36,16 +36,16 @@
   html {
     font-family: 'Inter', 'Noto Sans Malayalam', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #FFFFFF;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.28) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+    background-size: 32px 32px;
     color: var(--ssf-muted);
   }
 
   body {
     overflow-x: hidden;
-    background-color: #FFFFFF;
-    background-image:
-      linear-gradient(to right, rgba(148, 163, 184, 0.28) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.28) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background: transparent;
     color: var(--ssf-muted);
     line-height: 1.65;
   }
@@ -62,9 +62,14 @@
 
   body::before {
     content: '';
+    /* Sits behind all content (page background only), sized to the large viewport so the mobile toolbar never exposes an edge. */
     position: fixed;
-    inset: 0;
-    z-index: 60;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    z-index: -1;
     pointer-events: none;
     opacity: 0.32;
     mix-blend-mode: multiply;
