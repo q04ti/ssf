@@ -186,4 +186,7 @@
   --color-ssf-blue-dark: var(--color-unit-accent-dark);
   --color-ssf-blue-tint: var(--color-unit-accent-tint);
   --color-ssf-blue-border: var(--color-unit-accent-border);
+  /* Decorative stripe accent (StripeBand) follows the unit accent too. */
+  --color-ssf-brand-green: var(--color-unit-accent);
+  --color-ssf-brand-blue: var(--color-unit-accent);
 }

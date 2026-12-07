@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 export interface ConfirmOptions {
@@ -18,6 +18,28 @@ const ConfirmContext = createContext<ConfirmFn | null>(null);
 
 interface Pending extends ConfirmOptions {
   resolve: (value: boolean) => void;
+  /** Unit accent vars copied from the nearest .unit-themed ancestor of the focused element at open time. */
+  accentStyle?: CSSProperties;
+}
+
+const ACCENT_VARS = [
+  '--color-unit-accent',
+  '--color-unit-accent-dark',
+  '--color-unit-accent-tint',
+  '--color-unit-accent-border',
+];
+
+function readThemeAccent(): CSSProperties | undefined {
+  const active = document.activeElement;
+  const themed = active instanceof Element ? active.closest<HTMLElement>('.unit-themed') : null;
+  if (!themed) return undefined;
+  const computed = getComputedStyle(themed);
+  const style: Record<string, string> = {};
+  for (const name of ACCENT_VARS) {
+    const value = computed.getPropertyValue(name).trim();
+    if (value) style[name] = value;
+  }
+  return Object.keys(style).length ? (style as CSSProperties) : undefined;
 }
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -33,7 +55,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     return new Promise<boolean>((resolve) => {
       // If one is already open, cancel it first.
       pendingRef.current?.resolve(false);
-      setPending({ ...options, resolve });
+      setPending({ ...options, resolve, accentStyle: readThemeAccent() });
     });
   }, []);
 
@@ -102,7 +124,8 @@ function ConfirmCard({ options, onClose }: { options: Pending; onClose: (result:
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ssf-ink/50 p-4"
+      className={`${options.accentStyle ? 'unit-themed ' : ''}fixed inset-0 z-50 flex items-center justify-center bg-ssf-ink/50 p-4`}
+      style={options.accentStyle}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose(false);
       }}
