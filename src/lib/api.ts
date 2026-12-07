@@ -636,7 +636,39 @@ export const api = {
       time_scope: scope,
     });
     if (error) throw new Error(error.message);
-    return (data || []) as LeaderboardEntry[];
+    const streaks = await this.getUnitStreaks(unitId);
+    return ((data || []) as LeaderboardEntry[]).map((e) => ({ ...e, streak: streaks[e.user_id] ?? 0 }));
+  },
+
+  /** Current weekly streaks by user id. Returns {} (no streaks shown) until migration 009 is applied. */
+  async getUnitStreaks(unitId: string): Promise<Record<string, number>> {
+    const client = requireClient();
+    const { data, error } = await client.rpc('get_unit_streaks', { target_unit_id: unitId });
+    if (error || !Array.isArray(data)) return {};
+    const out: Record<string, number> = {};
+    for (const row of data as { user_id: string; current_streak: number }[]) {
+      out[row.user_id] = row.current_streak;
+    }
+    return out;
+  },
+
+  async getMyStreak(unitId: string): Promise<number | null> {
+    const uid = await getCurrentUid();
+    if (!uid) return null;
+    const streaks = await this.getUnitStreaks(unitId);
+    return uid in streaks ? streaks[uid] : null;
+  },
+
+  async setUnitUpdatePinned(updateId: string, pinned: boolean): Promise<void> {
+    const client = requireClient();
+    const { error } = await client.rpc('set_unit_update_pinned', { target_update_id: updateId, pin: pinned });
+    if (error) {
+      if (/set_unit_update_pinned|schema cache|does not exist|permission denied/i.test(error.message)) {
+        throw new Error('Pinning is not available yet. Run supabase/migrations/009_streaks_and_pinned_updates.sql in the Supabase SQL Editor.');
+      }
+      if (/not_unit_admin/.test(error.message)) throw new Error('Only unit admins can pin updates.');
+      throw new Error(error.message);
+    }
   },
 
   async getPublicUnitMembers(unitId: string): Promise<PublicUnitMember[]> {

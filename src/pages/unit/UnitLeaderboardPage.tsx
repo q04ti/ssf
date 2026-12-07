@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
+import { AchievementBadge, LevelBadge, StreakBadge } from '../../components/LevelBadge';
 import { SectionHero } from '../../components/PageHeader';
 import { LeaderboardSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
@@ -152,6 +152,7 @@ export function UnitLeaderboardPage() {
                         {entry.display_name}
                       </span>
                       <LevelBadge level={entry.level} />
+                      {!!entry.streak && <StreakBadge weeks={entry.streak} className="text-ssf-green" />}
                     </div>
                     <p className="mt-0.5 text-xs text-ssf-muted sm:hidden">
                       {entry.programs_attended} program{entry.programs_attended === 1 ? '' : 's'} attended

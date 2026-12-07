@@ -1,4 +1,4 @@
-import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Pencil, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
+import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Pencil, Pin, PinOff, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -393,6 +393,17 @@ export function UnitAdminPage() {
     document.getElementById('upd-title')?.focus();
   };
 
+  const handleTogglePin = async (item: UnitUpdate) => {
+    const pinning = !item.pinned_at;
+    try {
+      await api.setUnitUpdatePinned(item.id, pinning);
+      await loadAdminData();
+      showToast(pinning ? 'Update pinned. Any previously pinned update was unpinned.' : 'Update unpinned.');
+    } catch (err) {
+      showError(err);
+    }
+  };
+
   const handleDeleteUpdate = async (item: UnitUpdate) => {
     const ok = await confirm({
       title: 'Delete this update?',
@@ -719,11 +730,30 @@ export function UnitAdminPage() {
                         <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                           {item.update_type}
                         </span>
+                        {item.pinned_at && (
+                          <span className="ml-2 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
+                            <Pin className="h-3 w-3" aria-hidden="true" />
+                            Pinned
+                          </span>
+                        )}
                         <h4 className="mt-0.5 break-words font-bold text-ssf-ink">{item.title}</h4>
                         <p className="mt-1 break-words text-xs leading-relaxed text-ssf-muted">{item.body}</p>
                         <p className="mt-1 text-[11px] text-ssf-muted">{formatDate(item.created_at)}</p>
                       </div>
-                      <div className="flex shrink-0 gap-2">
+                      <div className="flex shrink-0 flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void handleTogglePin(item)}
+                          className={`${ui.btnSecondary} text-xs`}
+                          aria-label={`${item.pinned_at ? 'Unpin' : 'Pin'} ${item.title}`}
+                        >
+                          {item.pinned_at ? (
+                            <PinOff className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Pin className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {item.pinned_at ? 'Unpin' : 'Pin'}
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleEditUpdate(item)}

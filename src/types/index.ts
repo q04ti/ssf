@@ -131,6 +131,7 @@ export interface UnitUpdate {
   image_url?: string | null;
   created_by: string;
   created_at: string;
+  pinned_at?: string | null;
 }
 
 export interface Attendance {
@@ -173,6 +174,7 @@ export interface LeaderboardEntry {
   level: MemberLevel;
   programs_attended: number;
   badges: string[];
+  streak?: number;
 }
 
 export interface CheckInCode {

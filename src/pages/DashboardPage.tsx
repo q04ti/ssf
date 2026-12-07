@@ -2,7 +2,7 @@ import { Award, Building2, Calendar, CalendarCheck, ClipboardCheck, Compass, Fil
 import { IconTile } from '../components/Assets';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AchievementBadge, LevelBadge } from '../components/LevelBadge';
+import { AchievementBadge, LevelBadge, StreakBadge } from '../components/LevelBadge';
 import { PageHeader } from '../components/PageHeader';
 import { DashboardSkeleton, PageHeaderSkeleton } from '../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
@@ -27,6 +27,7 @@ export function DashboardPage() {
   const [sectionError, setSectionError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [leavingUnit, setLeavingUnit] = useState(false);
+  const [streak, setStreak] = useState<number | null>(null);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -42,6 +43,7 @@ export function DashboardPage() {
         null;
 
       if (primaryApproved) {
+        api.getMyStreak(primaryApproved.id).then(setStreak).catch(() => setStreak(null));
         const [progs, circs, upds] = await Promise.allSettled([
           api.getProgramsForUnit(primaryApproved.id),
           api.getCircularsForUnit(primaryApproved.id),
@@ -258,6 +260,12 @@ export function DashboardPage() {
                 </div>
                 <Trophy className="h-9 w-9 text-white" aria-hidden="true" />
               </div>
+
+              {streak !== null && (
+                <div className="mt-4">
+                  <StreakBadge weeks={streak} className="!text-xs text-white" />
+                </div>
+              )}
 
               <div className="mt-4">
                 <p className="text-xs font-bold uppercase tracking-wider text-white/90">My Badges</p>

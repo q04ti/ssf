@@ -1,8 +1,8 @@
-import { Award, Calendar, FileText, Gift, Info, MapPin, Megaphone, Trophy, Users } from 'lucide-react';
+import { Award, Calendar, FileText, Gift, Info, MapPin, Megaphone, Pin, Trophy, Users } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { LevelBadge } from '../../components/LevelBadge';
+import { LevelBadge, StreakBadge } from '../../components/LevelBadge';
 import {
   FeedSkeleton,
   ProgramRowsSkeleton,
@@ -29,6 +29,7 @@ interface FeedItem {
   tag: string;
   imageUrl?: string | null;
   href?: string;
+  pinned?: boolean;
 }
 
 export function UnitHomePage() {
@@ -180,10 +181,54 @@ export function UnitHomePage() {
         body: u.body,
         tag: u.update_type === 'shoutout' ? 'Shoutout' : u.update_type,
         imageUrl: u.image_url,
+        pinned: !!u.pinned_at,
       });
     }
     return items.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
   }, [unit, programs, circulars, updates]);
+
+  // At most one update is pinned per unit (enforced in the database). It leaves the normal feed while pinned.
+  const pinnedItem = useMemo(() => feedItems.find((i) => i.pinned) ?? null, [feedItems]);
+  const regularItems = useMemo(() => feedItems.filter((i) => !i.pinned), [feedItems]);
+
+  const renderFeedItem = (item: FeedItem, pinned = false) => {
+    const Icon = pinned ? Pin : item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
+    return (
+      <article
+        key={item.id}
+        className={`${ui.panel} border-l-2 border-ssf-green ${pinned ? 'bg-ssf-green-tint ring-1 ring-ssf-green' : ''}`}
+        aria-label={pinned ? `Pinned: ${item.title}` : undefined}
+      >
+        {pinned && (
+          <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
+            <Pin className="h-3.5 w-3.5" aria-hidden="true" />
+            Pinned
+          </p>
+        )}
+        {item.imageUrl && (
+          <div className="mb-4 aspect-[16/9] overflow-hidden rounded-xl border border-ssf-border bg-ssf-subtle">
+            <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
+            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+            {item.tag}
+          </span>
+          <span className="text-xs text-ssf-muted">{item.subtitle}</span>
+        </div>
+        <h3 className="mt-2 break-words text-lg font-bold text-ssf-ink">{item.title}</h3>
+        <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
+          {item.body}
+        </p>
+        {item.href && (
+          <Link to={item.href} className="mt-3 inline-block text-xs font-semibold text-ssf-green hover:underline">
+            View details
+          </Link>
+        )}
+      </article>
+    );
+  };
 
   if (loading) {
     return (
@@ -211,6 +256,7 @@ export function UnitHomePage() {
       <div className="grid gap-10 lg:grid-cols-12">
         {/* Main column */}
         <div className="space-y-10 lg:col-span-8">
+          {ready && pinnedItem && renderFeedItem(pinnedItem, true)}
           {memberOfMonth && (
             <div className="rounded-2xl border border-ssf-border bg-white p-5 sm:p-6">
               <div className="relative flex flex-wrap items-center justify-between gap-3">
@@ -363,7 +409,7 @@ export function UnitHomePage() {
             </h2>
             {!ready ? (
               <FeedSkeleton count={2} />
-            ) : feedItems.length === 0 ? (
+            ) : regularItems.length === 0 && !pinnedItem ? (
               <div className="mt-4">
                 <EmptyState
                   title="Nothing in the feed yet"
@@ -372,43 +418,7 @@ export function UnitHomePage() {
               </div>
             ) : (
               <div className="grid gap-4">
-                {feedItems.map((item) => {
-                  const Icon =
-                    item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
-                  return (
-                    <article key={item.id} className={`${ui.panel} border-l-2 border-ssf-green`}>
-                      {item.imageUrl && (
-                        <div className="mb-4 aspect-[16/9] overflow-hidden rounded-xl border border-ssf-border bg-ssf-subtle">
-                          <img
-                            src={item.imageUrl}
-                            alt={item.title}
-                            className="h-full w-full object-cover"
-                            loading="lazy"
-                          />
-                        </div>
-                      )}
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
-                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                          {item.tag}
-                        </span>
-                        <span className="text-xs text-ssf-muted">{item.subtitle}</span>
-                      </div>
-                      <h3 className="mt-2 break-words text-lg font-bold text-ssf-ink">{item.title}</h3>
-                      <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
-                        {item.body}
-                      </p>
-                      {item.href && (
-                        <Link
-                          to={item.href}
-                          className="mt-3 inline-block text-xs font-semibold text-ssf-green hover:underline"
-                        >
-                          View details
-                        </Link>
-                      )}
-                    </article>
-                  );
-                })}
+                {regularItems.map((item) => renderFeedItem(item))}
               </div>
             )}
           </section>
@@ -446,7 +456,10 @@ export function UnitHomePage() {
                       <p className={`truncate text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
                         {entry.display_name}
                       </p>
-                      <p className="text-[11px] text-ssf-muted">{entry.level}</p>
+                      <p className="flex flex-wrap items-center gap-x-2 text-[11px] text-ssf-muted">
+                        <span>{entry.level}</span>
+                        {!!entry.streak && <StreakBadge weeks={entry.streak} className="text-ssf-green" />}
+                      </p>
                     </div>
                   </div>
                   <span className="shrink-0 text-sm font-bold tabular-nums text-ssf-green">
