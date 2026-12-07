@@ -82,13 +82,13 @@ export function UnitCircularsPage() {
         title="Circulars and Notices"
         subtitle="Every official notice in one searchable archive so nothing gets buried in chat threads."
         actions={
-        <div className="flex flex-wrap gap-3 rounded-2xl bg-white p-3 ">
-          <div>
-            <label htmlFor="circ-search" className={ui.label}>
+        <div className="flex flex-row flex-nowrap gap-2 rounded-2xl bg-white p-3 sm:flex-wrap sm:gap-3">
+          <div className="min-w-0 flex-1 transition-[flex-grow] duration-300 focus-within:flex-[4] motion-reduce:transition-none sm:flex-none sm:transition-none">
+            <label htmlFor="circ-search" className={`${ui.label} sr-only sm:not-sr-only`}>
               Keyword
             </label>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-ssf-muted max-sm:left-2 max-sm:top-2.5 max-sm:h-3.5 max-sm:w-3.5" aria-hidden="true" />
               <input
                 id="circ-search"
                 type="text"
@@ -96,12 +96,12 @@ export function UnitCircularsPage() {
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Search circulars..."
                 aria-label="Search circulars"
-                className={`${ui.input} pl-9`}
+                className={`${ui.input} pl-9 max-sm:pl-7 max-sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
               />
             </div>
           </div>
-          <div>
-            <label htmlFor="circ-month" className={ui.label}>
+          <div className="min-w-0 flex-1 transition-[flex-grow] duration-300 focus-within:flex-[4] motion-reduce:transition-none sm:flex-none sm:transition-none">
+            <label htmlFor="circ-month" className={`${ui.label} sr-only sm:not-sr-only`}>
               Month
             </label>
             <select
@@ -109,7 +109,7 @@ export function UnitCircularsPage() {
               value={monthFilter}
               onChange={(e) => setMonthFilter(e.target.value)}
               aria-label="Filter by month"
-              className={ui.input}
+              className={`${ui.input} max-sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
             >
               <option value="all">All Months</option>
               {months.map((m) => (

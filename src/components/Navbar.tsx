@@ -84,7 +84,7 @@ export function Navbar() {
   const brandHref = inUnitMemberMode ? '/dashboard' : '/';
 
   return (
-    <header className={`no-print sticky top-0 z-40 border-b border-ssf-border bg-white backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 ease-out focus-within:translate-y-0 motion-reduce:transition-none ${
+    <header className={`no-print sticky top-0 z-40 border-b border-ssf-border bg-white backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${
         hidden && !open ? '-translate-y-full' : 'translate-y-0'
       }`}
     >
