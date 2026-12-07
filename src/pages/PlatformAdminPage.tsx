@@ -75,7 +75,7 @@ export function PlatformAdminPage() {
         variant="orbs"
         eyebrow="Platform"
         title={<span className="inline-flex items-center gap-3"><Shield className="h-8 w-8 text-ssf-green" aria-hidden="true" />Platform Admin</span>}
-        subtitle="Approve new unit creations or suspend spam units. Units remain autonomous for their own programs and circulars."
+        subtitle="Approve new unit creations or suspend spam units."
       />
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
 

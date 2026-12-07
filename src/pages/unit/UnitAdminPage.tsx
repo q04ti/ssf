@@ -1787,7 +1787,7 @@ export function UnitAdminPage() {
           <div className={`max-w-2xl space-y-3 p-6 ${ui.panel}`}>
             <h3 className="text-base font-bold text-ssf-ink">SSF Hub Directory</h3>
             <p className="text-sm text-ssf-muted">
-              Need to check other autonomous SSF units across Kerala? Browse the public unit directory without changing
+              Need to check other SSF units across Kerala? Browse the public unit directory without changing
               your home dashboard.
             </p>
             <div>

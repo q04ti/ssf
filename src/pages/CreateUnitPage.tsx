@@ -94,7 +94,7 @@ export function CreateUnitPage() {
         variant="mosaic"
         eyebrow="New unit hub"
         title={editingRejected ? `Edit and Resubmit: ${editingRejected.name}` : 'Create a Unit'}
-        subtitle="Launch an independent hub for your unit. District and Division act as search tags only while your unit committee stays autonomous."
+        subtitle="Launch an independent hub for your unit. District and Division act as search tags only."
       />
       <div className="mx-auto -mt-8 max-w-2xl px-4 pb-12">
       <div className={`${ui.panel} relative sm:!p-9`}>
