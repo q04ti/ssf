@@ -90,27 +90,30 @@ export function HomePage() {
     [isFiltering, filteredUnits, rankedUnits]
   );
 
-  const topUnits = useMemo(() => rankedUnits.slice(0, 3), [rankedUnits]);
 
   return (
     <main className="pb-20">
       {/* Platform Hero */}
       <section>
         <HeroSurface>
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:pb-24 sm:pt-24">
+        <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:pb-24 sm:pt-24">
           {loadError ? (
             <ErrorNotice message={loadError} onRetry={() => void loadHome()} />
           ) : (
             <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-7">
-                <SiteLogo size="lg" />
-                <StripeBand className="mt-6" />
-                <p className={`${ui.eyebrow} mt-4`}>
-                  Sunni Students Federation, Kerala
-                </p>
-                <h1 className="mt-3 break-words text-[40px] font-bold leading-[1.05] tracking-tight text-ssf-ink sm:text-6xl">
-                  SSF Unit Hub for Kerala
-                </h1>
+                <div className="flex items-center gap-4 sm:block">
+                  <SiteLogo size="lg" className="shrink-0 !h-20 sm:!h-36" />
+                  <div className="min-w-0 sm:contents">
+                    <StripeBand className="sm:mt-6" />
+                    <p className={`${ui.eyebrow} mt-2 sm:mt-4`}>
+                      Sunni Students Federation, Kerala
+                    </p>
+                    <h1 className="mt-2 break-words text-[28px] font-bold leading-[1.05] tracking-tight text-ssf-ink sm:mt-3 sm:text-6xl">
+                      SSF Unit Hub for Kerala
+                    </h1>
+                  </div>
+                </div>
                 <p className="mt-4 max-w-xl text-[15px] leading-[1.65] text-ssf-muted sm:text-base">
                   A shared platform for SSF units across Kerala. Find your local unit to view programs,
                   circulars, and schedules, RSVP in one tap, or set up a hub for your unit committee.
@@ -202,40 +205,6 @@ export function HomePage() {
                       </dd>
                     </div>
                   </dl>
-                )}
-
-                {loading ? (
-                  <div className="mt-6 space-y-2 sm:hidden" aria-hidden="true">
-                    {[0, 1, 2].map((i) => (
-                      <div key={i} className="h-[58px] animate-pulse rounded-xl border border-ssf-border bg-ssf-subtle" />
-                    ))}
-                  </div>
-                ) : topUnits.length > 0 && (
-                  <div className="mt-6 sm:hidden">
-                    <p className={ui.eyebrow}>Most active units</p>
-                    <ul className="mt-2 space-y-2">
-                      {topUnits.map((unit) => (
-                        <li key={unit.id}>
-                          <Link
-                            to={`/u/${unit.slug}`}
-                            className="group flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-ssf-border bg-white px-3.5 py-2.5 transition-colors hover:border-ssf-blue"
-                          >
-                            <span className="min-w-0">
-                              <span className="block break-words text-sm font-bold text-ssf-ink group-hover:text-ssf-blue">
-                                {unit.name}
-                              </span>
-                              <span className="block text-xs font-medium text-ssf-muted">{unit.district}</span>
-                            </span>
-                            <span className="shrink-0 text-xs font-semibold tabular-nums text-ssf-green">
-                              {trending.has(unit.id)
-                                ? `${trending.get(unit.id)!.programs_30d} programs · ${trending.get(unit.id)!.points_30d} pts (30d)`
-                                : `${unit.activity_score} pts this month`}
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
                 )}
               </div>
 

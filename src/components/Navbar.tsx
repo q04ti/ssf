@@ -170,7 +170,7 @@ export function Navbar() {
 
       {/* Mobile drawer */}
       {open && (
-        <nav aria-label="Mobile navigation" className="border-t border-ssf-divider bg-ssf-card px-4 py-4 md:hidden">
+        <nav aria-label="Mobile navigation" className="absolute inset-x-0 top-full max-h-[80vh] overflow-y-auto border-b border-t border-ssf-border border-t-ssf-divider bg-ssf-card px-4 py-4 shadow-lg md:hidden">
           <div className="flex flex-col gap-2">
             {!inUnitMemberMode && (
               <>
