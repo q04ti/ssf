@@ -101,9 +101,6 @@ export function Navbar() {
               <NavLink to="/" end className={navLinkClass}>
                 Find Units
               </NavLink>
-              <NavLink to="/create-unit" className={navLinkClass}>
-                Create a Unit
-              </NavLink>
             </>
           )}
           {user ? (
@@ -154,6 +151,15 @@ export function Navbar() {
               </Link>
             </div>
           )}
+          <button
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-ssf-border bg-ssf-card text-ssf-ink"
+          >
+            {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
         </nav>
 
         {/* Mobile menu button */}
@@ -167,6 +173,21 @@ export function Navbar() {
           {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
         </button>
       </div>
+
+      {/* Desktop menu */}
+      {open && (
+        <nav aria-label="Desktop menu" className="absolute inset-x-0 top-full hidden max-h-[80vh] overflow-y-auto border-b border-t border-ssf-border border-t-ssf-divider bg-ssf-card px-4 py-4 shadow-lg md:block">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2">
+            <Link
+              to="/create-unit"
+              onClick={() => setOpen(false)}
+              className="flex min-h-[44px] items-center rounded-xl border border-ssf-border bg-ssf-card px-3 py-2 text-sm font-semibold text-ssf-green"
+            >
+              Create a Unit
+            </Link>
+          </div>
+        </nav>
+      )}
 
       {/* Mobile drawer */}
       {open && (

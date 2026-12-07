@@ -141,37 +141,27 @@ export function HomePage() {
                       <a href="#units-directory" className={ui.btnPrimary}>
                         Browse Units
                       </a>
-                      {user ? (
-                        <Link to="/create-unit" className={ui.btnSecondary}>
-                          Create a Unit
+                      {!user && (
+                        <Link to="/auth/signup" className={ui.btnSecondary}>
+                          Sign up
                         </Link>
-                      ) : (
-                        <>
-                          <Link to="/auth/signup" className={ui.btnSecondary}>
-                            Sign up
-                          </Link>
-                          <Link
-                            to="/create-unit"
-                            className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-ssf-green hover:underline"
-                          >
-                            Create a Unit
-                          </Link>
-                        </>
                       )}
                     </>
                   ) : (
                     <>
-                      <Link to={user ? '/create-unit' : '/auth/signup'} className={ui.btnPrimary}>
-                        {user ? 'Create a Unit' : 'Sign up to get started'}
-                      </Link>
                       {user ? (
                         <Link to="/dashboard" className={ui.btnSecondary}>
                           My Dashboard
                         </Link>
                       ) : (
-                        <Link to="/auth/login" className={ui.btnSecondary}>
-                          Log in
-                        </Link>
+                        <>
+                          <Link to="/auth/signup" className={ui.btnPrimary}>
+                            Sign up to get started
+                          </Link>
+                          <Link to="/auth/login" className={ui.btnSecondary}>
+                            Log in
+                          </Link>
+                        </>
                       )}
                     </>
                   )}
@@ -222,13 +212,6 @@ export function HomePage() {
                     <li>Sign up and request to join your local unit so your committee can approve your membership.</li>
                     <li>Committee admins publish programs, confirm attendance, and award points inside their own unit.</li>
                   </ul>
-                  {!hasUnit && (
-                    <div className="mt-5">
-                      <Link to="/create-unit" className={`${ui.btnPrimary} w-full`}>
-                        Create a Unit
-                      </Link>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
@@ -318,16 +301,11 @@ export function HomePage() {
                 title="No units registered yet"
                 description="There are no SSF units published yet. Sign up with your email and create a unit to open the first hub."
                 action={
-                  <div className="flex flex-wrap justify-center gap-3">
-                    {!user && (
-                      <Link to="/auth/signup" className={ui.btnSecondary}>
-                        Sign up
-                      </Link>
-                    )}
-                    <Link to="/create-unit" className={ui.btnPrimary}>
-                      Create the first unit
+                  !user ? (
+                    <Link to="/auth/signup" className={ui.btnSecondary}>
+                      Sign up
                     </Link>
-                  </div>
+                  ) : undefined
                 }
               />
             </div>
@@ -388,27 +366,6 @@ export function HomePage() {
             </div>
           )}
         </section>
-
-        {/* Unit Registration Invitation when units exist and visitor/member has no unit */}
-        {units.length > 0 && !hasUnit && (
-          <div className="rounded-2xl border border-ssf-border bg-white px-6 py-10 sm:flex sm:items-center sm:justify-between sm:px-10">
-            <div>
-              <h2 className="text-2xl font-bold text-ssf-ink">
-                Want a hub for your own SSF unit?
-              </h2>
-              <p className="mt-1.5 max-w-xl text-sm text-ssf-muted">
-                Set up your unit page in minutes. Every unit keeps complete control over its own programs, notices,
-                and members.
-              </p>
-            </div>
-            <Link
-              to="/create-unit"
-              className={`${ui.btnPrimary} mt-5 shrink-0 sm:mt-0`}
-            >
-              Create a Unit
-            </Link>
-          </div>
-        )}
       </div>
     </main>
   );
