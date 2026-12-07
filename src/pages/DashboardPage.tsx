@@ -140,18 +140,7 @@ export function DashboardPage() {
               Create a Unit
             </Link>
           )}
-          {primaryUnit && primaryUnit.status === 'approved' && (
-            <Link to={`/u/${primaryUnit.slug}`} className={ui.btnSecondary}>
-              Open {primaryUnit.name}
-            </Link>
-          )}
-          {approvedMembership?.role === 'admin' && (
-            <Link to={`/u/${approvedMembership.unit.slug}/admin`} className={ui.btnPrimary}>
-              <Settings className="h-4 w-4" aria-hidden="true" />
-              Committee Panel
-            </Link>
-          )}
-                  </>
+          </>
         }
       />
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">

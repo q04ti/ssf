@@ -1,4 +1,4 @@
-import { Award, Calendar, FileText, Info, MapPin, Megaphone, Trophy, Users } from 'lucide-react';
+import { Award, Calendar, FileText, Gift, Info, MapPin, Megaphone, Trophy, Users } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -11,11 +11,12 @@ import {
 } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
+import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatTime, isPastProgram } from '../../lib/levels';
 import { ui } from '../../lib/ui';
-import type { Circular, LeaderboardEntry, Program, UnitUpdate } from '../../types';
+import type { Circular, LeaderboardEntry, Program, RewardItem, UnitUpdate } from '../../types';
 
 interface FeedItem {
   id: string;
@@ -37,6 +38,74 @@ export function UnitHomePage() {
   const [updates, setUpdates] = useState<UnitUpdate[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const { getMembershipForUnit } = useAuth();
+  const [rewards, setRewards] = useState<RewardItem[]>([]);
+  const [balance, setBalance] = useState(0);
+  const [rewardsLoadedFor, setRewardsLoadedFor] = useState<string | null>(null);
+  const [rewardsError, setRewardsError] = useState<string | null>(null);
+  const [redeemingId, setRedeemingId] = useState<string | null>(null);
+  const [redeemMsg, setRedeemMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const membership = unit ? getMembershipForUnit(unit.id) : undefined;
+  const isApprovedMember = membership?.status === 'approved';
+  const unitId = unit?.id;
+
+  const fetchRewards = useCallback(async () => {
+    if (!unitId) return null;
+    const items = await api.getRewardItems(unitId);
+    const spendable = isApprovedMember ? (await api.getMyRewardBalance(unitId)).spendable : 0;
+    return { items: items.filter((i) => i.is_active), spendable };
+  }, [unitId, isApprovedMember]);
+
+  const loadRewards = useCallback(async () => {
+    try {
+      const res = await fetchRewards();
+      if (res) {
+        setRewards(res.items);
+        setBalance(res.spendable);
+        setRewardsError(null);
+      }
+    } catch (err) {
+      setRewardsError(err instanceof Error ? err.message : 'Could not load rewards.');
+    } finally {
+      setRewardsLoadedFor(unitId ?? null);
+    }
+  }, [fetchRewards, unitId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchRewards()
+      .then((res) => {
+        if (cancelled || !res) return;
+        setRewards(res.items);
+        setBalance(res.spendable);
+        setRewardsError(null);
+      })
+      .catch((err) => {
+        if (!cancelled) setRewardsError(err instanceof Error ? err.message : 'Could not load rewards.');
+      })
+      .finally(() => {
+        if (!cancelled) setRewardsLoadedFor(unitId ?? null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchRewards, unitId]);
+
+  const handleRedeem = async (item: RewardItem) => {
+    if (!window.confirm(`Redeem "${item.title}" for ${item.points_cost} points?`)) return;
+    setRedeemingId(item.id);
+    setRedeemMsg(null);
+    try {
+      await api.redeemReward(item.id);
+      setRedeemMsg({ kind: 'ok', text: `Redeemed "${item.title}". Ask a unit admin to hand it over.` });
+    } catch (err) {
+      setRedeemMsg({ kind: 'error', text: err instanceof Error ? err.message : 'Could not redeem this reward.' });
+    } finally {
+      setRedeemingId(null);
+      await loadRewards();
+    }
+  };
 
   const loadContent = useCallback(async () => {
     if (!unit) return;
@@ -204,6 +273,77 @@ export function UnitHomePage() {
                     </div>
                   </Link>
                 ))}
+              </div>
+            )}
+          </section>
+
+          {/* Rewards */}
+          <section className={ui.panel} aria-labelledby="rewards-heading">
+            <div className={`flex flex-wrap items-center justify-between gap-2 ${ui.sectionHeader}`}>
+              <h2 id="rewards-heading" className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Gift} />Rewards</h2>
+              {isApprovedMember && (
+                <span className="text-sm font-semibold text-ssf-ink">
+                  Your balance: <span className="tabular-nums text-ssf-green">{balance} pts</span>
+                </span>
+              )}
+            </div>
+            {redeemMsg && (
+              <div
+                role={redeemMsg.kind === 'error' ? 'alert' : 'status'}
+                className={`mb-3 rounded-xl px-4 py-3 text-sm font-medium ${
+                  redeemMsg.kind === 'error' ? 'bg-ssf-danger-bg text-ssf-danger' : 'bg-ssf-green-tint text-ssf-green'
+                }`}
+              >
+                {redeemMsg.text}
+              </div>
+            )}
+            {rewardsLoadedFor !== unit.id ? (
+              <ProgramRowsSkeleton count={2} />
+            ) : rewardsError ? (
+              <ErrorNotice message={rewardsError} onRetry={() => void loadRewards()} />
+            ) : rewards.length === 0 ? (
+              <div className="rounded-2xl bg-white px-4 py-8 text-center">
+                <p className="text-sm font-medium text-ssf-ink">No rewards yet</p>
+              </div>
+            ) : (
+              <div className={ui.dividerList}>
+                {rewards.map((item) => {
+                  const soldOut = item.stock <= 0;
+                  const canAfford = balance >= item.points_cost;
+                  const canRedeem = isApprovedMember && !soldOut && canAfford && item.is_active;
+                  return (
+                    <div key={item.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+                      <div className="min-w-0">
+                        <h3 className="break-words text-base font-bold text-ssf-ink">{item.title}</h3>
+                        {item.description && (
+                          <p className="mt-0.5 break-words text-xs text-ssf-muted">{item.description}</p>
+                        )}
+                        <p className="mt-1 text-xs tabular-nums text-ssf-muted">
+                          <span className="font-semibold text-ssf-green">{item.points_cost} pts</span>
+                          {', '}
+                          {soldOut ? 'Out of stock' : `${item.stock} left`}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!canRedeem || redeemingId !== null}
+                        onClick={() => void handleRedeem(item)}
+                        className={`${ui.btnPrimary} shrink-0 text-xs`}
+                        title={
+                          !isApprovedMember
+                            ? 'Only approved unit members can redeem'
+                            : soldOut
+                              ? 'Out of stock'
+                              : !canAfford
+                                ? 'Not enough points'
+                                : undefined
+                        }
+                      >
+                        {redeemingId === item.id ? 'Redeeming...' : 'Redeem'}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>

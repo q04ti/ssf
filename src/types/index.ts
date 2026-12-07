@@ -195,3 +195,46 @@ export interface CheckInSubmission {
   confirmed_by?: string | null;
   confirmed_at?: string | null;
 }
+
+export interface RewardItem {
+  id: string;
+  unit_id: string;
+  title: string;
+  description: string | null;
+  points_cost: number;
+  stock: number;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type RedemptionStatus = 'pending' | 'handed_over';
+
+export interface RewardRedemption {
+  id: string;
+  unit_id: string;
+  item_id: string | null;
+  user_id: string;
+  user_name?: string;
+  item_title: string;
+  points_cost: number;
+  status: RedemptionStatus;
+  handed_over_at: string | null;
+  handed_over_by: string | null;
+  created_at: string;
+}
+
+export interface RewardBalance {
+  earned: number;
+  spent: number;
+  spendable: number;
+}
+
+export interface RewardItemInput {
+  title: string;
+  description: string;
+  points_cost: number;
+  stock: number;
+  is_active: boolean;
+}

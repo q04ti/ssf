@@ -1,4 +1,4 @@
-import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Megaphone, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
+import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -23,11 +23,13 @@ import {
   type PointLogEntry,
   type PointSourceType,
   type Program,
+  type RewardItem,
+  type RewardRedemption,
   type UnitMember,
   type UnitUpdate,
 } from '../../types';
 
-type AdminTab = 'overview' | 'programs' | 'circulars' | 'members' | 'points' | 'settings';
+type AdminTab = 'overview' | 'programs' | 'circulars' | 'members' | 'points' | 'rewards' | 'settings';
 
 export function UnitAdminPage() {
   const { slug } = useParams();
@@ -39,6 +41,15 @@ export function UnitAdminPage() {
   const [circulars, setCirculars] = useState<Circular[]>([]);
   const [members, setMembers] = useState<UnitMember[]>([]);
   const [pointsLog, setPointsLog] = useState<PointLogEntry[]>([]);
+  const [rewardsError, setRewardsError] = useState<string | null>(null);
+  const [rewardItems, setRewardItems] = useState<RewardItem[]>([]);
+  const [redemptions, setRedemptions] = useState<RewardRedemption[]>([]);
+  const [editingRewardId, setEditingRewardId] = useState<string | null>(null);
+  const [rTitle, setRTitle] = useState('');
+  const [rDesc, setRDesc] = useState('');
+  const [rCost, setRCost] = useState('');
+  const [rStock, setRStock] = useState('');
+  const [rActive, setRActive] = useState(true);
   const [adminLoadedFor, setAdminLoadedFor] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
@@ -87,16 +98,27 @@ export function UnitAdminPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!unit || !authorized) return;
-    const [progs, circs, mems, logs] = await Promise.all([
+    const [progs, circs, mems, logs, rItems, rReds] = await Promise.all([
       api.getProgramsForUnit(unit.id),
       api.getCircularsForUnit(unit.id),
       api.getUnitMembersAdmin(unit.id),
       api.getUnitPointsLogAdmin(unit.id),
+      api.getRewardItems(unit.id).catch((err: unknown) => err as Error),
+      api.getRedemptions(unit.id).catch((err: unknown) => err as Error),
     ]);
     setPrograms(progs);
     setCirculars(circs);
     setMembers(mems);
     setPointsLog(logs);
+    // Rewards load separately so the rest of the admin panel works before migration 006 is applied.
+    if (rItems instanceof Error || rReds instanceof Error) {
+      const failure = rItems instanceof Error ? rItems : (rReds as Error);
+      setRewardsError(failure.message);
+    } else {
+      setRewardsError(null);
+      setRewardItems(rItems);
+      setRedemptions(rReds);
+    }
     const approved = mems.filter((m) => m.status === 'approved');
     if (approved[0] && !ptUserId) {
       setPtUserId(approved[0].user_id);
@@ -350,6 +372,83 @@ export function UnitAdminPage() {
     }
   };
 
+  const resetRewardForm = () => {
+    setEditingRewardId(null);
+    setRTitle('');
+    setRDesc('');
+    setRCost('');
+    setRStock('');
+    setRActive(true);
+  };
+
+  const handleSaveReward = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const cost = Number(rCost);
+      const stock = Number(rStock);
+      if (!rTitle.trim()) throw new Error('Enter a title for the reward.');
+      if (!/^\d+$/.test(rCost.trim()) || !Number.isInteger(cost) || cost <= 0) {
+        throw new Error('Price must be a whole number greater than 0.');
+      }
+      if (!/^\d+$/.test(rStock.trim()) || !Number.isInteger(stock) || stock < 0) {
+        throw new Error('Stock must be a whole number, 0 or more.');
+      }
+      const input = { title: rTitle, description: rDesc, points_cost: cost, stock, is_active: rActive };
+      if (editingRewardId) {
+        await api.updateRewardItem(unit.id, editingRewardId, input);
+      } else {
+        await api.createRewardItem(unit.id, input);
+      }
+      const wasEditing = Boolean(editingRewardId);
+      resetRewardForm();
+      await loadAdminData();
+      showToast(wasEditing ? 'Reward updated.' : 'Reward added.');
+    } catch (err) {
+      showError(err);
+    }
+  };
+
+  const handleEditReward = (item: RewardItem) => {
+    setEditingRewardId(item.id);
+    setRTitle(item.title);
+    setRDesc(item.description || '');
+    setRCost(String(item.points_cost));
+    setRStock(String(item.stock));
+    setRActive(item.is_active);
+  };
+
+  const handleToggleReward = async (item: RewardItem) => {
+    try {
+      await api.setRewardItemActive(unit.id, item.id, !item.is_active);
+      await loadAdminData();
+      showToast(item.is_active ? 'Reward deactivated.' : 'Reward activated.');
+    } catch (err) {
+      showError(err);
+    }
+  };
+
+  const handleDeleteReward = async (item: RewardItem) => {
+    if (!window.confirm(`Delete "${item.title}"? Past redemptions are kept.`)) return;
+    try {
+      await api.deleteRewardItem(unit.id, item.id);
+      if (editingRewardId === item.id) resetRewardForm();
+      await loadAdminData();
+      showToast('Reward deleted.');
+    } catch (err) {
+      showError(err);
+    }
+  };
+
+  const handleHandedOver = async (r: RewardRedemption) => {
+    try {
+      await api.markRedemptionHandedOver(unit.id, r.id);
+      await loadAdminData();
+      showToast('Marked as handed over.');
+    } catch (err) {
+      showError(err);
+    }
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -383,6 +482,7 @@ export function UnitAdminPage() {
     { id: 'circulars', label: 'Circulars', icon: FileText },
     { id: 'members', label: `Members (${pendingMembers.length} pending)`, icon: Users },
     { id: 'points', label: 'Points & Log', icon: Award },
+    { id: 'rewards', label: 'Rewards', icon: Gift },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
@@ -1224,6 +1324,130 @@ export function UnitAdminPage() {
                   </table>
                 </div>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* REWARDS TAB */}
+        {adminReady && tab === 'rewards' && rewardsError && (
+          <ErrorNotice message={`Could not load rewards: ${rewardsError}`} onRetry={() => void loadAdminData()} />
+        )}
+        {adminReady && tab === 'rewards' && !rewardsError && (
+          <div className="grid gap-8 lg:grid-cols-12">
+            <form onSubmit={handleSaveReward} className={`${ui.panel} space-y-4 lg:col-span-5`}>
+              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">
+                <IconTile icon={Gift} />
+                {editingRewardId ? 'Edit Reward' : 'Add Reward'}
+              </h3>
+              <div>
+                <label htmlFor="reward-title" className={ui.label}>Title</label>
+                <input id="reward-title" required value={rTitle} onChange={(e) => setRTitle(e.target.value)} className={ui.input} />
+              </div>
+              <div>
+                <label htmlFor="reward-desc" className={ui.label}>Description (optional)</label>
+                <textarea id="reward-desc" rows={3} value={rDesc} onChange={(e) => setRDesc(e.target.value)} className={ui.textarea} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="reward-cost" className={ui.label}>Price (points)</label>
+                  <input id="reward-cost" required type="number" min={1} step={1} inputMode="numeric" value={rCost} onChange={(e) => setRCost(e.target.value)} className={ui.input} />
+                </div>
+                <div>
+                  <label htmlFor="reward-stock" className={ui.label}>Stock</label>
+                  <input id="reward-stock" required type="number" min={0} step={1} inputMode="numeric" value={rStock} onChange={(e) => setRStock(e.target.value)} className={ui.input} />
+                </div>
+              </div>
+              <label className="flex min-h-[44px] items-center gap-2 text-sm font-medium text-ssf-ink">
+                <input type="checkbox" checked={rActive} onChange={(e) => setRActive(e.target.checked)} className="h-4 w-4" />
+                Active (visible and redeemable)
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" className={ui.btnPrimary}>
+                  {editingRewardId ? 'Save Changes' : 'Add Reward'}
+                </button>
+                {editingRewardId && (
+                  <button type="button" onClick={resetRewardForm} className={ui.btnSecondary}>
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <div className="space-y-8 lg:col-span-7">
+              <section>
+                <h3 className={`text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}>Reward Items ({rewardItems.length})</h3>
+                {rewardItems.length === 0 ? (
+                  <EmptyState
+                    title="No rewards yet"
+                    description="Use the form to add the first reward. Members can redeem active rewards with their points."
+                  />
+                ) : (
+                  <div className={ui.dividerList}>
+                    {rewardItems.map((item) => (
+                      <div key={item.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="break-words text-base font-bold text-ssf-ink">{item.title}</p>
+                          {item.description && (
+                            <p className="mt-0.5 break-words text-xs text-ssf-muted">{item.description}</p>
+                          )}
+                          <p className="mt-1 text-xs tabular-nums text-ssf-muted">
+                            {item.points_cost} pts, {item.stock} in stock,{' '}
+                            <span className={item.is_active ? 'font-semibold text-ssf-green' : 'font-semibold'}>
+                              {item.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap gap-2">
+                          <button type="button" onClick={() => handleEditReward(item)} className={`${ui.btnSecondary} text-xs`}>
+                            Edit
+                          </button>
+                          <button type="button" onClick={() => void handleToggleReward(item)} className={`${ui.btnSecondary} text-xs`}>
+                            {item.is_active ? 'Deactivate' : 'Activate'}
+                          </button>
+                          <button type="button" onClick={() => void handleDeleteReward(item)} className={ui.btnDanger}>
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <section>
+                <h3 className={`text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}>Redemptions ({redemptions.length})</h3>
+                {redemptions.length === 0 ? (
+                  <EmptyState
+                    title="No redemptions yet"
+                    description="When members redeem rewards, they will appear here so you can hand them over."
+                  />
+                ) : (
+                  <div className={ui.dividerList}>
+                    {redemptions.map((r) => (
+                      <div key={r.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="break-words text-sm font-bold text-ssf-ink">{r.item_title}</p>
+                          <p className="mt-0.5 text-xs tabular-nums text-ssf-muted">
+                            {r.user_name}, {r.points_cost} pts, {formatDate(r.created_at)}
+                          </p>
+                          <p className="mt-0.5 text-xs font-semibold text-ssf-muted">
+                            {r.status === 'handed_over'
+                              ? `Handed over${r.handed_over_at ? ` on ${formatDate(r.handed_over_at)}` : ''}`
+                              : 'Pending handover'}
+                          </p>
+                        </div>
+                        {r.status === 'pending' && (
+                          <button type="button" onClick={() => void handleHandedOver(r)} className={`${ui.btnPrimary} shrink-0 text-xs`}>
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            Mark handed over
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
             </div>
           </div>
         )}

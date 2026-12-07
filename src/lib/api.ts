@@ -14,6 +14,10 @@ import type {
   Program,
   ProgramAttendeePublic,
   PublicUnitMember,
+  RewardBalance,
+  RewardItem,
+  RewardItemInput,
+  RewardRedemption,
   Unit,
   UnitMember,
   UnitStatus,
@@ -118,6 +122,30 @@ async function fetchProfileNames(
     if (row.full_name) names.set(row.id, row.full_name);
   }
   return names;
+}
+
+function validateRewardInput(input: RewardItemInput): void {
+  if (!input.title.trim()) throw new Error('Enter a title for the reward.');
+  if (!Number.isInteger(input.points_cost) || input.points_cost <= 0) {
+    throw new Error('Price must be a whole number greater than 0.');
+  }
+  if (!Number.isInteger(input.stock) || input.stock < 0) {
+    throw new Error('Stock must be a whole number, 0 or more.');
+  }
+}
+
+function mapRedeemError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes('out_of_stock')) return 'Sorry, this reward is out of stock.';
+  if (m.includes('insufficient_points')) return 'You do not have enough points for this reward.';
+  if (m.includes('inactive')) return 'This reward is no longer available.';
+  if (m.includes('not_member')) return 'Only approved members of this unit can redeem rewards.';
+  if (m.includes('not_authenticated')) return 'Log in to redeem rewards.';
+  if (m.includes('item_not_found')) return 'This reward no longer exists.';
+  if (m.includes('redeem_reward') && m.includes('could not find')) {
+    return 'Rewards are not set up yet. Ask an admin to run migration 006.';
+  }
+  return 'Could not redeem this reward. Please try again.';
 }
 
 function mapUnitLimitError(err: { code?: string; message: string }, fallback: string): string {
@@ -853,6 +881,114 @@ export const api = {
       .from('units')
       .update({ status, rejection_reason: status === 'rejected' ? rejectionReason : null })
       .eq('id', unitId);
+    if (error) throw new Error(error.message);
+  },
+
+  // ---- Rewards ----
+
+  async getRewardItems(unitId: string): Promise<RewardItem[]> {
+    const client = requireClient();
+    const { data, error } = await client
+      .from('reward_items')
+      .select('*')
+      .eq('unit_id', unitId)
+      .order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
+    return (data || []) as RewardItem[];
+  },
+
+  async createRewardItem(unitId: string, input: RewardItemInput): Promise<void> {
+    const client = requireClient();
+    validateRewardInput(input);
+    const uid = await getCurrentUid();
+    if (!uid) throw new Error('Not logged in');
+    const { error } = await client.from('reward_items').insert({
+      unit_id: unitId,
+      title: input.title.trim(),
+      description: input.description.trim() || null,
+      points_cost: input.points_cost,
+      stock: input.stock,
+      is_active: input.is_active,
+      created_by: uid,
+    });
+    if (error) throw new Error(error.message);
+  },
+
+  async updateRewardItem(unitId: string, itemId: string, input: RewardItemInput): Promise<void> {
+    const client = requireClient();
+    validateRewardInput(input);
+    const { error } = await client
+      .from('reward_items')
+      .update({
+        title: input.title.trim(),
+        description: input.description.trim() || null,
+        points_cost: input.points_cost,
+        stock: input.stock,
+        is_active: input.is_active,
+      })
+      .eq('id', itemId)
+      .eq('unit_id', unitId);
+    if (error) throw new Error(error.message);
+  },
+
+  async setRewardItemActive(unitId: string, itemId: string, isActive: boolean): Promise<void> {
+    const client = requireClient();
+    const { error } = await client
+      .from('reward_items')
+      .update({ is_active: isActive })
+      .eq('id', itemId)
+      .eq('unit_id', unitId);
+    if (error) throw new Error(error.message);
+  },
+
+  async deleteRewardItem(unitId: string, itemId: string): Promise<void> {
+    const client = requireClient();
+    const { error } = await client.from('reward_items').delete().eq('id', itemId).eq('unit_id', unitId);
+    if (error) throw new Error(error.message);
+  },
+
+  async getMyRewardBalance(unitId: string): Promise<RewardBalance> {
+    const client = requireClient();
+    const { data, error } = await client.rpc('get_my_reward_balance', { target_unit: unitId });
+    if (error) throw new Error(error.message);
+    const row = (Array.isArray(data) ? data[0] : data) as Partial<RewardBalance> | null | undefined;
+    return {
+      earned: row?.earned ?? 0,
+      spent: row?.spent ?? 0,
+      spendable: row?.spendable ?? 0,
+    };
+  },
+
+  async redeemReward(itemId: string): Promise<RewardRedemption> {
+    const client = requireClient();
+    const { data, error } = await client.rpc('redeem_reward', { target_item_id: itemId });
+    if (error) throw new Error(mapRedeemError(error.message));
+    return data as RewardRedemption;
+  },
+
+  async getRedemptions(unitId: string): Promise<RewardRedemption[]> {
+    const client = requireClient();
+    const { data, error } = await client
+      .from('reward_redemptions')
+      .select('*')
+      .eq('unit_id', unitId)
+      .order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
+    const rows = (data || []) as RewardRedemption[];
+    const names = await fetchProfileNames(
+      client,
+      rows.map((r) => r.user_id)
+    );
+    return rows.map((r) => ({ ...r, user_name: names.get(r.user_id) ?? FORMER_MEMBER }));
+  },
+
+  async markRedemptionHandedOver(unitId: string, redemptionId: string): Promise<void> {
+    const client = requireClient();
+    const { error } = await client
+      .from('reward_redemptions')
+      .update({ status: 'handed_over' })
+      .eq('id', redemptionId)
+      .eq('unit_id', unitId);
     if (error) throw new Error(error.message);
   },
 };
