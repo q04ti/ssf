@@ -86,7 +86,7 @@ export function HomePage() {
                   SSF Unit Hub for Kerala
                 </h1>
                 <p className="mt-4 max-w-xl text-[15px] leading-[1.65] text-ssf-muted sm:text-base">
-                  A shared platform for autonomous SSF units across Kerala. Find your local unit to view programs,
+                  A shared platform for SSF units across Kerala. Find your local unit to view programs,
                   circulars, and schedules, RSVP in one tap, or set up a hub for your unit committee.
                 </p>
 
@@ -216,7 +216,7 @@ export function HomePage() {
             <div>
               <h2 className="flex items-center gap-3 text-2xl font-bold text-ssf-ink sm:text-3xl"><IconTile icon={Building2} />Find Your SSF Unit</h2>
               <p className="mt-1 text-[15px] text-ssf-muted">
-                Every unit operates autonomously. Filter by district or division to open a unit&apos;s page.
+                Filter by district or division to open a unit&apos;s page.
               </p>
             </div>
             <span className="text-xs font-semibold tabular-nums text-ssf-muted">
