@@ -11,6 +11,7 @@ import { api, type MyDashboardData } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
 import { useConfirm } from '../components/ConfirmDialog';
 import { formatDate, formatTime, isPastProgram } from '../lib/levels';
+import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
 import { ui } from '../lib/ui';
 import type { Circular, Program, UnitUpdate } from '../types';
 
@@ -102,6 +103,7 @@ export function DashboardPage() {
 
   const approvedMembership = data.memberships.find((m) => m.status === 'approved') || null;
   const pendingMembership = data.memberships.find((m) => m.status === 'pending') || null;
+  const accentStyle = getUnitAccentStyle(approvedMembership?.unit.theme_colour);
   const primaryUnit = approvedMembership?.unit || data.createdUnits.find((u) => u.status !== 'rejected') || activeUnit;
 
   const handleLeaveUnit = async (unitId: string, unitName: string, isPending: boolean) => {
@@ -154,7 +156,7 @@ export function DashboardPage() {
           )
         }
       />
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
+      <div className={`mx-auto max-w-6xl space-y-10 px-4 py-10 ${unitThemeClass(accentStyle)}`} style={accentStyle}>
 
       {/* Submitted Units Status (pending / rejected only; approved appears in My Unit below) */}
       {data.createdUnits.some((u) => u.status !== 'approved') && (

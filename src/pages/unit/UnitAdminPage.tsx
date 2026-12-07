@@ -10,7 +10,7 @@ import { SectionHero } from '../../components/PageHeader';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useConfirm } from '../../components/ConfirmDialog';
-import { useUnit } from '../../hooks/useUnit';
+import { invalidateUnitCache, useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatTime } from '../../lib/levels';
 import { ui } from '../../lib/ui';
@@ -528,6 +528,7 @@ export function UnitAdminPage() {
         theme_colour: sColour,
         whatsapp_number: sWhatsapp,
       });
+      invalidateUnitCache();
       await reloadUnit();
       await refreshAuth();
       showToast('Unit settings saved.');

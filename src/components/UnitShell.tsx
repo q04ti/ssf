@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { useConfirm } from './ConfirmDialog';
 import { api } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
+import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
 import { ui } from '../lib/ui';
 import type { UnitSummary } from '../types';
 import { BandDivider, HeroSurface } from './Assets';
@@ -124,8 +125,10 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     { to: `/u/${unit.slug}/members`, label: 'Members', icon: Users, end: false },
   ];
 
+  const accentStyle = getUnitAccentStyle(unit.theme_colour);
+
   return (
-    <div className="min-h-screen pb-16">
+    <div className={`min-h-screen pb-16 ${unitThemeClass(accentStyle)}`} style={accentStyle}>
       <section className="border-b border-ssf-border">
         <HeroSurface>
         <div className="mx-auto max-w-6xl px-4 pt-10">

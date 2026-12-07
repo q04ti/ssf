@@ -171,3 +171,19 @@
     display: none !important;
   }
 }
+
+/*
+ * Per-unit accent. UnitShell and the dashboard add .unit-themed and set --color-unit-accent*
+ * (see src/lib/theme.ts). Inside that scope the SSF green and blue utilities resolve to the
+ * unit accent. The navbar, footer and homepage are outside the scope and keep SSF colours.
+ */
+.unit-themed {
+  --color-ssf-green: var(--color-unit-accent);
+  --color-ssf-green-dark: var(--color-unit-accent-dark);
+  --color-ssf-green-tint: var(--color-unit-accent-tint);
+  --color-ssf-green-border: var(--color-unit-accent-border);
+  --color-ssf-blue: var(--color-unit-accent);
+  --color-ssf-blue-dark: var(--color-unit-accent-dark);
+  --color-ssf-blue-tint: var(--color-unit-accent-tint);
+  --color-ssf-blue-border: var(--color-unit-accent-border);
+}
