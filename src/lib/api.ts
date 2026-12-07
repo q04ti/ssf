@@ -613,16 +613,22 @@ export const api = {
 
   async updateUnitUpdate(
     updateId: string,
-    input: { title: string; body: string; update_type: UnitUpdate['update_type'] }
+    input: { title: string; body: string; update_type: UnitUpdate['update_type']; image_url?: string | null }
   ): Promise<UnitUpdate> {
     const client = requireClient();
+    // image_url: undefined leaves the image alone, null removes it, a string replaces it.
     const { data, error } = await client
       .from('unit_updates')
-      .update({ title: input.title, body: input.body, update_type: input.update_type })
+      .update({
+        title: input.title,
+        body: input.body,
+        update_type: input.update_type,
+        ...(input.image_url !== undefined ? { image_url: input.image_url } : {}),
+      })
       .eq('id', updateId)
       .select()
       .maybeSingle();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(imageColumnMessage(error.message));
     if (!data) {
       throw new Error('Could not save this update. Run supabase/migrations/007_unit_updates_edit.sql in the Supabase SQL Editor.');
     }
@@ -833,8 +839,21 @@ export const api = {
   async generateCheckInCode(program: Program, customExpiresAt: string | null = null): Promise<CheckInCode> {
     const client = requireClient();
     const uid = await getCurrentUid();
-    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
     const expires_at = customExpiresAt || computeCheckInExpiry(program);
+    // Preferred path: one atomic RPC (migration 011) that replaces the program's code.
+    const rpc = await client.rpc('generate_checkin_code', {
+      target_program_id: program.id,
+      new_expires_at: expires_at,
+    });
+    if (!rpc.error && rpc.data) return rpc.data as CheckInCode;
+    const missing =
+      rpc.error &&
+      (rpc.error.code === 'PGRST202' ||
+        rpc.error.code === '42883' ||
+        /could not find the function|does not exist/i.test(rpc.error.message));
+    if (rpc.error && !missing) throw new Error(rpc.error.message);
+    // Fallback when 011 is not applied yet.
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
     // Insert the new code first, then remove only codes created before it. Each call
     // deletes strictly older rows, so of two concurrent calls the later one survives
     // and the program always keeps a code.
@@ -993,10 +1012,11 @@ export const api = {
         points_cost: input.points_cost,
         ...(input.stock !== undefined ? { stock: input.stock } : {}),
         is_active: input.is_active,
+        ...(input.image_url !== undefined ? { image_url: input.image_url } : {}),
       })
       .eq('id', itemId)
       .eq('unit_id', unitId);
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(imageColumnMessage(error.message));
   },
 
   async setRewardItemActive(unitId: string, itemId: string, isActive: boolean): Promise<void> {

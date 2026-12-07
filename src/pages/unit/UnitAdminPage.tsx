@@ -87,6 +87,10 @@ export function UnitAdminPage() {
 
   const [uImage, setUImage] = useState<File | null>(null);
   const [rImage, setRImage] = useState<File | null>(null);
+  const [uExistingImage, setUExistingImage] = useState<string | null>(null);
+  const [rExistingImage, setRExistingImage] = useState<string | null>(null);
+  const [uRemoveImage, setURemoveImage] = useState(false);
+  const [rRemoveImage, setRRemoveImage] = useState(false);
   const [imageInputKey, setImageInputKey] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [uTitle, setUTitle] = useState('');
@@ -370,7 +374,15 @@ export function UnitAdminPage() {
     e.preventDefault();
     try {
       if (editingUpdateId) {
-        await api.updateUnitUpdate(editingUpdateId, { title: uTitle, body: uBody, update_type: uType });
+        // Upload first: on failure nothing is saved.
+        let image_url: string | null | undefined;
+        if (uImage) {
+          setUploading(true);
+          image_url = await uploadUnitImage(uImage, unit.id, 'updates');
+        } else if (uRemoveImage) {
+          image_url = null;
+        }
+        await api.updateUnitUpdate(editingUpdateId, { title: uTitle, body: uBody, update_type: uType, image_url });
       } else {
         setUploading(true);
         const image_url = uImage ? await uploadUnitImage(uImage, unit.id, 'updates') : null;
@@ -393,6 +405,8 @@ export function UnitAdminPage() {
     setUBody('');
     setUType('update');
     setUImage(null);
+    setUExistingImage(null);
+    setURemoveImage(false);
     setImageInputKey((k) => k + 1);
   };
 
@@ -401,6 +415,10 @@ export function UnitAdminPage() {
     setUTitle(item.title);
     setUBody(item.body);
     setUType(item.update_type);
+    setUImage(null);
+    setUExistingImage(item.image_url ?? null);
+    setURemoveImage(false);
+    setImageInputKey((k) => k + 1);
     document.getElementById('upd-title')?.focus();
   };
 
@@ -461,6 +479,8 @@ export function UnitAdminPage() {
     setRStockOriginal(null);
     setRActive(true);
     setRImage(null);
+    setRExistingImage(null);
+    setRRemoveImage(false);
     setImageInputKey((k) => k + 1);
   };
 
@@ -481,7 +501,14 @@ export function UnitAdminPage() {
         // Only send stock if the admin changed it, so a stale form value cannot undo redemptions.
         const { stock: _unchanged, ...rest } = input;
         void _unchanged;
-        await api.updateRewardItem(unit.id, editingRewardId, stock === rStockOriginal ? rest : input);
+        let image_url: string | null | undefined;
+        if (rImage) {
+          setUploading(true);
+          image_url = await uploadUnitImage(rImage, unit.id, 'rewards');
+        } else if (rRemoveImage) {
+          image_url = null;
+        }
+        await api.updateRewardItem(unit.id, editingRewardId, { ...(stock === rStockOriginal ? rest : input), image_url });
       } else {
         setUploading(true);
         const image_url = rImage ? await uploadUnitImage(rImage, unit.id, 'rewards') : null;
@@ -506,6 +533,10 @@ export function UnitAdminPage() {
     setRStock(String(item.stock));
     setRStockOriginal(item.stock);
     setRActive(item.is_active);
+    setRImage(null);
+    setRExistingImage(item.image_url ?? null);
+    setRRemoveImage(false);
+    setImageInputKey((k) => k + 1);
   };
 
   const handleToggleReward = async (item: RewardItem) => {
@@ -720,19 +751,26 @@ export function UnitAdminPage() {
                   className={ui.textarea}
                 />
               </div>
-              {!editingUpdateId && (
-                <div className="mt-4">
-                  <label htmlFor="upd-image" className={ui.label}>Image (optional)</label>
-                  <input
-                    key={imageInputKey}
-                    id="upd-image"
-                    type="file"
-                    accept={ACCEPTED_TYPES.join(',')}
-                    onChange={(e) => setUImage(e.target.files?.[0] ?? null)}
-                    className={ui.input}
-                  />
-                </div>
-              )}
+              <div className="mt-4">
+                <label htmlFor="upd-image" className={ui.label}>Image (optional)</label>
+                <input
+                  key={imageInputKey}
+                  id="upd-image"
+                  type="file"
+                  accept={ACCEPTED_TYPES.join(',')}
+                  onChange={(e) => setUImage(e.target.files?.[0] ?? null)}
+                  className={ui.input}
+                />
+                {editingUpdateId && uExistingImage && (
+                  <div className="mt-2 flex items-center gap-3">
+                    {!uRemoveImage && <img src={uExistingImage} alt="" className="h-16 w-16 rounded object-cover" />}
+                    <label className="flex min-h-[44px] items-center gap-2 text-sm text-ssf-ink">
+                      <input type="checkbox" checked={uRemoveImage} onChange={(e) => setURemoveImage(e.target.checked)} className="h-4 w-4" />
+                      Remove current image
+                    </label>
+                  </div>
+                )}
+              </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="submit" disabled={uploading} className={`${ui.btnPrimary} text-xs`}>
                   {uploading ? 'Uploading...' : editingUpdateId ? 'Save Changes' : 'Post to Unit Feed'}
@@ -1117,7 +1155,7 @@ export function UnitAdminPage() {
                         const marked = attendances.some((a) => a.user_id === m.user_id);
                         return (
                           <div key={m.user_id} className="flex items-center justify-between py-3">
-                            <div>
+              <div>
                               <p className="text-sm font-bold text-ssf-ink">{m.full_name}</p>
                               <p className="text-[11px] tabular-nums text-ssf-muted">
                                 {m.level}, {m.total_points ?? 0} pts
@@ -1564,19 +1602,26 @@ export function UnitAdminPage() {
                   <input id="reward-stock" required type="number" min={0} max={MAX_REWARD_STOCK} step={1} inputMode="numeric" value={rStock} onChange={(e) => setRStock(e.target.value)} className={ui.input} />
                 </div>
               </div>
-              {!editingRewardId && (
-                <div>
-                  <label htmlFor="reward-image" className={ui.label}>Image (optional)</label>
-                  <input
-                    key={imageInputKey}
-                    id="reward-image"
-                    type="file"
-                    accept={ACCEPTED_TYPES.join(',')}
-                    onChange={(e) => setRImage(e.target.files?.[0] ?? null)}
-                    className={ui.input}
-                  />
-                </div>
-              )}
+              <div>
+                <label htmlFor="reward-image" className={ui.label}>Image (optional)</label>
+                <input
+                  key={imageInputKey}
+                  id="reward-image"
+                  type="file"
+                  accept={ACCEPTED_TYPES.join(',')}
+                  onChange={(e) => setRImage(e.target.files?.[0] ?? null)}
+                  className={ui.input}
+                />
+                {editingRewardId && rExistingImage && (
+                  <div className="mt-2 flex items-center gap-3">
+                    {!rRemoveImage && <img src={rExistingImage} alt="" className="h-16 w-16 rounded object-cover" />}
+                    <label className="flex min-h-[44px] items-center gap-2 text-sm text-ssf-ink">
+                      <input type="checkbox" checked={rRemoveImage} onChange={(e) => setRRemoveImage(e.target.checked)} className="h-4 w-4" />
+                      Remove current image
+                    </label>
+                  </div>
+                )}
+              </div>
               <label className="flex min-h-[44px] items-center gap-2 text-sm font-medium text-ssf-ink">
                 <input type="checkbox" checked={rActive} onChange={(e) => setRActive(e.target.checked)} className="h-4 w-4" />
                 Active (visible and redeemable)
