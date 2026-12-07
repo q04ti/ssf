@@ -84,12 +84,12 @@ export function Navbar() {
   const brandHref = inUnitMemberMode ? '/dashboard' : '/';
 
   return (
-    <header className={`no-print sticky top-0 z-40 border-b border-ssf-border bg-white backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${
+    <header className={`no-print sticky top-0 z-40 transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${
         hidden && !open ? '-translate-y-full' : 'translate-y-0'
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link to={brandHref} className="flex items-center gap-3" aria-label="SSF Unit Hub home">
+        <Link to={brandHref} className="flex items-center gap-3 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" aria-label="SSF Unit Hub home">
           <SiteLogo size="sm" />
           <span className="hidden text-sm font-medium text-ssf-muted sm:block">Unit Hub</span>
         </Link>
@@ -156,7 +156,7 @@ export function Navbar() {
             aria-label="Toggle navigation menu"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-ssf-border bg-ssf-card text-ssf-ink"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ssf-ink drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]"
           >
             {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
@@ -168,7 +168,7 @@ export function Navbar() {
           aria-label="Toggle navigation menu"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-ssf-border bg-ssf-card text-ssf-ink md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ssf-ink drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] md:hidden"
         >
           {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
         </button>
