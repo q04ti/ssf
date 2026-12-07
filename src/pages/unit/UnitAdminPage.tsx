@@ -56,7 +56,7 @@ export function UnitAdminPage() {
   const [circulars, setCirculars] = useState<Circular[]>([]);
   const [unitUpdates, setUnitUpdates] = useState<UnitUpdate[]>([]);
   const [editingUpdateId, setEditingUpdateId] = useState<string | null>(null);
-  const [openForms, setOpenForms] = useState({ update: false, program: false, circular: false, reward: false, settings: false });
+  const [openForms, setOpenForms] = useState({ update: false, program: false, circular: false, reward: false, settings: false, points: false });
   const setFormOpen = (key: keyof typeof openForms, value: boolean) => setOpenForms((prev) => ({ ...prev, [key]: value }));
   const [members, setMembers] = useState<UnitMember[]>([]);
   const [pointsLog, setPointsLog] = useState<PointLogEntry[]>([]);
@@ -480,6 +480,7 @@ export function UnitAdminPage() {
       });
       setPtReason('');
       await loadAdminData();
+      setFormOpen('points', false);
       showToast(`Awarded +${pts} points.`);
     } catch (err) {
       showError(err);
@@ -654,16 +655,6 @@ export function UnitAdminPage() {
             variant="arches"
             title="Unit Admin Dashboard"
             subtitle={`Committee controls scoped strictly to ${unit.name}.`}
-            actions={
-              <button
-                type="button"
-                onClick={() => setTab('programs')}
-                className={`${ui.btnPrimary} text-xs`}
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Create Program
-              </button>
-            }
           />
 
           <div role="tablist" aria-label="Unit admin sections" className="flex gap-2 overflow-x-auto rounded-2xl bg-ssf-subtle p-2">
@@ -1463,7 +1454,10 @@ export function UnitAdminPage() {
         {/* POINTS & LOG TAB */}
         {adminReady && tab === 'points' && (
           <div className="grid gap-8 lg:grid-cols-12">
-            <form onSubmit={handleAwardPoints} className={`${ui.panel} space-y-4 lg:col-span-5`}>
+            <div className="lg:col-span-5">
+            <FormPill id="points-form" label="Award Points" open={openForms.points} onToggle={() => setFormOpen('points', !openForms.points)} />
+            {openForms.points && (
+            <form id="points-form" onSubmit={handleAwardPoints} className={`${ui.panel} mt-3 space-y-4`}>
               <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Award} />Award Points (Admin Only)</h3>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -1561,10 +1555,17 @@ export function UnitAdminPage() {
                   className={ui.input}
                 />
               </div>
-              <button type="submit" className={`${ui.btnPrimary} w-full text-xs`}>
-                Award Points
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" className={`${ui.btnPrimary} flex-1 text-xs`}>
+                  Award Points
+                </button>
+                <button type="button" onClick={() => setFormOpen('points', false)} className={`${ui.btnSecondary} text-xs`}>
+                  Cancel
+                </button>
+              </div>
             </form>
+            )}
+            </div>
 
             <div className="lg:col-span-7">
               <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={ClipboardList} />Points Audit Log</h3>
