@@ -256,32 +256,32 @@ export function HomePage() {
           </div>
 
           {units.length > 0 && (
-            <div className="mt-6 grid gap-3 sm:grid-cols-12">
-              <div className="sm:col-span-5">
-                <label htmlFor="home-search" className={ui.label}>
+            <div className="mt-6 flex gap-2 sm:grid sm:grid-cols-12 sm:gap-3">
+              <div className="min-w-0 flex-1 transition-[flex-grow] duration-300 focus-within:flex-[4] motion-reduce:transition-none sm:flex-none sm:transition-none sm:col-span-5">
+                <label htmlFor="home-search" className={`${ui.label} sr-only sm:not-sr-only`}>
                   Unit Name
                 </label>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
+                  <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted max-sm:left-2 max-sm:top-2.5 max-sm:h-3.5 max-sm:w-3.5" aria-hidden="true" />
                   <input
                     id="home-search"
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search by unit name"
-                    className={`${ui.input} pl-9`}
+                    className={`${ui.input} pl-9 max-sm:pl-7 max-sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
                   />
                 </div>
               </div>
-              <div className="sm:col-span-4">
-                <label htmlFor="home-district" className={ui.label}>
+              <div className="min-w-0 flex-1 transition-[flex-grow] duration-300 focus-within:flex-[4] motion-reduce:transition-none sm:flex-none sm:transition-none sm:col-span-4">
+                <label htmlFor="home-district" className={`${ui.label} sr-only sm:not-sr-only`}>
                   District
                 </label>
                 <select
                   id="home-district"
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
-                  className={ui.input}
+                  className={`${ui.input} max-sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
                 >
                   <option value="All">All Districts</option>
                   {KERALA_DISTRICTS.map((d) => (
@@ -291,8 +291,8 @@ export function HomePage() {
                   ))}
                 </select>
               </div>
-              <div className="sm:col-span-3">
-                <label htmlFor="home-division" className={ui.label}>
+              <div className="min-w-0 flex-1 transition-[flex-grow] duration-300 focus-within:flex-[4] motion-reduce:transition-none sm:flex-none sm:transition-none sm:col-span-3">
+                <label htmlFor="home-division" className={`${ui.label} sr-only sm:not-sr-only`}>
                   Division
                 </label>
                 <input
@@ -301,7 +301,7 @@ export function HomePage() {
                   value={divisionQuery}
                   onChange={(e) => setDivisionQuery(e.target.value)}
                   placeholder="Division"
-                  className={ui.input}
+                  className={`${ui.input} max-sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
                 />
               </div>
             </div>
