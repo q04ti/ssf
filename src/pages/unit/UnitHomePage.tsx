@@ -1,3 +1,4 @@
+import FadeImage from '../../components/FadeImage';
 import { Award, Calendar, FileText, Gift, Info, MapPin, Megaphone, Pin, Trophy, Users } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -206,9 +207,11 @@ export function UnitHomePage() {
           </p>
         )}
         {item.imageUrl && (
-          <div className="mb-4 aspect-[16/9] overflow-hidden rounded-xl border border-ssf-border bg-ssf-subtle">
-            <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.parentElement?.style.setProperty('display', 'none'); }} />
-          </div>
+          <FadeImage
+            src={item.imageUrl}
+            alt={item.title}
+            frameClassName="mb-4 aspect-[16/9] rounded-xl border border-ssf-border bg-ssf-subtle"
+          />
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
@@ -369,12 +372,10 @@ export function UnitHomePage() {
                     <div key={item.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
                       <div className="min-w-0">
                         {item.image_url && (
-                          <img
+                          <FadeImage
                             src={item.image_url}
                             alt={item.title}
-                            loading="lazy"
-                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                            className="mb-2 aspect-[16/9] w-full max-w-xs rounded-lg border border-ssf-border object-cover"
+                            frameClassName="mb-2 aspect-[16/9] w-full max-w-xs rounded-lg border border-ssf-border"
                           />
                         )}
                         <h3 className="break-words text-base font-bold text-ssf-ink">{item.title}</h3>
@@ -452,7 +453,7 @@ export function UnitHomePage() {
             ) : (
             <div className={`mt-4 ${ui.dividerList}`}>
               {leaderboard.slice(0, 5).map((entry) => (
-                <div key={entry.user_id} className={`${ui.row} flex items-center justify-between`}>
+                <div key={entry.user_id} className={`${ui.row} flex items-center justify-between gap-3`}>
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={`w-7 shrink-0 tabular-nums ${

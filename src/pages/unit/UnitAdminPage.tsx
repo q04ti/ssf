@@ -1,3 +1,4 @@
+import FadeImage from '../../components/FadeImage';
 import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Pencil, Pin, PinOff, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { QRCodeSVG } from 'qrcode.react';
@@ -763,7 +764,7 @@ export function UnitAdminPage() {
                 />
                 {editingUpdateId && uExistingImage && (
                   <div className="mt-2 flex items-center gap-3">
-                    {!uRemoveImage && <img src={uExistingImage} alt="" className="h-16 w-16 rounded object-cover" />}
+                    {!uRemoveImage && <FadeImage src={uExistingImage} alt="" frameClassName="h-16 w-16 rounded" />}
                     <label className="flex min-h-[44px] items-center gap-2 text-sm text-ssf-ink">
                       <input type="checkbox" checked={uRemoveImage} onChange={(e) => setURemoveImage(e.target.checked)} className="h-4 w-4" />
                       Remove current image
@@ -902,8 +903,8 @@ export function UnitAdminPage() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    <div className="col-span-2 sm:col-span-1">
                       <label htmlFor="prog-date" className={ui.label}>
                         Date *
                       </label>
@@ -1096,7 +1097,7 @@ export function UnitAdminPage() {
                           value={`${window.location.origin}/u/${unit.slug}/programs/${activeProgram.id}?code=${checkInCode.code}`}
                           size={96}
                         />
-                        <div>
+                        <div className="min-w-0 break-words">
                           <p className="text-xs text-ssf-muted">Share this code at the venue:</p>
                           <p className="mt-0.5 font-mono text-2xl font-extrabold tracking-widest text-ssf-green">
                             {checkInCode.code}
@@ -1113,8 +1114,8 @@ export function UnitAdminPage() {
                         <p className="text-xs font-bold uppercase text-ssf-muted">Venue Check-In Requests</p>
                         <div className={`mt-2 ${ui.dividerList}`}>
                           {checkInSubs.map((sub) => (
-                            <div key={sub.id} className="flex items-center justify-between py-2.5 text-xs">
-                              <span>
+                            <div key={sub.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
+                              <span className="min-w-0 break-words">
                                 <strong className="text-ssf-ink">
                                   {sub.user_name || memberNameById[sub.user_id] || sub.user_id}
                                 </strong>{' '}
@@ -1154,8 +1155,8 @@ export function UnitAdminPage() {
                       {approvedMembers.map((m) => {
                         const marked = attendances.some((a) => a.user_id === m.user_id);
                         return (
-                          <div key={m.user_id} className="flex items-center justify-between py-3">
-              <div>
+                          <div key={m.user_id} className="flex items-center justify-between gap-3 py-3">
+              <div className="min-w-0 break-words">
                               <p className="text-sm font-bold text-ssf-ink">{m.full_name}</p>
                               <p className="text-[11px] tabular-nums text-ssf-muted">
                                 {m.level}, {m.total_points ?? 0} pts
@@ -1295,7 +1296,7 @@ export function UnitAdminPage() {
                 <div className={`mt-3 ${ui.dividerList}`}>
                   {pendingMembers.map((m) => (
                     <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
-                      <span className="text-sm font-bold text-ssf-ink">{m.full_name}</span>
+                      <span className="min-w-0 break-words text-sm font-bold text-ssf-ink">{m.full_name}</span>
                       <div className="flex gap-2">
                         <button
                           type="button"
@@ -1614,7 +1615,7 @@ export function UnitAdminPage() {
                 />
                 {editingRewardId && rExistingImage && (
                   <div className="mt-2 flex items-center gap-3">
-                    {!rRemoveImage && <img src={rExistingImage} alt="" className="h-16 w-16 rounded object-cover" />}
+                    {!rRemoveImage && <FadeImage src={rExistingImage} alt="" frameClassName="h-16 w-16 rounded" />}
                     <label className="flex min-h-[44px] items-center gap-2 text-sm text-ssf-ink">
                       <input type="checkbox" checked={rRemoveImage} onChange={(e) => setRRemoveImage(e.target.checked)} className="h-4 w-4" />
                       Remove current image

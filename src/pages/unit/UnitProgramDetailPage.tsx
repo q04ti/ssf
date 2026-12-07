@@ -1,3 +1,4 @@
+import FadeImage from '../../components/FadeImage';
 import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -169,9 +170,11 @@ export function UnitProgramDetailPage() {
         <div className="space-y-8 lg:col-span-8">
           <article className={`${ui.panel} overflow-hidden !p-0`}>
             {program.image_url && (
-              <div className="aspect-[16/9] w-full overflow-hidden border-b border-ssf-divider bg-ssf-subtle">
-                <img src={program.image_url} alt={program.title} className="h-full w-full object-cover" />
-              </div>
+              <FadeImage
+                src={program.image_url}
+                alt={program.title}
+                frameClassName="aspect-[16/9] w-full border-b border-ssf-divider bg-ssf-subtle"
+              />
             )}
             <div className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-3">

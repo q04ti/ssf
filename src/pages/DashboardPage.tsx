@@ -446,15 +446,15 @@ export function DashboardPage() {
                   <Link
                     key={program.id}
                     to={`/u/${unit.slug}/programs/${program.id}`}
-                    className={`${ui.row} flex items-center justify-between transition hover:bg-white`}
+                    className={`${ui.row} flex items-center justify-between gap-3 transition hover:bg-white`}
                   >
-                    <div>
+                    <div className="min-w-0 break-words">
                       <p className="text-sm font-bold text-ssf-ink">{program.title}</p>
                       <p className="text-xs text-ssf-muted">
                         {unit.name}, {formatDate(program.date)} at {formatTime(program.start_time)}
                       </p>
                     </div>
-                    <span className="rounded-full bg-ssf-green px-3 py-1 text-xs font-bold text-white">Going</span>
+                    <span className="shrink-0 rounded-full bg-ssf-green px-3 py-1 text-xs font-bold text-white">Going</span>
                   </Link>
                 ) : null
               )}
@@ -472,14 +472,14 @@ export function DashboardPage() {
             <div className={`relative mt-3 ${ui.dividerList}`}>
               {data.attendanceHistory.map(({ attendance, program, unit }) =>
                 program && unit ? (
-                  <div key={attendance.id} className={`${ui.row} flex items-center justify-between`}>
-                    <div>
+                  <div key={attendance.id} className={`${ui.row} flex items-center justify-between gap-3`}>
+                    <div className="min-w-0 break-words">
                       <p className="text-sm font-bold text-ssf-ink">{program.title}</p>
                       <p className="text-xs text-ssf-muted">
                         {unit.name}, {formatDate(program.date)}
                       </p>
                     </div>
-                    <span className="rounded-full bg-ssf-green px-3 py-1 text-xs font-bold text-white">Verified</span>
+                    <span className="shrink-0 rounded-full bg-ssf-green px-3 py-1 text-xs font-bold text-white">Verified</span>
                   </div>
                 ) : null
               )}
