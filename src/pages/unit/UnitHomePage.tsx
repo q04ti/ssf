@@ -207,7 +207,7 @@ export function UnitHomePage() {
         )}
         {item.imageUrl && (
           <div className="mb-4 aspect-[16/9] overflow-hidden rounded-xl border border-ssf-border bg-ssf-subtle">
-            <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
+            <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.parentElement?.style.setProperty('display', 'none'); }} />
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -368,6 +368,15 @@ export function UnitHomePage() {
                   return (
                     <div key={item.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
                       <div className="min-w-0">
+                        {item.image_url && (
+                          <img
+                            src={item.image_url}
+                            alt={item.title}
+                            loading="lazy"
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            className="mb-2 aspect-[16/9] w-full max-w-xs rounded-lg border border-ssf-border object-cover"
+                          />
+                        )}
                         <h3 className="break-words text-base font-bold text-ssf-ink">{item.title}</h3>
                         {item.description && (
                           <p className="mt-0.5 break-words text-xs text-ssf-muted">{item.description}</p>

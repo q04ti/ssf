@@ -27,6 +27,12 @@ import type {
 } from '../types';
 import { MAX_REWARD_POINTS, MAX_REWARD_STOCK } from '../types';
 
+function imageColumnMessage(message: string): string {
+  return /image_url/.test(message)
+    ? 'Images are not enabled yet. Run supabase/migrations/010_image_urls.sql in the Supabase SQL Editor.'
+    : message;
+}
+
 export interface MyDashboardData {
   memberships: Array<
     UnitMember & {
@@ -601,7 +607,7 @@ export const api = {
       .insert({ ...input, unit_id: unitId, created_by: uid })
       .select()
       .single();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(imageColumnMessage(error.message));
     return data as UnitUpdate;
   },
 
@@ -970,9 +976,10 @@ export const api = {
       points_cost: input.points_cost,
       stock: input.stock,
       is_active: input.is_active,
+      ...(input.image_url ? { image_url: input.image_url } : {}),
       created_by: uid,
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(imageColumnMessage(error.message));
   },
 
   async updateRewardItem(unitId: string, itemId: string, input: RewardItemUpdateInput): Promise<void> {

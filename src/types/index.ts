@@ -206,6 +206,7 @@ export interface RewardItem {
   points_cost: number;
   stock: number;
   is_active: boolean;
+  image_url?: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -242,6 +243,7 @@ export interface RewardItemInput {
   points_cost: number;
   stock: number;
   is_active: boolean;
+  image_url?: string | null;
 }
 
 /** On update, `stock` is only sent when the admin changed it (avoids overwriting redemptions). */

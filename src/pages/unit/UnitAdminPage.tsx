@@ -12,6 +12,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { invalidateUnitCache, useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
+import { ACCEPTED_TYPES, uploadUnitImage } from '../../lib/uploads';
 import { formatDate, formatTime } from '../../lib/levels';
 import { ui } from '../../lib/ui';
 import {
@@ -84,6 +85,10 @@ export function UnitAdminPage() {
   const [cBody, setCBody] = useState('');
   const [cCat, setCCat] = useState('Notice');
 
+  const [uImage, setUImage] = useState<File | null>(null);
+  const [rImage, setRImage] = useState<File | null>(null);
+  const [imageInputKey, setImageInputKey] = useState(0);
+  const [uploading, setUploading] = useState(false);
   const [uTitle, setUTitle] = useState('');
   const [uBody, setUBody] = useState('');
   const [uType, setUType] = useState<UnitUpdate['update_type']>('update');
@@ -367,7 +372,9 @@ export function UnitAdminPage() {
       if (editingUpdateId) {
         await api.updateUnitUpdate(editingUpdateId, { title: uTitle, body: uBody, update_type: uType });
       } else {
-        await api.createUnitUpdate(unit.id, { title: uTitle, body: uBody, update_type: uType });
+        setUploading(true);
+        const image_url = uImage ? await uploadUnitImage(uImage, unit.id, 'updates') : null;
+        await api.createUnitUpdate(unit.id, { title: uTitle, body: uBody, update_type: uType, image_url });
       }
       const wasEditing = Boolean(editingUpdateId);
       resetUpdateForm();
@@ -375,6 +382,8 @@ export function UnitAdminPage() {
       showToast(wasEditing ? 'Update saved.' : 'Posted to unit feed.');
     } catch (err) {
       showError(err);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -383,6 +392,8 @@ export function UnitAdminPage() {
     setUTitle('');
     setUBody('');
     setUType('update');
+    setUImage(null);
+    setImageInputKey((k) => k + 1);
   };
 
   const handleEditUpdate = (item: UnitUpdate) => {
@@ -449,6 +460,8 @@ export function UnitAdminPage() {
     setRStock('');
     setRStockOriginal(null);
     setRActive(true);
+    setRImage(null);
+    setImageInputKey((k) => k + 1);
   };
 
   const handleSaveReward = async (e: React.FormEvent) => {
@@ -470,7 +483,9 @@ export function UnitAdminPage() {
         void _unchanged;
         await api.updateRewardItem(unit.id, editingRewardId, stock === rStockOriginal ? rest : input);
       } else {
-        await api.createRewardItem(unit.id, input);
+        setUploading(true);
+        const image_url = rImage ? await uploadUnitImage(rImage, unit.id, 'rewards') : null;
+        await api.createRewardItem(unit.id, { ...input, image_url });
       }
       const wasEditing = Boolean(editingRewardId);
       resetRewardForm();
@@ -478,6 +493,8 @@ export function UnitAdminPage() {
       showToast(wasEditing ? 'Reward updated.' : 'Reward added.');
     } catch (err) {
       showError(err);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -703,9 +720,22 @@ export function UnitAdminPage() {
                   className={ui.textarea}
                 />
               </div>
+              {!editingUpdateId && (
+                <div className="mt-4">
+                  <label htmlFor="upd-image" className={ui.label}>Image (optional)</label>
+                  <input
+                    key={imageInputKey}
+                    id="upd-image"
+                    type="file"
+                    accept={ACCEPTED_TYPES.join(',')}
+                    onChange={(e) => setUImage(e.target.files?.[0] ?? null)}
+                    className={ui.input}
+                  />
+                </div>
+              )}
               <div className="mt-4 flex flex-wrap gap-2">
-                <button type="submit" className={`${ui.btnPrimary} text-xs`}>
-                  {editingUpdateId ? 'Save Changes' : 'Post to Unit Feed'}
+                <button type="submit" disabled={uploading} className={`${ui.btnPrimary} text-xs`}>
+                  {uploading ? 'Uploading...' : editingUpdateId ? 'Save Changes' : 'Post to Unit Feed'}
                 </button>
                 {editingUpdateId && (
                   <button type="button" onClick={resetUpdateForm} className={`${ui.btnSecondary} text-xs`}>
@@ -1534,13 +1564,26 @@ export function UnitAdminPage() {
                   <input id="reward-stock" required type="number" min={0} max={MAX_REWARD_STOCK} step={1} inputMode="numeric" value={rStock} onChange={(e) => setRStock(e.target.value)} className={ui.input} />
                 </div>
               </div>
+              {!editingRewardId && (
+                <div>
+                  <label htmlFor="reward-image" className={ui.label}>Image (optional)</label>
+                  <input
+                    key={imageInputKey}
+                    id="reward-image"
+                    type="file"
+                    accept={ACCEPTED_TYPES.join(',')}
+                    onChange={(e) => setRImage(e.target.files?.[0] ?? null)}
+                    className={ui.input}
+                  />
+                </div>
+              )}
               <label className="flex min-h-[44px] items-center gap-2 text-sm font-medium text-ssf-ink">
                 <input type="checkbox" checked={rActive} onChange={(e) => setRActive(e.target.checked)} className="h-4 w-4" />
                 Active (visible and redeemable)
               </label>
               <div className="flex flex-wrap gap-2">
-                <button type="submit" className={ui.btnPrimary}>
-                  {editingRewardId ? 'Save Changes' : 'Add Reward'}
+                <button type="submit" disabled={uploading} className={ui.btnPrimary}>
+                  {uploading ? 'Uploading...' : editingRewardId ? 'Save Changes' : 'Add Reward'}
                 </button>
                 {editingRewardId && (
                   <button type="button" onClick={resetRewardForm} className={ui.btnSecondary}>
