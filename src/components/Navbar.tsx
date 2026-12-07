@@ -11,6 +11,31 @@ export function Navbar() {
   const { user, loading: authLoading, memberships, activeUnit, hasUnit, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = Math.max(window.scrollY, 0);
+      const dy = y - lastY;
+      if (y <= 8) {
+        setHidden(false);
+        lastY = y;
+      } else if (Math.abs(dy) >= 6) {
+        setHidden(dy > 0 && y > 80);
+        lastY = y;
+      }
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const adminUnits = useMemo(
     () =>
@@ -59,7 +84,10 @@ export function Navbar() {
   const brandHref = inUnitMemberMode ? '/dashboard' : '/';
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-ssf-border bg-white backdrop-blur-xl backdrop-saturate-150">
+    <header className={`no-print sticky top-0 z-40 border-b border-ssf-border bg-white backdrop-blur-xl backdrop-saturate-150 transition-transform duration-300 ease-out focus-within:translate-y-0 motion-reduce:transition-none ${
+        hidden && !open ? '-translate-y-full' : 'translate-y-0'
+      }`}
+    >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to={brandHref} className="flex items-center gap-3" aria-label="SSF Unit Hub home">
           <SiteLogo size="sm" />

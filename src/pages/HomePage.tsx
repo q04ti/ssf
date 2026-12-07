@@ -11,6 +11,8 @@ import { formatDate } from '../lib/levels';
 import { ui } from '../lib/ui';
 import { KERALA_DISTRICTS, type UnitSummary } from '../types';
 
+const TRENDING_LIMIT = 10;
+
 export function HomePage() {
   const { user, hasUnit, activeUnit } = useAuth();
   const [units, setUnits] = useState<UnitSummary[]>([]);
@@ -47,6 +49,9 @@ export function HomePage() {
     [units]
   );
 
+  const isFiltering =
+    query.trim() !== '' || district !== 'All' || divisionQuery.trim() !== '';
+
   const filteredUnits = useMemo(() => {
     const q = query.trim().toLowerCase();
     const divQ = divisionQuery.trim().toLowerCase();
@@ -65,6 +70,15 @@ export function HomePage() {
       return true;
     });
   }, [units, query, district, divisionQuery]);
+
+  // Units arrive ranked by activity (most active first). Show the top 10 by
+  // default; any search or filter looks through every unit.
+  const shownUnits = useMemo(
+    () => (isFiltering ? filteredUnits : units.slice(0, TRENDING_LIMIT)),
+    [isFiltering, filteredUnits, units]
+  );
+
+  const topUnits = useMemo(() => units.slice(0, 3), [units]);
 
   return (
     <main className="pb-20">
@@ -177,6 +191,38 @@ export function HomePage() {
                     </div>
                   </dl>
                 )}
+
+                {loading ? (
+                  <div className="mt-6 space-y-2 sm:hidden" aria-hidden="true">
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="h-[58px] animate-pulse rounded-xl border border-ssf-border bg-ssf-subtle" />
+                    ))}
+                  </div>
+                ) : topUnits.length > 0 && (
+                  <div className="mt-6 sm:hidden">
+                    <p className={ui.eyebrow}>Most active units</p>
+                    <ul className="mt-2 space-y-2">
+                      {topUnits.map((unit) => (
+                        <li key={unit.id}>
+                          <Link
+                            to={`/u/${unit.slug}`}
+                            className="group flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-ssf-border bg-white px-3.5 py-2.5 transition-colors hover:border-ssf-blue"
+                          >
+                            <span className="min-w-0">
+                              <span className="block break-words text-sm font-bold text-ssf-ink group-hover:text-ssf-blue">
+                                {unit.name}
+                              </span>
+                              <span className="block text-xs font-medium text-ssf-muted">{unit.district}</span>
+                            </span>
+                            <span className="shrink-0 text-xs font-semibold tabular-nums text-ssf-green">
+                              {unit.activity_score} pts this month
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
 
               {/* Right column: Generic Platform How-It-Works Card */}
@@ -216,11 +262,13 @@ export function HomePage() {
             <div>
               <h2 className="flex items-center gap-3 text-2xl font-bold text-ssf-ink sm:text-3xl"><IconTile icon={Building2} />Find Your SSF Unit</h2>
               <p className="mt-1 text-[15px] text-ssf-muted">
-                Filter by district or division to open a unit&apos;s page.
+                {isFiltering
+                  ? "Filter by district or division to open a unit's page."
+                  : 'Top 10 most active units first. Search to find any unit by name, district or division.'}
               </p>
             </div>
             <span className="text-xs font-semibold tabular-nums text-ssf-muted">
-              Showing {filteredUnits.length} {filteredUnits.length === 1 ? 'unit' : 'units'}
+              Showing {shownUnits.length} {shownUnits.length === 1 ? 'unit' : 'units'}
             </span>
           </div>
 
@@ -323,7 +371,7 @@ export function HomePage() {
             </div>
           ) : (
             <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {filteredUnits.map((unit) => (
+              {shownUnits.map((unit) => (
                 <Link
                   key={unit.id}
                   to={`/u/${unit.slug}`}
