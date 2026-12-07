@@ -114,7 +114,12 @@ export function HomePage() {
                       Sunni Students Federation, Kerala
                     </p>
                     <h1 className="mt-2 break-words text-[28px] font-bold leading-[1.05] tracking-tight text-ssf-ink sm:mt-3 sm:text-6xl">
-                      SSF Unit Hub for Kerala
+                      <img
+                        src="/ssf-wordmark.png"
+                        alt="SSF"
+                        className="inline-block h-[0.88em] w-auto align-[-0.08em]"
+                      />{' '}
+                      Unit Hub for Kerala
                     </h1>
                   </div>
                 </div>
