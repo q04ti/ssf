@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BandDivider, HeroSurface } from './Assets';
+import { HeroSurface } from './Assets';
 
 interface PageHeaderProps {
   eyebrow?: string;
@@ -17,7 +17,6 @@ export function PageHeader({ eyebrow, title, subtitle, actions, className = '' }
       <HeroSurface>
       <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-10 pt-12 sm:pb-12 sm:pt-16 md:flex-row md:items-end md:justify-between">
         <div className="max-w-xl">
-          <BandDivider className="mb-5 w-48" />
           {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ssf-blue">{eyebrow}</p>}
           <h1 className="mt-2 break-words text-3xl font-bold text-ssf-ink sm:text-5xl">{title}</h1>
           {subtitle && <p className="mt-3 text-sm leading-relaxed text-ssf-muted sm:text-base">{subtitle}</p>}
@@ -38,7 +37,6 @@ export function SectionHero({
   return (
     <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="max-w-xl">
-        <BandDivider className="mb-4 w-40" />
         <h2 className="break-words text-2xl font-bold text-ssf-ink sm:text-3xl">{title}</h2>
         {subtitle && <p className="mt-2 text-sm leading-relaxed text-ssf-muted sm:text-[15px]">{subtitle}</p>}
       </div>

@@ -1,5 +1,5 @@
 import { Building2, Info, Search } from 'lucide-react';
-import { HeroSurface, IconTile, StripeBand } from '../components/Assets';
+import { HeroSurface, IconTile } from '../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteLogo } from '../components/SiteLogo';
@@ -105,8 +105,7 @@ export function HomePage() {
                 <div className="flex items-center gap-4 sm:block">
                   <SiteLogo size="lg" className="shrink-0 !h-20 sm:!h-36" />
                   <div className="min-w-0 sm:contents">
-                    <StripeBand className="sm:mt-6" />
-                    <p className={`${ui.eyebrow} mt-2 sm:mt-4`}>
+                    <p className={`${ui.eyebrow}`}>
                       Sunni Students Federation, Kerala
                     </p>
                     <h1 className="mt-2 break-words text-[28px] font-bold leading-[1.05] tracking-tight text-ssf-ink sm:mt-3 sm:text-6xl">

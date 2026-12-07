@@ -18,7 +18,7 @@ import { invalidateUnitCache } from '../hooks/useUnit';
 import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
 import { ui } from '../lib/ui';
 import type { UnitSummary } from '../types';
-import { BandDivider, HeroSurface } from './Assets';
+import { HeroSurface } from './Assets';
 
 interface UnitShellProps {
   unit: UnitSummary;
@@ -132,7 +132,6 @@ export function UnitShell({ unit, children }: UnitShellProps) {
       <section className="border-b border-ssf-border">
         <HeroSurface>
         <div className="mx-auto max-w-6xl px-4 pt-10">
-          <BandDivider className="mb-5 w-48" />
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4 sm:items-center">
               <div className="min-w-0">

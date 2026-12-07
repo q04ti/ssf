@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { BandDivider } from './components/Assets';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
 import { PageSkeleton } from './components/Skeletons';
@@ -143,9 +142,6 @@ export function App() {
             </Routes>
           </div>
           <footer className="no-print mt-16">
-            <div className="mx-auto max-w-6xl px-4">
-              <BandDivider />
-            </div>
             <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
               <SiteLogo size="sm" className="self-start" />
               <p className="text-xs text-ssf-muted">Sunni Students Federation, Kerala</p>

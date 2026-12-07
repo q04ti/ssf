@@ -1,7 +1,6 @@
 import { Printer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { StripeBand } from '../components/Assets';
 import { SiteLogo } from '../components/SiteLogo';
 import { CertificateSkeleton } from '../components/Skeletons';
 import { ErrorNotice } from '../components/StateViews';
@@ -88,7 +87,6 @@ export function CertificatePage() {
       <div className="certificate-sheet rounded-xl border-2 border-ssf-green bg-white p-8 text-center sm:p-14 print:break-inside-avoid">
         <div className="relative">
         <SiteLogo size="md" />
-        <StripeBand printable className="mx-auto mt-4" />
         <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-ssf-green">
           SSF Unit Hub, Certificate of Achievement
         </p>
