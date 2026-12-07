@@ -1,9 +1,9 @@
 /**
  * The one place the SSF logo is rendered.
- * The official logo lives at public/ssf-logo.jpg (153x148, white background).
+ * The official logo lives at public/ssf-logo.png (transparent PNG derived from ssf-logo.jpg).
  * If LOGO_SRC is set to null, a plain text wordmark is shown instead.
  */
-const LOGO_SRC: string | null = '/ssf-logo.jpg';
+const LOGO_SRC: string | null = '/ssf-logo.png';
 
 type LogoSize = 'sm' | 'md' | 'lg';
 
