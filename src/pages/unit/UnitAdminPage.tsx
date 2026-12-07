@@ -15,6 +15,8 @@ import { formatDate, formatTime } from '../../lib/levels';
 import { ui } from '../../lib/ui';
 import {
   KERALA_DISTRICTS,
+  MAX_REWARD_POINTS,
+  MAX_REWARD_STOCK,
   THEME_COLOURS,
   type Attendance,
   type CheckInCode,
@@ -49,6 +51,7 @@ export function UnitAdminPage() {
   const [rDesc, setRDesc] = useState('');
   const [rCost, setRCost] = useState('');
   const [rStock, setRStock] = useState('');
+  const [rStockOriginal, setRStockOriginal] = useState<number | null>(null);
   const [rActive, setRActive] = useState(true);
   const [adminLoadedFor, setAdminLoadedFor] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -378,6 +381,7 @@ export function UnitAdminPage() {
     setRDesc('');
     setRCost('');
     setRStock('');
+    setRStockOriginal(null);
     setRActive(true);
   };
 
@@ -387,15 +391,18 @@ export function UnitAdminPage() {
       const cost = Number(rCost);
       const stock = Number(rStock);
       if (!rTitle.trim()) throw new Error('Enter a title for the reward.');
-      if (!/^\d+$/.test(rCost.trim()) || !Number.isInteger(cost) || cost <= 0) {
-        throw new Error('Price must be a whole number greater than 0.');
+      if (!/^\d{1,7}$/.test(rCost.trim()) || cost <= 0 || cost > MAX_REWARD_POINTS) {
+        throw new Error(`Price must be a whole number from 1 to ${MAX_REWARD_POINTS.toLocaleString()}.`);
       }
-      if (!/^\d+$/.test(rStock.trim()) || !Number.isInteger(stock) || stock < 0) {
-        throw new Error('Stock must be a whole number, 0 or more.');
+      if (!/^\d{1,7}$/.test(rStock.trim()) || stock > MAX_REWARD_STOCK) {
+        throw new Error(`Stock must be a whole number from 0 to ${MAX_REWARD_STOCK.toLocaleString()}.`);
       }
       const input = { title: rTitle, description: rDesc, points_cost: cost, stock, is_active: rActive };
       if (editingRewardId) {
-        await api.updateRewardItem(unit.id, editingRewardId, input);
+        // Only send stock if the admin changed it, so a stale form value cannot undo redemptions.
+        const { stock: _unchanged, ...rest } = input;
+        void _unchanged;
+        await api.updateRewardItem(unit.id, editingRewardId, stock === rStockOriginal ? rest : input);
       } else {
         await api.createRewardItem(unit.id, input);
       }
@@ -414,6 +421,7 @@ export function UnitAdminPage() {
     setRDesc(item.description || '');
     setRCost(String(item.points_cost));
     setRStock(String(item.stock));
+    setRStockOriginal(item.stock);
     setRActive(item.is_active);
   };
 
@@ -1350,11 +1358,11 @@ export function UnitAdminPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="reward-cost" className={ui.label}>Price (points)</label>
-                  <input id="reward-cost" required type="number" min={1} step={1} inputMode="numeric" value={rCost} onChange={(e) => setRCost(e.target.value)} className={ui.input} />
+                  <input id="reward-cost" required type="number" min={1} max={MAX_REWARD_POINTS} step={1} inputMode="numeric" value={rCost} onChange={(e) => setRCost(e.target.value)} className={ui.input} />
                 </div>
                 <div>
                   <label htmlFor="reward-stock" className={ui.label}>Stock</label>
-                  <input id="reward-stock" required type="number" min={0} step={1} inputMode="numeric" value={rStock} onChange={(e) => setRStock(e.target.value)} className={ui.input} />
+                  <input id="reward-stock" required type="number" min={0} max={MAX_REWARD_STOCK} step={1} inputMode="numeric" value={rStock} onChange={(e) => setRStock(e.target.value)} className={ui.input} />
                 </div>
               </div>
               <label className="flex min-h-[44px] items-center gap-2 text-sm font-medium text-ssf-ink">

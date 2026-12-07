@@ -231,6 +231,9 @@ export interface RewardBalance {
   spendable: number;
 }
 
+export const MAX_REWARD_POINTS = 1_000_000;
+export const MAX_REWARD_STOCK = 100_000;
+
 export interface RewardItemInput {
   title: string;
   description: string;
@@ -238,3 +241,6 @@ export interface RewardItemInput {
   stock: number;
   is_active: boolean;
 }
+
+/** On update, `stock` is only sent when the admin changed it (avoids overwriting redemptions). */
+export type RewardItemUpdateInput = Omit<RewardItemInput, 'stock'> & { stock?: number };

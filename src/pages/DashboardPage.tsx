@@ -133,14 +133,12 @@ export function DashboardPage() {
             : 'Track your unit, upcoming RSVPs, verified points, badges, and certificates.'
         }
         actions={
-          <>
-          {!hasUnit && (
+          !hasUnit && (
             <Link to="/create-unit" className={ui.btnPrimary}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               Create a Unit
             </Link>
-          )}
-          </>
+          )
         }
       />
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">

@@ -41,6 +41,13 @@ create table if not exists public.reward_redemptions (
   created_at timestamptz not null default now()
 );
 
+-- Upper bounds (also enforced in the UI). Added separately so re-running on an
+-- existing table works; existing rows above the cap would make this fail loudly.
+alter table public.reward_items drop constraint if exists reward_items_points_cost_max;
+alter table public.reward_items add constraint reward_items_points_cost_max check (points_cost <= 1000000);
+alter table public.reward_items drop constraint if exists reward_items_stock_max;
+alter table public.reward_items add constraint reward_items_stock_max check (stock <= 100000);
+
 create index if not exists idx_reward_items_unit on public.reward_items (unit_id, created_at desc);
 create index if not exists idx_reward_redemptions_unit_created on public.reward_redemptions (unit_id, created_at desc);
 create index if not exists idx_reward_redemptions_unit_user on public.reward_redemptions (unit_id, user_id);
@@ -116,6 +123,10 @@ begin
     new.handed_over_by := auth.uid();
   elsif new.status is distinct from old.status then
     raise exception 'redemption_status_locked' using errcode = 'P0001';
+  elsif new.handed_over_at is distinct from old.handed_over_at
+     or new.handed_over_by is distinct from old.handed_over_by then
+    -- Handover metadata is set only by the pending -> handed_over transition.
+    raise exception 'redemption_immutable' using errcode = 'P0001';
   end if;
   return new;
 end;
@@ -188,6 +199,9 @@ begin
     raise exception 'item_not_found' using errcode = 'P0001';
   end if;
 
+  if public.get_unit_status(v_item.unit_id) is distinct from 'approved' then
+    raise exception 'item_not_found' using errcode = 'P0001';
+  end if;
   if not public.is_unit_member(v_item.unit_id, v_uid) then
     raise exception 'not_member' using errcode = 'P0001';
   end if;

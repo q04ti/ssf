@@ -17,6 +17,7 @@ import type {
   RewardBalance,
   RewardItem,
   RewardItemInput,
+  RewardItemUpdateInput,
   RewardRedemption,
   Unit,
   UnitMember,
@@ -24,6 +25,7 @@ import type {
   UnitSummary,
   UnitUpdate,
 } from '../types';
+import { MAX_REWARD_POINTS, MAX_REWARD_STOCK } from '../types';
 
 export interface MyDashboardData {
   memberships: Array<
@@ -124,13 +126,16 @@ async function fetchProfileNames(
   return names;
 }
 
-function validateRewardInput(input: RewardItemInput): void {
+function validateRewardInput(input: RewardItemUpdateInput): void {
   if (!input.title.trim()) throw new Error('Enter a title for the reward.');
-  if (!Number.isInteger(input.points_cost) || input.points_cost <= 0) {
-    throw new Error('Price must be a whole number greater than 0.');
+  if (!Number.isInteger(input.points_cost) || input.points_cost <= 0 || input.points_cost > MAX_REWARD_POINTS) {
+    throw new Error(`Price must be a whole number from 1 to ${MAX_REWARD_POINTS.toLocaleString()}.`);
   }
-  if (!Number.isInteger(input.stock) || input.stock < 0) {
-    throw new Error('Stock must be a whole number, 0 or more.');
+  if (
+    input.stock !== undefined &&
+    (!Number.isInteger(input.stock) || input.stock < 0 || input.stock > MAX_REWARD_STOCK)
+  ) {
+    throw new Error(`Stock must be a whole number from 0 to ${MAX_REWARD_STOCK.toLocaleString()}.`);
   }
 }
 
@@ -914,7 +919,7 @@ export const api = {
     if (error) throw new Error(error.message);
   },
 
-  async updateRewardItem(unitId: string, itemId: string, input: RewardItemInput): Promise<void> {
+  async updateRewardItem(unitId: string, itemId: string, input: RewardItemUpdateInput): Promise<void> {
     const client = requireClient();
     validateRewardInput(input);
     const { error } = await client
@@ -923,7 +928,7 @@ export const api = {
         title: input.title.trim(),
         description: input.description.trim() || null,
         points_cost: input.points_cost,
-        stock: input.stock,
+        ...(input.stock !== undefined ? { stock: input.stock } : {}),
         is_active: input.is_active,
       })
       .eq('id', itemId)
