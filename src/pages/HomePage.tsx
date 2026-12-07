@@ -1,4 +1,5 @@
 import { Building2, Info, Search } from 'lucide-react';
+import { CountUp } from '../components/CountUp';
 import { HeroSurface, IconTile } from '../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -188,19 +189,19 @@ export function HomePage() {
                     <div>
                       <dt className="text-xs font-medium text-ssf-muted">Active units</dt>
                       <dd className="mt-1 text-2xl font-bold tabular-nums text-ssf-green sm:text-3xl">
-                        {units.length}
+                        <CountUp value={units.length} />
                       </dd>
                     </div>
                     <div>
                       <dt className="text-xs font-medium text-ssf-muted">Total members</dt>
                       <dd className="mt-1 text-2xl font-bold tabular-nums text-ssf-green sm:text-3xl">
-                        {totalMembers}
+                        <CountUp value={totalMembers} />
                       </dd>
                     </div>
                     <div>
                       <dt className="text-xs font-medium text-ssf-muted">Districts represented</dt>
                       <dd className="mt-1 text-2xl font-bold tabular-nums text-ssf-green sm:text-3xl">
-                        {districtsCovered}
+                        <CountUp value={districtsCovered} />
                       </dd>
                     </div>
                   </dl>

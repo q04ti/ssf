@@ -1,0 +1,68 @@
+import { useEffect, useRef, useState } from 'react';
+
+const DURATION_MS = 1200;
+
+function canAnimate() {
+  return (
+    typeof IntersectionObserver !== 'undefined' &&
+    typeof requestAnimationFrame !== 'undefined' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+
+/** Counts from 0 to `value` once, when first scrolled into view. */
+export function CountUp({ value }: { value: number }) {
+  const [animate] = useState(canAnimate);
+  const [shown, setShown] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const shownRef = useRef(0);
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!animate || !el) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        setVisible(true);
+        io.disconnect();
+      }
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [animate]);
+
+  useEffect(() => {
+    if (!animate || !visible) return;
+    const from = startedRef.current ? shownRef.current : 0;
+    const full = !startedRef.current;
+    startedRef.current = true;
+    const duration = full ? DURATION_MS : DURATION_MS / 2;
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / duration);
+      const v = p >= 1 ? value : Math.round(from + (value - from) * easeOut(p));
+      shownRef.current = v;
+      setShown(v);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [animate, visible, value]);
+
+  return (
+    <span ref={rootRef} className="inline-grid">
+      <span className="sr-only">{value}</span>
+      {/* Invisible final value reserves the width so digits never shift layout. */}
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+        {value}
+      </span>
+      <span aria-hidden="true" className="col-start-1 row-start-1">
+        {animate ? shown : value}
+      </span>
+    </span>
+  );
+}
