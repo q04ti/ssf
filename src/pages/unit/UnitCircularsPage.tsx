@@ -123,7 +123,7 @@ export function UnitCircularsPage() {
         }
       />
 
-{dataError ? (
+      {dataError ? (
         <div className="mt-8">
           <ErrorNotice
             message={dataError}

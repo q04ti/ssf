@@ -103,7 +103,17 @@ async function fetchProfileNames(
   const unique = Array.from(new Set(ids.filter((id): id is string => Boolean(id))));
   const names = new Map<string, string>();
   if (unique.length === 0) return names;
-  const { data } = await client.from('profiles').select('id, full_name').in('id', unique);
+  // Preferred: security-definer RPC from migration 005 (unit admins cannot read other
+  // profiles directly under RLS). Falls back to a direct select if 005 is not applied.
+  const rpc = await client.rpc('get_profile_names_for_admin', { target_ids: unique });
+  if (!rpc.error) {
+    for (const row of (rpc.data || []) as Array<{ id: string; full_name: string }>) {
+      if (row.full_name) names.set(row.id, row.full_name);
+    }
+    return names;
+  }
+  const { data, error } = await client.from('profiles').select('id, full_name').in('id', unique);
+  if (error) throw new Error(error.message);
   for (const row of (data || []) as Array<{ id: string; full_name: string }>) {
     if (row.full_name) names.set(row.id, row.full_name);
   }
@@ -730,8 +740,9 @@ export const api = {
     const uid = await getCurrentUid();
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
     const expires_at = customExpiresAt || computeCheckInExpiry(program);
-    // Insert the new code first, then remove every other code for the program, so a
-    // concurrent generation can never leave the program without a valid code.
+    // Insert the new code first, then remove only codes created before it. Each call
+    // deletes strictly older rows, so of two concurrent calls the later one survives
+    // and the program always keeps a code.
     const { data, error } = await client
       .from('checkin_codes')
       .insert({ program_id: program.id, code, expires_at, created_by: uid })
@@ -743,7 +754,7 @@ export const api = {
       .from('checkin_codes')
       .delete()
       .eq('program_id', program.id)
-      .neq('id', created.id);
+      .lt('created_at', created.created_at);
     if (cleanupErr) throw new Error(cleanupErr.message);
     return created;
   },

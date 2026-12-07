@@ -156,17 +156,17 @@ export function UnitCalendarPage() {
               Programs on {formatDate(selectedDate)}
             </h3>
           </div>
-{dataError ? (
-        <div>
-          <ErrorNotice
-            message={dataError}
-            onRetry={() => {
-              setDataError(null);
-              setAttempt((n) => n + 1);
-            }}
-          />
-        </div>
-      ) : !ready ? (
+          {dataError ? (
+            <div>
+              <ErrorNotice
+                message={dataError}
+                onRetry={() => {
+                  setDataError(null);
+                  setAttempt((n) => n + 1);
+                }}
+              />
+            </div>
+          ) : !ready ? (
             <ProgramRowsSkeleton count={2} />
           ) : selectedPrograms.length === 0 ? (
             <p className="rounded-xl bg-white px-4 py-4 text-sm text-ssf-ink/80">No programs scheduled on this date.</p>
