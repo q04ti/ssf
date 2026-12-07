@@ -185,7 +185,7 @@ export function HomePage() {
                     className="mt-5 border-t border-ssf-border pt-4 sm:mt-12 sm:pt-6"
                   />
                 ) : units.length > 0 && (
-                  <dl className="mt-12 grid grid-cols-3 gap-4 border-t border-ssf-border pt-6">
+                  <dl className="mt-5 grid grid-cols-3 gap-4 border-t border-ssf-border pt-4 sm:mt-12 sm:pt-6">
                     <div>
                       <dt className="text-xs font-medium text-ssf-muted">Active units</dt>
                       <dd className="mt-1 text-2xl font-bold tabular-nums text-ssf-green sm:text-3xl">
