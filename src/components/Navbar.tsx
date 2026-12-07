@@ -86,7 +86,7 @@ export function Navbar() {
   return (
     <header className={`no-print sticky top-0 z-40 transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${
         hidden && !open ? '-translate-y-full' : 'translate-y-0'
-      }`}
+      } ${open ? 'bg-ssf-card' : ''}`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to={brandHref} className="flex items-center gap-3 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" aria-label="SSF Unit Hub home">
@@ -176,7 +176,7 @@ export function Navbar() {
 
       {/* Desktop menu */}
       {open && (
-        <nav aria-label="Desktop menu" className="absolute inset-x-0 top-full hidden max-h-[80vh] overflow-y-auto border-b border-t border-ssf-border border-t-ssf-divider bg-ssf-card px-4 py-4 shadow-lg md:block">
+        <nav aria-label="Desktop menu" className="absolute inset-x-0 top-full hidden max-h-[80vh] overflow-y-auto border-b border-ssf-border bg-ssf-card px-4 pb-4 pt-1 shadow-[0_12px_16px_-8px_rgba(0,0,0,0.12)] md:block">
           <div className="mx-auto flex max-w-6xl flex-col gap-2">
             <Link
               to="/create-unit"
@@ -191,7 +191,7 @@ export function Navbar() {
 
       {/* Mobile drawer */}
       {open && (
-        <nav aria-label="Mobile navigation" className="absolute inset-x-0 top-full max-h-[80vh] overflow-y-auto border-b border-t border-ssf-border border-t-ssf-divider bg-ssf-card px-4 py-4 shadow-lg md:hidden">
+        <nav aria-label="Mobile navigation" className="absolute inset-x-0 top-full max-h-[80vh] overflow-y-auto border-b border-ssf-border bg-ssf-card px-4 pb-4 pt-1 shadow-[0_12px_16px_-8px_rgba(0,0,0,0.12)] md:hidden">
           <div className="flex flex-col gap-2">
             {!inUnitMemberMode && (
               <>
