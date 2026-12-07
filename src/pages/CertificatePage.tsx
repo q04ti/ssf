@@ -74,7 +74,7 @@ export function CertificatePage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10">
+    <main className="certificate-page mx-auto max-w-4xl px-4 py-10">
       <div className="no-print mb-6 flex items-center justify-between">
         <Link to="/dashboard" className="text-sm font-semibold text-ssf-green hover:underline">
           Back to Dashboard
@@ -85,7 +85,7 @@ export function CertificatePage() {
         </button>
       </div>
 
-      <div className="rounded-xl border-2 border-ssf-green bg-white p-8 text-center sm:p-14 print:break-inside-avoid">
+      <div className="certificate-sheet rounded-xl border-2 border-ssf-green bg-white p-8 text-center sm:p-14 print:break-inside-avoid">
         <div className="relative">
         <SiteLogo size="md" />
         <StripeBand printable className="mx-auto mt-4" />

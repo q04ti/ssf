@@ -18,7 +18,7 @@ const ConfirmContext = createContext<ConfirmFn | null>(null);
 
 interface Pending extends ConfirmOptions {
   resolve: (value: boolean) => void;
-  /** Unit accent vars copied from the nearest .unit-themed ancestor of the focused element at open time. */
+  /** Unit accent vars copied from the nearest .unit-themed ancestor of the focused element, or the page's themed root, at open time. */
   accentStyle?: CSSProperties;
 }
 
@@ -31,7 +31,9 @@ const ACCENT_VARS = [
 
 function readThemeAccent(): CSSProperties | undefined {
   const active = document.activeElement;
-  const themed = active instanceof Element ? active.closest<HTMLElement>('.unit-themed') : null;
+  const fromFocus = active instanceof Element ? active.closest<HTMLElement>('.unit-themed') : null;
+  // Focus is often on the navbar or body, so fall back to the themed page root.
+  const themed = fromFocus ?? document.querySelector<HTMLElement>('.unit-themed');
   if (!themed) return undefined;
   const computed = getComputedStyle(themed);
   const style: Record<string, string> = {};

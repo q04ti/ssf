@@ -1,4 +1,4 @@
-import { Award, Building2, Calendar, CalendarCheck, ClipboardCheck, Compass, FileBadge, FileText, MapPin, Megaphone, Plus, Settings, Trophy } from 'lucide-react';
+import { Award, Building2, Calendar, CalendarCheck, ClipboardCheck, Compass, FileBadge, FileText, MapPin, Megaphone, Plus, Trophy } from 'lucide-react';
 import { IconTile } from '../components/Assets';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -281,15 +281,6 @@ export function DashboardPage() {
               </div>
 
               <div className="mt-6 flex flex-wrap gap-2.5">
-                <Link to={`/u/${approvedMembership.unit.slug}`} className={ui.btnSecondary}>
-                  Unit Hub
-                </Link>
-                {approvedMembership.role === 'admin' && (
-                  <Link to={`/u/${approvedMembership.unit.slug}/admin`} className={ui.btnPrimary}>
-                    <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-                    Unit Admin
-                  </Link>
-                )}
                 {(approvedMembership.level === 'Silver' || approvedMembership.level === 'Gold') && (
                   <Link
                     to={`/certificate/${approvedMembership.unit.slug}`}

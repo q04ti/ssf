@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ui } from '../lib/ui';
+import { useConfirm } from './ConfirmDialog';
 import { NavAuthSkeleton } from './Skeletons';
 import { SiteLogo } from './SiteLogo';
 
@@ -31,7 +32,17 @@ export function Navbar() {
     };
   }, []);
 
+  const confirm = useConfirm();
+
   const handleSignOut = async () => {
+    const ok = await confirm({
+      title: 'Log out?',
+      message: 'Logging out signs you out of this unit hub. You can log back in any time.',
+      confirmLabel: 'Log out',
+      cancelLabel: 'Cancel',
+      variant: 'default',
+    });
+    if (!ok) return;
     await signOut();
     setOpen(false);
     navigate('/');
