@@ -3,7 +3,7 @@ import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Meg
 import { IconTile } from '../../components/Assets';
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
 import { AdminPanelSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
@@ -11,6 +11,8 @@ import { SectionHero } from '../../components/PageHeader';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useConfirm } from '../../components/ConfirmDialog';
+import { DissolveUnitDialog } from '../../components/DissolveUnitDialog';
+import { supabase } from '../../lib/supabase';
 import { invalidateUnitCache, useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { ACCEPTED_TYPES, uploadUnitImage } from '../../lib/uploads';
@@ -50,6 +52,10 @@ export function UnitAdminPage() {
   const { user, loading: authLoading, isUnitAdmin, refreshAuth } = useAuth();
   const { unit, loading: unitLoading, reload: reloadUnit } = useUnit(slug);
   const confirm = useConfirm();
+  const navigate = useNavigate();
+  const [dissolveOpen, setDissolveOpen] = useState(false);
+  const [dissolving, setDissolving] = useState(false);
+  const [dissolveError, setDissolveError] = useState<string | null>(null);
 
   const [tab, setTab] = useState<AdminTab>('overview');
   const [programs, setPrograms] = useState<Program[]>([]);
@@ -123,6 +129,49 @@ export function UnitAdminPage() {
   const [sWhatsapp, setSWhatsapp] = useState('');
 
   const authorized = Boolean(unit && isUnitAdmin(unit.id));
+
+  const startDissolve = async () => {
+    if (!unit) return;
+    const ok = await confirm({
+      title: 'Dissolve this unit?',
+      message: 'Are you sure? The unit, its programs, circulars, updates, rewards, points, memberships and images will be permanently deleted. This cannot be undone.',
+      confirmLabel: 'Continue',
+      cancelLabel: 'Cancel',
+      variant: 'danger',
+    });
+    if (!ok) return;
+    setDissolveError(null);
+    setDissolveOpen(true);
+  };
+
+  const finishDissolve = async () => {
+    if (!unit || dissolving) return;
+    setDissolving(true);
+    setDissolveError(null);
+    try {
+      const { data } = (await supabase?.auth.getSession()) ?? { data: { session: null } };
+      const token = data.session?.access_token;
+      if (!token) throw new Error('Sign in again to dissolve this unit.');
+      const res = await fetch('/api/dissolve-unit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ unit_id: unit.id, confirm_name: unit.name }),
+      }).catch(() => null);
+      if (!res) throw new Error('Could not reach the server. Check your connection and try again.');
+      if (!res.ok) {
+        const info = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(info?.error || 'Could not dissolve the unit.');
+      }
+      invalidateUnitCache();
+      await refreshAuth();
+      setDissolveOpen(false);
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setDissolveError(err instanceof Error ? err.message : 'Could not dissolve the unit.');
+    } finally {
+      setDissolving(false);
+    }
+  };
 
   const loadAdminData = useCallback(async () => {
     if (!unit || !authorized) return;
@@ -1852,6 +1901,33 @@ export function UnitAdminPage() {
               </Link>
             </div>
           </div>
+        )}
+
+        {tab === 'settings' && (
+          <div className="max-w-2xl rounded-2xl border border-ssf-danger-border bg-ssf-danger-bg p-5 sm:p-6">
+            <h3 className="text-base font-bold text-ssf-danger">Danger zone</h3>
+            <p className="mt-1 text-sm text-ssf-muted">
+              Dissolving permanently deletes this unit with its programs, circulars, updates, rewards, points,
+              memberships and images. Members are freed to join another unit. This cannot be undone.
+            </p>
+            <button
+              type="button"
+              onClick={() => void startDissolve()}
+              className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-ssf-danger px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 active:scale-[0.98]"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              Dissolve Unit
+            </button>
+          </div>
+        )}
+        {dissolveOpen && unit && (
+          <DissolveUnitDialog
+            unitName={unit.name}
+            busy={dissolving}
+            error={dissolveError}
+            onCancel={() => setDissolveOpen(false)}
+            onConfirm={() => void finishDissolve()}
+          />
         )}
       </div>
     </UnitShell>
