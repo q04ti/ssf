@@ -322,6 +322,15 @@ export const api = {
     return (data || []) as UnitSummary[];
   },
 
+  /** Total registered users. Returns null if the RPC is missing or fails (migration 014 not applied). */
+  async getRegisteredUserCount(): Promise<number | null> {
+    const client = requireClient();
+    const { data, error } = await client.rpc('get_registered_user_count');
+    if (error || data === null || data === undefined) return null;
+    const n = Number(data);
+    return Number.isFinite(n) ? n : null;
+  },
+
   async getUnitBySlug(slug: string): Promise<UnitSummary | null> {
     const client = requireClient();
     const { data: unit, error } = await client.from('units').select('*').eq('slug', slug).maybeSingle();

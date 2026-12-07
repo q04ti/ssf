@@ -17,6 +17,7 @@ export function HomePage() {
   const { user, hasUnit, activeUnit } = useAuth();
   const [units, setUnits] = useState<UnitSummary[]>([]);
   const [trending, setTrending] = useState<Map<string, { rank: number; programs_30d: number; points_30d: number }>>(new Map());
+  const [registeredCount, setRegisteredCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -27,8 +28,12 @@ export function HomePage() {
     setLoading(true);
     setLoadError(null);
     try {
-      const list = await api.getPublicUnits();
+      const [list, registered] = await Promise.all([
+        api.getPublicUnits(),
+        api.getRegisteredUserCount().catch(() => null),
+      ]);
       setUnits(list);
+      setRegisteredCount(registered);
       const ranked = await api.getTrendingUnits();
       setTrending(new Map(ranked.map((r, i) => [r.unit_id, { rank: i, programs_30d: r.programs_30d, points_30d: r.points_30d }])));
     } catch (err) {
@@ -43,8 +48,8 @@ export function HomePage() {
   }, [loadHome]);
 
   const totalMembers = useMemo(
-    () => units.reduce((sum, u) => sum + (u.member_count || 0), 0),
-    [units]
+    () => registeredCount ?? units.reduce((sum, u) => sum + (u.member_count || 0), 0),
+    [registeredCount, units]
   );
 
   const districtsCovered = useMemo(
