@@ -6,6 +6,12 @@ import type { UnitSummary } from '../types';
 // while a background refresh keeps data current.
 const unitCache = new Map<string, UnitSummary>();
 
+/** Drop cached unit data (all units, or one slug) so the next load refetches counts and status. */
+export function invalidateUnitCache(slug?: string) {
+  if (slug) unitCache.delete(slug);
+  else unitCache.clear();
+}
+
 export function useUnit(slug: string | undefined) {
   const [unit, setUnit] = useState<UnitSummary | null>(
     slug ? (unitCache.get(slug) ?? null) : null

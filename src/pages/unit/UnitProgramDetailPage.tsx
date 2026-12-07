@@ -252,24 +252,6 @@ export function UnitProgramDetailPage() {
               )}
             </div>
           </article>
-
-          {program.photos && program.photos.length > 0 && (
-            <section>
-              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">Event Photos</h3>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                {program.photos.map((src, i) => (
-                  <div key={i} className="aspect-[16/9] overflow-hidden rounded-xl border border-ssf-border bg-ssf-subtle">
-                    <img
-                      src={src}
-                      alt={`${program.title} photo ${i + 1}`}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
         </div>
 
         <aside className="space-y-6 lg:col-span-4">

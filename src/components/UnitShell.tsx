@@ -13,6 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
+import { invalidateUnitCache } from '../hooks/useUnit';
 import { ui } from '../lib/ui';
 import type { UnitSummary } from '../types';
 import { BandDivider, HeroSurface } from './Assets';
@@ -44,6 +45,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     setJoinMsg(null);
     try {
       await api.requestJoinUnit(unit.id);
+      invalidateUnitCache();
       await refreshAuth();
       setJoinMsg('Join request sent. Your Unit Admin will review it shortly.');
     } catch (err) {
@@ -58,6 +60,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     setJoinMsg(null);
     try {
       await api.leaveUnit(unit.id);
+      invalidateUnitCache();
       await refreshAuth();
       setJoinMsg(membership?.status === 'pending' ? 'Join request cancelled.' : `You left ${unit.name}.`);
     } catch (err) {

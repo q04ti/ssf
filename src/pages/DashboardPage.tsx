@@ -8,6 +8,7 @@ import { DashboardSkeleton, PageHeaderSkeleton } from '../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { api, type MyDashboardData } from '../lib/api';
+import { invalidateUnitCache } from '../hooks/useUnit';
 import { formatDate, formatTime, isPastProgram } from '../lib/levels';
 import { ui } from '../lib/ui';
 import type { Circular, Program, UnitUpdate } from '../types';
@@ -110,6 +111,7 @@ export function DashboardPage() {
     setLeavingUnit(true);
     try {
       await api.leaveUnit(unitId);
+      invalidateUnitCache();
       await refreshAuth();
       await loadDashboard();
     } catch (err) {

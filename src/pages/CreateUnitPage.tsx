@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
-import { slugify } from '../lib/levels';
+import { isReservedSlug, slugify } from '../lib/levels';
 import { ui } from '../lib/ui';
 import { KERALA_DISTRICTS, THEME_COLOURS, type Unit } from '../types';
 
@@ -49,6 +49,10 @@ export function CreateUnitPage() {
     setError(null);
     if (!slug) {
       setError('Please enter a valid URL slug.');
+      return;
+    }
+    if (isReservedSlug(slug)) {
+      setError('This URL slug is reserved. Choose another slug.');
       return;
     }
     setSubmitting(true);

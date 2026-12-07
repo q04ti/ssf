@@ -1,12 +1,5 @@
 import type { MemberLevel, Program, Unit } from '../types';
 
-export function calculateLevel(totalPoints: number): MemberLevel {
-  if (totalPoints >= 300) return 'Gold';
-  if (totalPoints >= 150) return 'Silver';
-  if (totalPoints >= 50) return 'Bronze';
-  return 'New Member';
-}
-
 export function getLevelBadgeClasses(level: MemberLevel): string {
   switch (level) {
     case 'Gold':
@@ -18,6 +11,24 @@ export function getLevelBadgeClasses(level: MemberLevel): string {
     default:
       return 'bg-ssf-card text-ssf-muted border-ssf-border';
   }
+}
+
+const RESERVED_SLUGS = new Set([
+  'admin',
+  'api',
+  'auth',
+  'certificate',
+  'create-unit',
+  'dashboard',
+  'login',
+  'logout',
+  'signup',
+  'units',
+  'u',
+]);
+
+export function isReservedSlug(slug: string): boolean {
+  return RESERVED_SLUGS.has(slug.trim().toLowerCase());
 }
 
 export function slugify(input: string): string {

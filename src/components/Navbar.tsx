@@ -1,5 +1,5 @@
-import { ChevronDown, Menu, Settings, Shield, User, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Menu, Settings, Shield, User, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ui } from '../lib/ui';
@@ -10,8 +10,6 @@ export function Navbar() {
   const { user, loading: authLoading, memberships, activeUnit, hasUnit, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [committeeMenuOpen, setCommitteeMenuOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const adminUnits = useMemo(
     () =>
@@ -22,21 +20,13 @@ export function Navbar() {
   );
 
   useEffect(() => {
-    const handleOutsideClick = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setCommitteeMenuOpen(false);
-      }
-    };
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setCommitteeMenuOpen(false);
         setOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleOutsideClick);
     document.addEventListener('keydown', handleEscape);
     return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
       document.removeEventListener('keydown', handleEscape);
     };
   }, []);
@@ -44,7 +34,6 @@ export function Navbar() {
   const handleSignOut = async () => {
     await signOut();
     setOpen(false);
-    setCommitteeMenuOpen(false);
     navigate('/');
   };
 
@@ -98,43 +87,6 @@ export function Navbar() {
                   <Settings className="h-4 w-4" aria-hidden="true" />
                   Committee Panel
                 </Link>
-              )}
-
-              {adminUnits.length > 1 && (
-                <div className="relative" ref={dropdownRef}>
-                  <button
-                    type="button"
-                    onClick={() => setCommitteeMenuOpen((v) => !v)}
-                    aria-expanded={committeeMenuOpen}
-                    aria-haspopup="menu"
-                    className={`${ui.btnPrimary} text-xs sm:text-sm`}
-                  >
-                    <Settings className="h-4 w-4" aria-hidden="true" />
-                    Committee Panel
-                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  {committeeMenuOpen && (
-                    <div
-                      role="menu"
-                      className="absolute right-0 mt-2 w-56 rounded-xl border border-ssf-border bg-ssf-card py-1.5 "
-                    >
-                      <p className="px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-ssf-muted">
-                        Your Units
-                      </p>
-                      {adminUnits.map((unit) => (
-                        <Link
-                          key={unit.id}
-                          role="menuitem"
-                          to={`/u/${unit.slug}/admin`}
-                          onClick={() => setCommitteeMenuOpen(false)}
-                          className="block px-3.5 py-2.5 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle hover:text-ssf-green"
-                        >
-                          {unit.name}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
               )}
 
               {user.is_platform_admin && (
@@ -229,24 +181,6 @@ export function Navbar() {
                     <Settings className="h-4 w-4" aria-hidden="true" />
                     Committee Panel
                   </Link>
-                )}
-
-                {adminUnits.length > 1 && (
-                  <div className="rounded-xl border border-ssf-border bg-ssf-card p-2.5">
-                    <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-ssf-muted">
-                      Committee Panel
-                    </p>
-                    {adminUnits.map((unit) => (
-                      <Link
-                        key={unit.id}
-                        to={`/u/${unit.slug}/admin`}
-                        onClick={() => setOpen(false)}
-                        className="flex min-h-[44px] items-center rounded-xl px-2.5 py-2 text-sm font-semibold text-ssf-green hover:bg-ssf-subtle"
-                      >
-                        {unit.name}
-                      </Link>
-                    ))}
-                  </div>
                 )}
 
                 {user.is_platform_admin && (

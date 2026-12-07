@@ -14,6 +14,7 @@ export function SignupPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [resending, setResending] = useState(false);
@@ -25,6 +26,10 @@ export function SignupPage() {
     setError(null);
     if (password.length < 6) {
       setError('Password must be at least 6 characters.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
       return;
     }
     setSubmitting(true);
@@ -166,6 +171,25 @@ export function SignupPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
+                  className={`${ui.input} pl-10`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="signup-confirm-password" className={ui.label}>
+                Confirm password
+              </label>
+              <div className="relative">
+                <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
+                <input
+                  id="signup-confirm-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter your password"
                   className={`${ui.input} pl-10`}
                 />
               </div>

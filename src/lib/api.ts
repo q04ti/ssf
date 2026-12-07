@@ -1,4 +1,4 @@
-import { computeCheckInExpiry } from './levels';
+import { computeCheckInExpiry, isReservedSlug } from './levels';
 import { isSupabaseConfigured, supabase } from './supabase';
 import type {
   Attendance,
@@ -94,6 +94,22 @@ async function assertUserHasNoUnit(
   }
 }
 
+const FORMER_MEMBER = 'Former member';
+
+async function fetchProfileNames(
+  client: NonNullable<typeof supabase>,
+  ids: Array<string | null | undefined>
+): Promise<Map<string, string>> {
+  const unique = Array.from(new Set(ids.filter((id): id is string => Boolean(id))));
+  const names = new Map<string, string>();
+  if (unique.length === 0) return names;
+  const { data } = await client.from('profiles').select('id, full_name').in('id', unique);
+  for (const row of (data || []) as Array<{ id: string; full_name: string }>) {
+    if (row.full_name) names.set(row.id, row.full_name);
+  }
+  return names;
+}
+
 function mapUnitLimitError(err: { code?: string; message: string }, fallback: string): string {
   const msg = err.message.toLowerCase();
   if (msg.includes('units_slug_key')) {
@@ -129,13 +145,24 @@ export const api = {
     const client = requireClient();
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) throw new Error(error.message);
-    const { data: profile, error: pErr } = await client
+    const { data: existing, error: pErr } = await client
       .from('profiles')
       .select('*')
       .eq('id', data.user.id)
-      .single();
+      .maybeSingle();
     if (pErr) throw new Error(pErr.message);
-    return { ...profile, email: data.user.email };
+    if (existing) return { ...existing, email: data.user.email };
+
+    // Profile row is missing (trigger did not run); rebuild it from auth metadata.
+    const meta = (data.user.user_metadata || {}) as { full_name?: string; phone?: string };
+    const fullName = meta.full_name?.trim() || (data.user.email || '').split('@')[0] || 'Member';
+    const { data: created, error: cErr } = await client
+      .from('profiles')
+      .insert({ id: data.user.id, full_name: fullName, phone: meta.phone?.trim() || null })
+      .select()
+      .single();
+    if (cErr) throw new Error(cErr.message);
+    return { ...created, email: data.user.email };
   },
 
   async signUp(
@@ -253,6 +280,9 @@ export const api = {
     const uid = await getCurrentUid();
     if (!uid) throw new Error('Please log in to create a unit.');
 
+    if (isReservedSlug(input.slug)) {
+      throw new Error('This URL slug is reserved. Choose another slug.');
+    }
     await assertUserHasNoUnit(client, uid);
 
     const { data, error } = await client
@@ -327,6 +357,15 @@ export const api = {
     const client = requireClient();
     const uid = await getCurrentUid();
     if (!uid) throw new Error('Please log in to request membership.');
+    const { data: target, error: targetErr } = await client
+      .from('units')
+      .select('status')
+      .eq('id', unitId)
+      .maybeSingle();
+    if (targetErr) throw new Error(targetErr.message);
+    if (!target || target.status !== 'approved') {
+      throw new Error('This unit is not accepting join requests.');
+    }
     await assertUserHasNoUnit(client, uid);
     // Allow re-applying after a prior rejection by removing the declined row first
     await client
@@ -584,6 +623,9 @@ export const api = {
     }
   ): Promise<PointLogEntry> {
     const client = requireClient();
+    if (!Number.isFinite(input.points) || input.points <= 0) {
+      throw new Error('Points must be a positive number.');
+    }
     const uid = await getCurrentUid();
     const { data, error } = await client
       .from('points_log')
@@ -602,7 +644,16 @@ export const api = {
       .eq('unit_id', unitId)
       .order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
-    return (data || []) as PointLogEntry[];
+    const rows = (data || []) as PointLogEntry[];
+    const names = await fetchProfileNames(
+      client,
+      rows.flatMap((r) => [r.user_id, r.awarded_by])
+    );
+    return rows.map((r) => ({
+      ...r,
+      user_name: names.get(r.user_id) ?? FORMER_MEMBER,
+      awarded_by_name: r.awarded_by ? (names.get(r.awarded_by) ?? FORMER_MEMBER) : undefined,
+    }));
   },
 
   async getMyDashboardData(): Promise<MyDashboardData> {
@@ -679,14 +730,22 @@ export const api = {
     const uid = await getCurrentUid();
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
     const expires_at = customExpiresAt || computeCheckInExpiry(program);
-    await client.from('checkin_codes').delete().eq('program_id', program.id);
+    // Insert the new code first, then remove every other code for the program, so a
+    // concurrent generation can never leave the program without a valid code.
     const { data, error } = await client
       .from('checkin_codes')
       .insert({ program_id: program.id, code, expires_at, created_by: uid })
       .select()
       .single();
     if (error) throw new Error(error.message);
-    return data as CheckInCode;
+    const created = data as CheckInCode;
+    const { error: cleanupErr } = await client
+      .from('checkin_codes')
+      .delete()
+      .eq('program_id', program.id)
+      .neq('id', created.id);
+    if (cleanupErr) throw new Error(cleanupErr.message);
+    return created;
   },
 
   async getActiveCheckInCodeAdmin(programId: string): Promise<CheckInCode | null> {
@@ -695,6 +754,7 @@ export const api = {
       .from('checkin_codes')
       .select('*')
       .eq('program_id', programId)
+      .gt('expires_at', new Date().toISOString())
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -739,7 +799,12 @@ export const api = {
       .eq('program_id', programId)
       .order('submitted_at', { ascending: false });
     if (error) throw new Error(error.message);
-    return (data || []) as CheckInSubmission[];
+    const rows = (data || []) as CheckInSubmission[];
+    const names = await fetchProfileNames(
+      client,
+      rows.map((r) => r.user_id)
+    );
+    return rows.map((r) => ({ ...r, user_name: names.get(r.user_id) ?? FORMER_MEMBER }));
   },
 
   async confirmCheckInSubmission(submissionId: string): Promise<void> {

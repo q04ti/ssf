@@ -12,12 +12,12 @@ const WIDTHS = ['w-3/4', 'w-2/3', 'w-5/6', 'w-1/2', 'w-4/5'];
 const pick = (i: number) => WIDTHS[i % WIDTHS.length];
 
 /** A single grey block. Size and shape come from className. */
-export function Skeleton({ className = '' }: { className?: string }) {
+function Skeleton({ className = '' }: { className?: string }) {
   return <div aria-hidden="true" className={`ssf-skeleton rounded-lg ${className}`} />;
 }
 
 /** Wraps a skeleton group with the busy state and a screen reader label. */
-export function SkeletonRegion({
+function SkeletonRegion({
   label = 'Loading',
   className = '',
   children,
@@ -35,7 +35,7 @@ export function SkeletonRegion({
 }
 
 /** Paragraph-like stack of text lines; the last line is shorter. */
-export function SkeletonText({ lines = 3, className = '' }: { lines?: number; className?: string }) {
+function SkeletonText({ lines = 3, className = '' }: { lines?: number; className?: string }) {
   return (
     <div className={`space-y-2 ${className}`}>
       {Array.from({ length: lines }).map((_, i) => (
@@ -84,7 +84,7 @@ export function PageHeaderSkeleton() {
 }
 
 /** Unit directory card on the home page. */
-export function UnitCardSkeleton() {
+function UnitCardSkeleton() {
   return (
     <div className="flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5">
       <div className="space-y-2">
@@ -141,7 +141,7 @@ export function StatTilesSkeleton({
 }
 
 /** Program card on the programs page. */
-export function ProgramCardSkeleton() {
+function ProgramCardSkeleton() {
   return (
     <div className={`${ui.panel} flex flex-col justify-between gap-4 border-l-2 border-l-ssf-border sm:flex-row sm:items-center`}>
       <div className="min-w-0 flex-1 space-y-2.5">
@@ -189,7 +189,7 @@ export function ProgramRowsSkeleton({ count = 3 }: { count?: number }) {
 }
 
 /** Generic titled panel with list rows (committee panel, dashboard, sidebars). */
-export function ListPanelSkeleton({
+function ListPanelSkeleton({
   rows = 3,
   withLink = true,
   label = 'Loading',
@@ -232,7 +232,7 @@ export function LeaderboardSkeleton({ rows = 5 }: { rows?: number }) {
 }
 
 /** Ranked rows: rank, name, level, points. */
-export function TableRowsSkeleton({ rows = 5, bare = false }: { rows?: number; bare?: boolean }) {
+function TableRowsSkeleton({ rows = 5, bare = false }: { rows?: number; bare?: boolean }) {
   const list = (
     <div className="space-y-2.5" aria-hidden="true">
       {Array.from({ length: rows }).map((_, i) => (
@@ -316,7 +316,7 @@ export function FeedSkeleton({ count = 2 }: { count?: number }) {
 }
 
 /** Dashboard points card. */
-export function PointsCardSkeleton() {
+function PointsCardSkeleton() {
   return (
     <SkeletonRegion
       label="Loading your points"
