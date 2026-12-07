@@ -6,6 +6,7 @@ import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
 import { PageSkeleton } from './components/Skeletons';
 import { OfflineBanner } from './components/StateViews';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ConfirmProvider } from './components/ConfirmDialog';
 import { useUnit } from './hooks/useUnit';
 import { getSubdomainUnitSlug } from './lib/subdomain';
 import { CertificatePage } from './pages/CertificatePage';
@@ -69,6 +70,7 @@ export function App() {
     <BrowserRouter>
       <ScrollToTop />
       <AuthProvider>
+        <ConfirmProvider>
         <div className="relative flex min-h-screen flex-col text-ssf-muted">
           <a
             href="#main-content"
@@ -150,6 +152,7 @@ export function App() {
             </div>
           </footer>
         </div>
+      </ConfirmProvider>
       </AuthProvider>
     </BrowserRouter>
   );

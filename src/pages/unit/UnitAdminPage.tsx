@@ -9,6 +9,7 @@ import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { SectionHero } from '../../components/PageHeader';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatTime } from '../../lib/levels';
@@ -37,6 +38,7 @@ export function UnitAdminPage() {
   const { slug } = useParams();
   const { user, loading: authLoading, isUnitAdmin, refreshAuth } = useAuth();
   const { unit, loading: unitLoading, reload: reloadUnit } = useUnit(slug);
+  const confirm = useConfirm();
 
   const [tab, setTab] = useState<AdminTab>('overview');
   const [programs, setPrograms] = useState<Program[]>([]);
@@ -270,7 +272,13 @@ export function UnitAdminPage() {
   };
 
   const handleDeleteProgram = async (id: string) => {
-    if (!window.confirm('Delete this program? This cannot be undone.')) return;
+    const prog = programs.find((p) => p.id === id);
+    const ok = await confirm({
+      title: 'Delete this program?',
+      message: `${prog ? `"${prog.title}" and its` : 'This program and its'} RSVPs and attendance records will be permanently deleted. This cannot be undone.`,
+      confirmLabel: 'Delete program',
+    });
+    if (!ok) return;
     try {
       await api.deleteProgram(id);
       if (activeProgram?.id === id) setActiveProgram(null);
@@ -318,6 +326,12 @@ export function UnitAdminPage() {
 
   const handleRejectSubmission = async (subId: string) => {
     if (!activeProgram) return;
+    const ok = await confirm({
+      title: 'Reject this check-in?',
+      message: 'The check-in submission will be rejected and no points will be awarded for it. This cannot be undone.',
+      confirmLabel: 'Reject check-in',
+    });
+    if (!ok) return;
     try {
       await api.rejectCheckInSubmission(subId);
       await loadAttendancePanel(activeProgram);
@@ -436,7 +450,12 @@ export function UnitAdminPage() {
   };
 
   const handleDeleteReward = async (item: RewardItem) => {
-    if (!window.confirm(`Delete "${item.title}"? Past redemptions are kept.`)) return;
+    const ok = await confirm({
+      title: 'Delete this reward?',
+      message: `"${item.title}" will be removed from the rewards catalogue. Past redemptions are kept. This cannot be undone.`,
+      confirmLabel: 'Delete reward',
+    });
+    if (!ok) return;
     try {
       await api.deleteRewardItem(unit.id, item.id);
       if (editingRewardId === item.id) resetRewardForm();
@@ -1047,7 +1066,12 @@ export function UnitAdminPage() {
                         type="button"
                         aria-label={`Delete ${c.title}`}
                         onClick={async () => {
-                          if (!window.confirm(`Delete circular "${c.title}"? This cannot be undone.`)) return;
+                          const ok = await confirm({
+                            title: 'Delete this circular?',
+                            message: `The circular "${c.title}" will be permanently deleted. This cannot be undone.`,
+                            confirmLabel: 'Delete circular',
+                          });
+                          if (!ok) return;
                           try {
                             await api.deleteCircular(c.id);
                             await loadAdminData();
@@ -1100,6 +1124,12 @@ export function UnitAdminPage() {
                         <button
                           type="button"
                           onClick={async () => {
+                            const ok = await confirm({
+                              title: 'Reject this join request?',
+                              message: `${m.full_name || 'This person'}'s request to join ${unit.name} will be rejected. This cannot be undone.`,
+                              confirmLabel: 'Reject request',
+                            });
+                            if (!ok) return;
                             try {
                               await api.updateMemberStatusOrRole(unit.id, m.id, { status: 'rejected' });
                               await loadAdminData();
@@ -1141,8 +1171,18 @@ export function UnitAdminPage() {
                           <button
                             type="button"
                             onClick={async () => {
+                              const nextRole = m.role === 'admin' ? 'member' : 'admin';
+                              const ok = await confirm({
+                                title: nextRole === 'admin' ? 'Make this member a Unit Admin?' : 'Remove admin rights?',
+                                message:
+                                  nextRole === 'admin'
+                                    ? `${m.full_name || 'This member'} will be able to manage all of ${unit.name}, including programs, circulars, members and rewards.`
+                                    : `${m.full_name || 'This member'} will lose admin rights for ${unit.name} and become a regular member.`,
+                                confirmLabel: nextRole === 'admin' ? 'Make admin' : 'Remove admin',
+                                variant: nextRole === 'admin' ? 'default' : 'danger',
+                              });
+                              if (!ok) return;
                               try {
-                                const nextRole = m.role === 'admin' ? 'member' : 'admin';
                                 await api.updateMemberStatusOrRole(unit.id, m.id, { role: nextRole });
                                 await loadAdminData();
                                 showToast(`Updated ${m.full_name} role to ${nextRole}.`);
@@ -1157,7 +1197,12 @@ export function UnitAdminPage() {
                           <button
                             type="button"
                             onClick={async () => {
-                              if (!window.confirm(`Remove ${m.full_name || 'this member'} from ${unit.name}?`)) return;
+                              const ok = await confirm({
+                                title: 'Remove this member?',
+                                message: `${m.full_name || 'This member'} will be removed from ${unit.name} and lose access to the unit. This cannot be undone.`,
+                                confirmLabel: 'Remove member',
+                              });
+                              if (!ok) return;
                               try {
                                 await api.removeUnitMember(unit.id, m.id);
                                 await loadAdminData();

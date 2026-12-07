@@ -12,6 +12,7 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useConfirm } from './ConfirmDialog';
 import { api } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
 import { ui } from '../lib/ui';
@@ -25,6 +26,7 @@ interface UnitShellProps {
 
 export function UnitShell({ unit, children }: UnitShellProps) {
   const { user, activeUnit, hasUnit, isUnitAdmin, getMembershipForUnit, refreshAuth } = useAuth();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const location = useLocation();
   const navRef = useRef<HTMLElement | null>(null);
@@ -56,6 +58,22 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   };
 
   const handleLeave = async () => {
+    const pending = membership?.status === 'pending';
+    const ok = await confirm(
+      pending
+        ? {
+            title: 'Cancel join request?',
+            message: `Your pending request to join ${unit.name} will be withdrawn. You can send a new request later.`,
+            confirmLabel: 'Cancel request',
+            cancelLabel: 'Keep request',
+          }
+        : {
+            title: `Leave ${unit.name}?`,
+            message: `You will leave ${unit.name} and your RSVPs for upcoming programs in this unit will be removed. This cannot be undone.`,
+            confirmLabel: 'Leave unit',
+          },
+    );
+    if (!ok) return;
     setJoining(true);
     setJoinMsg(null);
     try {

@@ -9,12 +9,14 @@ import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { api, type MyDashboardData } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
+import { useConfirm } from '../components/ConfirmDialog';
 import { formatDate, formatTime, isPastProgram } from '../lib/levels';
 import { ui } from '../lib/ui';
 import type { Circular, Program, UnitUpdate } from '../types';
 
 export function DashboardPage() {
   const { user, activeUnit, hasUnit, refreshAuth } = useAuth();
+  const confirm = useConfirm();
   const [data, setData] = useState<MyDashboardData | null>(null);
   const [unitPrograms, setUnitPrograms] = useState<Program[]>([]);
   const [unitCirculars, setUnitCirculars] = useState<Circular[]>([]);
@@ -103,10 +105,21 @@ export function DashboardPage() {
   const primaryUnit = approvedMembership?.unit || data.createdUnits.find((u) => u.status !== 'rejected') || activeUnit;
 
   const handleLeaveUnit = async (unitId: string, unitName: string, isPending: boolean) => {
-    const promptText = isPending
-      ? `Cancel your pending join request to ${unitName}?`
-      : `Leave ${unitName}? Your RSVPs for upcoming programs in this unit will be removed.`;
-    if (!window.confirm(promptText)) return;
+    const ok = await confirm(
+      isPending
+        ? {
+            title: 'Cancel join request?',
+            message: `Your pending request to join ${unitName} will be withdrawn. You can send a new request later.`,
+            confirmLabel: 'Cancel request',
+            cancelLabel: 'Keep request',
+          }
+        : {
+            title: `Leave ${unitName}?`,
+            message: `You will leave ${unitName} and your RSVPs for upcoming programs in this unit will be removed. This cannot be undone.`,
+            confirmLabel: 'Leave unit',
+          },
+    );
+    if (!ok) return;
     setActionError(null);
     setLeavingUnit(true);
     try {

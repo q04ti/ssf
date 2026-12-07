@@ -5,12 +5,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PlatformAdminSkeleton } from '../components/Skeletons';
 import { ErrorNotice } from '../components/StateViews';
+import { useConfirm } from '../components/ConfirmDialog';
 import { api } from '../lib/api';
 import { formatDate } from '../lib/levels';
 import { ui } from '../lib/ui';
 import type { Unit, UnitStatus } from '../types';
 
 export function PlatformAdminPage() {
+  const confirm = useConfirm();
   const [units, setUnits] = useState<Unit[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +38,23 @@ export function PlatformAdminPage() {
   }, [loadUnits]);
 
   const handleStatusChange = async (unitId: string, status: UnitStatus) => {
+    const target = units.find((u) => u.id === unitId);
+    const unitLabel = target ? `"${target.name}"` : 'this unit';
+    if (status === 'rejected') {
+      const ok = await confirm({
+        title: 'Reject this unit?',
+        message: `${unitLabel} will be rejected and its creator will see the rejection reason. This cannot be undone.`,
+        confirmLabel: 'Reject unit',
+      });
+      if (!ok) return;
+    } else if (status === 'suspended') {
+      const ok = await confirm({
+        title: 'Suspend this unit?',
+        message: `${unitLabel} will be suspended and hidden from members and visitors until you reactivate it.`,
+        confirmLabel: 'Suspend unit',
+      });
+      if (!ok) return;
+    }
     const reason = status === 'rejected' ? rejectReasons[unitId] || 'Please provide valid unit details.' : null;
     try {
       await api.updateUnitStatusPlatformAdmin(unitId, status, reason);

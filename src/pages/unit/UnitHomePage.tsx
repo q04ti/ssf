@@ -10,6 +10,7 @@ import {
   UnitShellSkeleton,
 } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
@@ -33,6 +34,7 @@ interface FeedItem {
 export function UnitHomePage() {
   const { slug } = useParams();
   const { unit, loading, error, reload } = useUnit(slug);
+  const confirm = useConfirm();
   const [programs, setPrograms] = useState<Program[]>([]);
   const [circulars, setCirculars] = useState<Circular[]>([]);
   const [updates, setUpdates] = useState<UnitUpdate[]>([]);
@@ -93,7 +95,13 @@ export function UnitHomePage() {
   }, [fetchRewards, unitId]);
 
   const handleRedeem = async (item: RewardItem) => {
-    if (!window.confirm(`Redeem "${item.title}" for ${item.points_cost} points?`)) return;
+    const ok = await confirm({
+      title: 'Redeem this reward?',
+      message: `"${item.title}" will cost ${item.points_cost} points, deducted from your balance right away.`,
+      confirmLabel: 'Redeem',
+      variant: 'default',
+    });
+    if (!ok) return;
     setRedeemingId(item.id);
     setRedeemMsg(null);
     try {
