@@ -36,6 +36,15 @@ import {
 
 type AdminTab = 'overview' | 'programs' | 'circulars' | 'members' | 'points' | 'rewards' | 'settings';
 
+function FormPill({ id, label, open, onToggle }: { id: string; label: string; open: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={id} className={`${ui.btnSecondary} text-xs`}>
+      <Plus className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-45' : ''}`} aria-hidden="true" />
+      {label}
+    </button>
+  );
+}
+
 export function UnitAdminPage() {
   const { slug } = useParams();
   const { user, loading: authLoading, isUnitAdmin, refreshAuth } = useAuth();
@@ -47,6 +56,8 @@ export function UnitAdminPage() {
   const [circulars, setCirculars] = useState<Circular[]>([]);
   const [unitUpdates, setUnitUpdates] = useState<UnitUpdate[]>([]);
   const [editingUpdateId, setEditingUpdateId] = useState<string | null>(null);
+  const [openForms, setOpenForms] = useState({ update: false, program: false, circular: false, reward: false, settings: false });
+  const setFormOpen = (key: keyof typeof openForms, value: boolean) => setOpenForms((prev) => ({ ...prev, [key]: value }));
   const [members, setMembers] = useState<UnitMember[]>([]);
   const [pointsLog, setPointsLog] = useState<PointLogEntry[]>([]);
   const [rewardsError, setRewardsError] = useState<string | null>(null);
@@ -275,6 +286,7 @@ export function UnitAdminPage() {
         showToast('Program created.');
       }
       setEditingProgId(null);
+      setFormOpen('program', false);
       setPTitle('');
       setPDesc('');
       setPVenue('');
@@ -364,6 +376,7 @@ export function UnitAdminPage() {
       });
       setCTitle('');
       setCBody('');
+      setFormOpen('circular', false);
       await loadAdminData();
       showToast('Circular published.');
     } catch (err) {
@@ -402,6 +415,7 @@ export function UnitAdminPage() {
 
   const resetUpdateForm = () => {
     setEditingUpdateId(null);
+    setFormOpen('update', false);
     setUTitle('');
     setUBody('');
     setUType('update');
@@ -413,6 +427,7 @@ export function UnitAdminPage() {
 
   const handleEditUpdate = (item: UnitUpdate) => {
     setEditingUpdateId(item.id);
+    setFormOpen('update', true);
     setUTitle(item.title);
     setUBody(item.body);
     setUType(item.update_type);
@@ -420,7 +435,7 @@ export function UnitAdminPage() {
     setUExistingImage(item.image_url ?? null);
     setURemoveImage(false);
     setImageInputKey((k) => k + 1);
-    document.getElementById('upd-title')?.focus();
+    setTimeout(() => document.getElementById('upd-title')?.focus(), 0);
   };
 
   const handleTogglePin = async (item: UnitUpdate) => {
@@ -473,6 +488,7 @@ export function UnitAdminPage() {
 
   const resetRewardForm = () => {
     setEditingRewardId(null);
+    setFormOpen('reward', false);
     setRTitle('');
     setRDesc('');
     setRCost('');
@@ -528,6 +544,7 @@ export function UnitAdminPage() {
 
   const handleEditReward = (item: RewardItem) => {
     setEditingRewardId(item.id);
+    setFormOpen('reward', true);
     setRTitle(item.title);
     setRDesc(item.description || '');
     setRCost(String(item.points_cost));
@@ -591,9 +608,23 @@ export function UnitAdminPage() {
       invalidateUnitCache();
       await reloadUnit();
       await refreshAuth();
+      setFormOpen('settings', false);
       showToast('Unit settings saved.');
     } catch (err) {
       showError(err);
+    }
+  };
+
+  const updateFormOpen = openForms.update || Boolean(editingUpdateId);
+  const programFormOpen = openForms.program || Boolean(editingProgId);
+  const rewardFormOpen = openForms.reward || Boolean(editingRewardId);
+  const closeProgramForm = () => {
+    setFormOpen('program', false);
+    if (editingProgId) {
+      setEditingProgId(null);
+      setPTitle('');
+      setPDesc('');
+      setPVenue('');
     }
   };
 
@@ -704,7 +735,10 @@ export function UnitAdminPage() {
               ))}
             </dl>
 
-            <form onSubmit={handleCreateUpdate} className={ui.panel}>
+            <div>
+            <FormPill id="update-form" label="Post Update" open={updateFormOpen} onToggle={() => (updateFormOpen ? resetUpdateForm() : setFormOpen('update', true))} />
+            {updateFormOpen && (
+            <form id="update-form" onSubmit={handleCreateUpdate} className={`${ui.panel} mt-3`}>
               <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Megaphone} />{editingUpdateId ? 'Edit Unit Update' : 'Post Unit Update or Shoutout'}</h3>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
@@ -776,13 +810,13 @@ export function UnitAdminPage() {
                 <button type="submit" disabled={uploading} className={`${ui.btnPrimary} text-xs`}>
                   {uploading ? 'Uploading...' : editingUpdateId ? 'Save Changes' : 'Post to Unit Feed'}
                 </button>
-                {editingUpdateId && (
-                  <button type="button" onClick={resetUpdateForm} className={`${ui.btnSecondary} text-xs`}>
-                    Cancel Edit
-                  </button>
-                )}
+                <button type="button" onClick={resetUpdateForm} className={`${ui.btnSecondary} text-xs`}>
+                  Cancel
+                </button>
               </div>
             </form>
+            )}
+            </div>
 
             <section className={ui.panel}>
               <h3 className="text-lg font-bold text-ssf-ink">Posted Updates ({unitUpdates.length})</h3>
@@ -793,18 +827,20 @@ export function UnitAdminPage() {
                   {unitUpdates.map((item) => (
                     <div
                       key={item.id}
-                      className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-ssf-border bg-white px-4 py-3"
+                      className="flex flex-col gap-3 rounded-xl border border-ssf-border bg-white px-4 py-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between"
                     >
                       <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                           {item.update_type}
                         </span>
                         {item.pinned_at && (
-                          <span className="ml-2 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                             <Pin className="h-3 w-3" aria-hidden="true" />
                             Pinned
                           </span>
                         )}
+                        </div>
                         <h4 className="mt-0.5 break-words font-bold text-ssf-ink">{item.title}</h4>
                         <p className="mt-1 break-words text-xs leading-relaxed text-ssf-muted">{item.body}</p>
                         <p className="mt-1 text-[11px] text-ssf-muted">{formatDate(item.created_at)}</p>
@@ -854,7 +890,10 @@ export function UnitAdminPage() {
         {adminReady && tab === 'programs' && (
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-8 lg:col-span-5">
-              <form onSubmit={handleSaveProgram} className={ui.panel}>
+              <div>
+              <FormPill id="program-form" label="Create Program" open={programFormOpen} onToggle={() => (programFormOpen ? closeProgramForm() : setFormOpen('program', true))} />
+              {programFormOpen && (
+              <form id="program-form" onSubmit={handleSaveProgram} className={`${ui.panel} mt-3`}>
                 <h3 className="flex items-center gap-1.5 text-lg font-bold text-ssf-ink">
                   <Plus className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   {editingProgId ? 'Edit Program' : 'Create Program'}
@@ -975,23 +1014,14 @@ export function UnitAdminPage() {
                     <button type="submit" className={`${ui.btnPrimary} flex-1 text-xs`}>
                       {editingProgId ? 'Save Changes' : 'Publish Program'}
                     </button>
-                    {editingProgId && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingProgId(null);
-                          setPTitle('');
-                          setPDesc('');
-                          setPVenue('');
-                        }}
-                        className={`${ui.btnSecondary} text-xs`}
-                      >
-                        Cancel
-                      </button>
-                    )}
+                    <button type="button" onClick={closeProgramForm} className={`${ui.btnSecondary} text-xs`}>
+                      Cancel
+                    </button>
                   </div>
                 </div>
               </form>
+              )}
+              </div>
 
               <div>
                 <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Calendar} />Unit Programs ({programs.length})</h3>
@@ -1035,6 +1065,7 @@ export function UnitAdminPage() {
                             type="button"
                             onClick={() => {
                               setEditingProgId(p.id);
+                              setFormOpen('program', true);
                               setPTitle(p.title);
                               setPDesc(p.description);
                               setPCat(p.category);
@@ -1114,8 +1145,8 @@ export function UnitAdminPage() {
                         <p className="text-xs font-bold uppercase text-ssf-muted">Venue Check-In Requests</p>
                         <div className={`mt-2 ${ui.dividerList}`}>
                           {checkInSubs.map((sub) => (
-                            <div key={sub.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
-                              <span className="min-w-0 break-words">
+                            <div key={sub.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-xs">
+                              <span className="min-w-0 flex-1 basis-40 break-words">
                                 <strong className="text-ssf-ink">
                                   {sub.user_name || memberNameById[sub.user_id] || sub.user_id}
                                 </strong>{' '}
@@ -1190,7 +1221,10 @@ export function UnitAdminPage() {
         {/* CIRCULARS TAB */}
         {adminReady && tab === 'circulars' && (
           <div className="grid gap-8 lg:grid-cols-12">
-            <form onSubmit={handleCreateCircular} className={`${ui.panel} space-y-4 lg:col-span-5`}>
+            <div className="lg:col-span-5">
+            <FormPill id="circular-form" label="Create Circular" open={openForms.circular} onToggle={() => setFormOpen('circular', !openForms.circular)} />
+            {openForms.circular && (
+            <form id="circular-form" onSubmit={handleCreateCircular} className={`${ui.panel} mt-3 space-y-4`}>
               <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={FileText} />Publish Circular or Notice</h3>
               <div>
                 <label htmlFor="circ-title" className={ui.label}>
@@ -1233,10 +1267,17 @@ export function UnitAdminPage() {
                   className={ui.textarea}
                 />
               </div>
-              <button type="submit" className={`${ui.btnPrimary} w-full text-xs`}>
-                Publish Circular
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" className={`${ui.btnPrimary} flex-1 text-xs`}>
+                  Publish Circular
+                </button>
+                <button type="button" onClick={() => setFormOpen('circular', false)} className={`${ui.btnSecondary} text-xs`}>
+                  Cancel
+                </button>
+              </div>
             </form>
+            )}
+            </div>
 
             <div className="lg:col-span-7">
               {circulars.length === 0 ? (
@@ -1580,7 +1621,10 @@ export function UnitAdminPage() {
         )}
         {adminReady && tab === 'rewards' && !rewardsError && (
           <div className="grid gap-8 lg:grid-cols-12">
-            <form onSubmit={handleSaveReward} className={`${ui.panel} space-y-4 lg:col-span-5`}>
+            <div className="lg:col-span-5">
+            <FormPill id="reward-form" label="Add Reward" open={rewardFormOpen} onToggle={() => (rewardFormOpen ? resetRewardForm() : setFormOpen('reward', true))} />
+            {rewardFormOpen && (
+            <form id="reward-form" onSubmit={handleSaveReward} className={`${ui.panel} mt-3 space-y-4`}>
               <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">
                 <IconTile icon={Gift} />
                 {editingRewardId ? 'Edit Reward' : 'Add Reward'}
@@ -1631,13 +1675,13 @@ export function UnitAdminPage() {
                 <button type="submit" disabled={uploading} className={ui.btnPrimary}>
                   {uploading ? 'Uploading...' : editingRewardId ? 'Save Changes' : 'Add Reward'}
                 </button>
-                {editingRewardId && (
-                  <button type="button" onClick={resetRewardForm} className={ui.btnSecondary}>
-                    Cancel
-                  </button>
-                )}
+                <button type="button" onClick={resetRewardForm} className={ui.btnSecondary}>
+                  Cancel
+                </button>
               </div>
             </form>
+            )}
+            </div>
 
             <div className="space-y-8 lg:col-span-7">
               <section>
@@ -1720,7 +1764,10 @@ export function UnitAdminPage() {
 
         {/* UNIT SETTINGS TAB */}
         {tab === 'settings' && (
-          <form onSubmit={handleSaveSettings} className={`max-w-2xl space-y-4 p-6 ${ui.panel}`}>
+          <div className="max-w-2xl">
+          <FormPill id="settings-form" label="Edit Unit Settings" open={openForms.settings} onToggle={() => setFormOpen('settings', !openForms.settings)} />
+          {openForms.settings && (
+          <form id="settings-form" onSubmit={handleSaveSettings} className={`mt-3 space-y-4 p-6 ${ui.panel}`}>
             <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Settings} />Unit Settings</h3>
             <div>
               <label htmlFor="set-name" className={ui.label}>
@@ -1778,10 +1825,17 @@ export function UnitAdminPage() {
               </label>
               <input id="set-wa" type="tel" value={sWhatsapp} onChange={(e) => setSWhatsapp(e.target.value)} className={ui.input} />
             </div>
-            <button type="submit" className={ui.btnPrimary}>
-              Save Settings
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" className={ui.btnPrimary}>
+                Save Settings
+              </button>
+              <button type="button" onClick={() => setFormOpen('settings', false)} className={ui.btnSecondary}>
+                Cancel
+              </button>
+            </div>
           </form>
+          )}
+          </div>
         )}
 
         {tab === 'settings' && (

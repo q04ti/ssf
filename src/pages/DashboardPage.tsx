@@ -236,7 +236,7 @@ export function DashboardPage() {
             <div className="rounded-2xl bg-ssf-green p-6 text-white sm:p-7 lg:col-span-5">
               <div className="relative">
               <div className="flex items-start justify-between gap-3">
-                <div>
+                <div className="min-w-0 break-words">
                   <Link
                     to={`/u/${approvedMembership.unit.slug}`}
                     className="text-2xl font-bold text-white hover:underline"
@@ -248,7 +248,7 @@ export function DashboardPage() {
                     <span className="capitalize">{approvedMembership.role}</span>
                   </p>
                 </div>
-                <LevelBadge level={approvedMembership.level} />
+                <div className="shrink-0"><LevelBadge level={approvedMembership.level} /></div>
               </div>
 
               <div className="mt-6 flex items-end justify-between rounded-2xl bg-white/15 px-5 py-4">

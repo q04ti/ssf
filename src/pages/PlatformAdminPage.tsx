@@ -158,9 +158,9 @@ export function PlatformAdminPage() {
                 key={u.id}
                 className={`${ui.row} flex flex-wrap items-center justify-between gap-3 transition hover:bg-white`}
               >
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-bold text-ssf-ink">{u.name}</span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <span className="break-words font-bold text-ssf-ink">{u.name}</span>
                     <span
                       className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                         u.status === 'approved'
