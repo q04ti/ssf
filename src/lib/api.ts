@@ -605,6 +605,30 @@ export const api = {
     return data as UnitUpdate;
   },
 
+  async updateUnitUpdate(
+    updateId: string,
+    input: { title: string; body: string; update_type: UnitUpdate['update_type'] }
+  ): Promise<UnitUpdate> {
+    const client = requireClient();
+    const { data, error } = await client
+      .from('unit_updates')
+      .update({ title: input.title, body: input.body, update_type: input.update_type })
+      .eq('id', updateId)
+      .select()
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) {
+      throw new Error('Could not save this update. Run supabase/migrations/007_unit_updates_edit.sql in the Supabase SQL Editor.');
+    }
+    return data as UnitUpdate;
+  },
+
+  async deleteUnitUpdate(updateId: string): Promise<void> {
+    const client = requireClient();
+    const { error } = await client.from('unit_updates').delete().eq('id', updateId);
+    if (error) throw new Error(error.message);
+  },
+
   async getLeaderboard(unitId: string, scope: 'month' | 'all'): Promise<LeaderboardEntry[]> {
     const client = requireClient();
     const { data, error } = await client.rpc('get_unit_leaderboard', {

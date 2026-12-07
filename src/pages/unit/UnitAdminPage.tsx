@@ -1,4 +1,4 @@
-import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
+import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Pencil, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -43,6 +43,8 @@ export function UnitAdminPage() {
   const [tab, setTab] = useState<AdminTab>('overview');
   const [programs, setPrograms] = useState<Program[]>([]);
   const [circulars, setCirculars] = useState<Circular[]>([]);
+  const [unitUpdates, setUnitUpdates] = useState<UnitUpdate[]>([]);
+  const [editingUpdateId, setEditingUpdateId] = useState<string | null>(null);
   const [members, setMembers] = useState<UnitMember[]>([]);
   const [pointsLog, setPointsLog] = useState<PointLogEntry[]>([]);
   const [rewardsError, setRewardsError] = useState<string | null>(null);
@@ -103,9 +105,10 @@ export function UnitAdminPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!unit || !authorized) return;
-    const [progs, circs, mems, logs, rItems, rReds] = await Promise.all([
+    const [progs, circs, upds, mems, logs, rItems, rReds] = await Promise.all([
       api.getProgramsForUnit(unit.id),
       api.getCircularsForUnit(unit.id),
+      api.getUpdatesForUnit(unit.id),
       api.getUnitMembersAdmin(unit.id),
       api.getUnitPointsLogAdmin(unit.id),
       api.getRewardItems(unit.id).catch((err: unknown) => err as Error),
@@ -113,6 +116,7 @@ export function UnitAdminPage() {
     ]);
     setPrograms(progs);
     setCirculars(circs);
+    setUnitUpdates(upds);
     setMembers(mems);
     setPointsLog(logs);
     // Rewards load separately so the rest of the admin panel works before migration 006 is applied.
@@ -360,10 +364,47 @@ export function UnitAdminPage() {
   const handleCreateUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.createUnitUpdate(unit.id, { title: uTitle, body: uBody, update_type: uType });
-      setUTitle('');
-      setUBody('');
-      showToast('Posted to unit feed.');
+      if (editingUpdateId) {
+        await api.updateUnitUpdate(editingUpdateId, { title: uTitle, body: uBody, update_type: uType });
+      } else {
+        await api.createUnitUpdate(unit.id, { title: uTitle, body: uBody, update_type: uType });
+      }
+      const wasEditing = Boolean(editingUpdateId);
+      resetUpdateForm();
+      await loadAdminData();
+      showToast(wasEditing ? 'Update saved.' : 'Posted to unit feed.');
+    } catch (err) {
+      showError(err);
+    }
+  };
+
+  const resetUpdateForm = () => {
+    setEditingUpdateId(null);
+    setUTitle('');
+    setUBody('');
+    setUType('update');
+  };
+
+  const handleEditUpdate = (item: UnitUpdate) => {
+    setEditingUpdateId(item.id);
+    setUTitle(item.title);
+    setUBody(item.body);
+    setUType(item.update_type);
+    document.getElementById('upd-title')?.focus();
+  };
+
+  const handleDeleteUpdate = async (item: UnitUpdate) => {
+    const ok = await confirm({
+      title: 'Delete this update?',
+      message: `The update "${item.title}" will be removed from the unit feed. This cannot be undone.`,
+      confirmLabel: 'Delete update',
+    });
+    if (!ok) return;
+    try {
+      await api.deleteUnitUpdate(item.id);
+      if (editingUpdateId === item.id) resetUpdateForm();
+      await loadAdminData();
+      showToast('Update deleted.');
     } catch (err) {
       showError(err);
     }
@@ -603,7 +644,7 @@ export function UnitAdminPage() {
             </dl>
 
             <form onSubmit={handleCreateUpdate} className={ui.panel}>
-              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Megaphone} />Post Unit Update or Shoutout</h3>
+              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Megaphone} />{editingUpdateId ? 'Edit Unit Update' : 'Post Unit Update or Shoutout'}</h3>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="upd-title" className={ui.label}>
@@ -650,10 +691,62 @@ export function UnitAdminPage() {
                   className={ui.textarea}
                 />
               </div>
-              <button type="submit" className={`${ui.btnPrimary} mt-4 text-xs`}>
-                Post to Unit Feed
-              </button>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="submit" className={`${ui.btnPrimary} text-xs`}>
+                  {editingUpdateId ? 'Save Changes' : 'Post to Unit Feed'}
+                </button>
+                {editingUpdateId && (
+                  <button type="button" onClick={resetUpdateForm} className={`${ui.btnSecondary} text-xs`}>
+                    Cancel Edit
+                  </button>
+                )}
+              </div>
             </form>
+
+            <section className={ui.panel}>
+              <h3 className="text-lg font-bold text-ssf-ink">Posted Updates ({unitUpdates.length})</h3>
+              {unitUpdates.length === 0 ? (
+                <p className="mt-2 text-sm text-ssf-muted">Nothing posted yet.</p>
+              ) : (
+                <div className="mt-3 space-y-2.5">
+                  {unitUpdates.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-ssf-border bg-white px-4 py-3"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
+                          {item.update_type}
+                        </span>
+                        <h4 className="mt-0.5 break-words font-bold text-ssf-ink">{item.title}</h4>
+                        <p className="mt-1 break-words text-xs leading-relaxed text-ssf-muted">{item.body}</p>
+                        <p className="mt-1 text-[11px] text-ssf-muted">{formatDate(item.created_at)}</p>
+                      </div>
+                      <div className="flex shrink-0 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleEditUpdate(item)}
+                          className={`${ui.btnSecondary} text-xs`}
+                          aria-label={`Edit ${item.title}`}
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteUpdate(item)}
+                          className={ui.btnDanger}
+                          aria-label={`Delete ${item.title}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
         )}
 
