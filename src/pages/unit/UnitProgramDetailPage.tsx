@@ -1,6 +1,6 @@
 import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ProgramDetailSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { ErrorNotice } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
@@ -20,16 +20,18 @@ export function UnitProgramDetailPage() {
   const { slug, id } = useParams();
   const { user, getMembershipForUnit } = useAuth();
   const navigate = useNavigate();
-  const { unit, loading: unitLoading } = useUnit(slug);
+  const { unit, loading: unitLoading, error: unitError, reload: reloadUnit } = useUnit(slug);
+  const [searchParams] = useSearchParams();
 
   const [program, setProgram] = useState<Program | null>(null);
   const [attendees, setAttendees] = useState<ProgramAttendeePublic[]>([]);
   const [submission, setSubmission] = useState<CheckInSubmission | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [rsvpLoading, setRsvpLoading] = useState(false);
   const [rsvpError, setRsvpError] = useState<string | null>(null);
 
-  const [checkInCode, setCheckInCode] = useState('');
+  const [checkInCode, setCheckInCode] = useState(() => (searchParams.get('code') ?? '').trim());
   const [checkInMsg, setCheckInMsg] = useState<string | null>(null);
   const [checkInErr, setCheckInErr] = useState<string | null>(null);
   const [checkingIn, setCheckingIn] = useState(false);
@@ -40,6 +42,7 @@ export function UnitProgramDetailPage() {
       return;
     }
     setLoading(true);
+    setLoadError(null);
     try {
       const prog = await api.getProgramById(id, unit.id);
       if (!prog || prog.unit_id !== unit.id) {
@@ -55,6 +58,8 @@ export function UnitProgramDetailPage() {
       setProgram(prog);
       setAttendees(list);
       setSubmission(sub);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to load this program.');
     } finally {
       setLoading(false);
     }
@@ -117,6 +122,22 @@ export function UnitProgramDetailPage() {
         <ProgramDetailSkeleton />
       </UnitShell>
     );
+  }
+  if (unitError || loadError) {
+    const retry = () => {
+      if (unitError) void reloadUnit();
+      else void loadData();
+    };
+    if (!program || program.id !== id) {
+      return (
+        <div className="mx-auto max-w-xl px-4 py-12">
+          <ErrorNotice message={(unitError || loadError) as string} onRetry={retry} />
+          <Link to={unit ? `/u/${unit.slug}/programs` : '/'} className="mt-4 inline-block text-sm font-semibold text-ssf-green">
+            {unit ? 'Back to programs' : 'Back to all units'}
+          </Link>
+        </div>
+      );
+    }
   }
   if (!unit || !program || program.unit_id !== unit.id) {
     return (

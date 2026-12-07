@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
 import { SectionHero } from '../../components/PageHeader';
 import { SectionHeroSkeleton, MemberCardsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
-import { EmptyState } from '../../components/StateViews';
+import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -12,17 +12,31 @@ import type { PublicUnitMember } from '../../types';
 
 export function UnitMembersPage() {
   const { slug } = useParams();
-  const { unit, loading } = useUnit(slug);
+  const { unit, loading, error, reload } = useUnit(slug);
   const [members, setMembers] = useState<PublicUnitMember[]>([]);
+  const [dataError, setDataError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   useEffect(() => {
     if (!unit) return;
+    let cancelled = false;
     api.getPublicUnitMembers(unit.id).then((list) => {
+      if (cancelled) return;
       setMembers(list);
-    }).finally(() => setLoadedFor(unit.id));
-  }, [unit]);
+      setDataError(null);
+      setLoadedFor(unit.id);
+    }).catch((err) => {
+      if (!cancelled) setDataError(err instanceof Error ? err.message : 'Failed to load members');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [unit, attempt]);
 
+  if (error || (!loading && !unit)) {
+    return <UnitLoadError message={error || 'Unit not found.'} onRetry={() => void reload()} />;
+  }
   if (loading || !unit) {
     return (
       <UnitShellSkeleton>
@@ -47,7 +61,17 @@ export function UnitMembersPage() {
         }
       />
 
-      {!ready ? (
+{dataError ? (
+        <div className="mt-6">
+          <ErrorNotice
+            message={dataError}
+            onRetry={() => {
+              setDataError(null);
+              setAttempt((n) => n + 1);
+            }}
+          />
+        </div>
+      ) : !ready ? (
         <MemberCardsSkeleton />
       ) : members.length === 0 ? (
         <div className="mt-6">

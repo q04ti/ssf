@@ -2,6 +2,7 @@ import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin } fr
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CalendarSkeleton, ProgramRowsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
+import { ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -11,8 +12,10 @@ import type { Program } from '../../types';
 
 export function UnitCalendarPage() {
   const { slug } = useParams();
-  const { unit, loading } = useUnit(slug);
+  const { unit, loading, error, reload } = useUnit(slug);
   const [programs, setPrograms] = useState<Program[]>([]);
+  const [dataError, setDataError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [cursor, setCursor] = useState(() => {
     const now = new Date();
@@ -25,7 +28,9 @@ export function UnitCalendarPage() {
 
   useEffect(() => {
     if (!unit) return;
+    let cancelled = false;
     api.getProgramsForUnit(unit.id).then((list) => {
+      if (cancelled) return;
       setPrograms(list);
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -33,8 +38,15 @@ export function UnitCalendarPage() {
       if (next) {
         setSelectedDate(next.date);
       }
-    }).finally(() => setLoadedFor(unit.id));
-  }, [unit]);
+      setDataError(null);
+      setLoadedFor(unit.id);
+    }).catch((err) => {
+      if (!cancelled) setDataError(err instanceof Error ? err.message : 'Failed to load programs');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [unit, attempt]);
 
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
@@ -54,6 +66,9 @@ export function UnitCalendarPage() {
 
   const selectedPrograms = programsByDate.get(selectedDate) || [];
 
+  if (error || (!loading && !unit)) {
+    return <UnitLoadError message={error || 'Unit not found.'} onRetry={() => void reload()} />;
+  }
   if (loading || !unit) {
     return (
       <UnitShellSkeleton>
@@ -141,7 +156,17 @@ export function UnitCalendarPage() {
               Programs on {formatDate(selectedDate)}
             </h3>
           </div>
-          {!ready ? (
+{dataError ? (
+        <div>
+          <ErrorNotice
+            message={dataError}
+            onRetry={() => {
+              setDataError(null);
+              setAttempt((n) => n + 1);
+            }}
+          />
+        </div>
+      ) : !ready ? (
             <ProgramRowsSkeleton count={2} />
           ) : selectedPrograms.length === 0 ? (
             <p className="rounded-xl bg-white px-4 py-4 text-sm text-ssf-ink/80">No programs scheduled on this date.</p>
@@ -151,7 +176,7 @@ export function UnitCalendarPage() {
                 <Link
                   key={p.id}
                   to={`/u/${unit.slug}/programs/${p.id}`}
-                  className={`${ui.row} block transition hover:bg-white hover:`}
+                  className={`${ui.row} block transition hover:bg-white`}
                 >
                   <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                     {p.category}

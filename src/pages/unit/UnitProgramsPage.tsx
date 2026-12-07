@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { SectionHero } from '../../components/PageHeader';
 import { ui } from '../../lib/ui';
 import { ProgramCardsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
-import { EmptyState } from '../../components/StateViews';
+import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -13,18 +13,32 @@ import type { Program } from '../../types';
 
 export function UnitProgramsPage() {
   const { slug } = useParams();
-  const { unit, loading } = useUnit(slug);
+  const { unit, loading, error, reload } = useUnit(slug);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [dataError, setDataError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useState<'upcoming' | 'past' | 'all'>('upcoming');
 
   useEffect(() => {
     if (!unit) return;
+    let cancelled = false;
     api.getProgramsForUnit(unit.id).then((list) => {
+      if (cancelled) return;
       setPrograms(list);
-    }).finally(() => setLoadedFor(unit.id));
-  }, [unit]);
+      setDataError(null);
+      setLoadedFor(unit.id);
+    }).catch((err) => {
+      if (!cancelled) setDataError(err instanceof Error ? err.message : 'Failed to load programs');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [unit, attempt]);
 
+  if (error || (!loading && !unit)) {
+    return <UnitLoadError message={error || 'Unit not found.'} onRetry={() => void reload()} />;
+  }
   if (loading || !unit) {
     return (
       <UnitShellSkeleton>
@@ -65,7 +79,17 @@ export function UnitProgramsPage() {
         }
       />
 
-      {!ready ? (
+      {dataError ? (
+        <div className="mt-6">
+          <ErrorNotice
+            message={dataError}
+            onRetry={() => {
+              setDataError(null);
+              setAttempt((n) => n + 1);
+            }}
+          />
+        </div>
+      ) : !ready ? (
         <ProgramCardsSkeleton />
       ) : visible.length === 0 ? (
         <div className="mt-6">

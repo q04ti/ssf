@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
 import { AdminPanelSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
-import { EmptyState } from '../../components/StateViews';
+import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { SectionHero } from '../../components/PageHeader';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
@@ -42,6 +42,7 @@ export function UnitAdminPage() {
   const [adminLoadedFor, setAdminLoadedFor] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
+  const [adminError, setAdminError] = useState<string | null>(null);
 
   const [activeProgram, setActiveProgram] = useState<Program | null>(null);
   const [attendances, setAttendances] = useState<Attendance[]>([]);
@@ -115,21 +116,34 @@ export function UnitAdminPage() {
 
   useEffect(() => {
     const id = unit?.id;
-    void loadAdminData().finally(() => {
+    let cancelled = false;
+    loadAdminData().then(() => {
+      if (cancelled) return;
+      setAdminError(null);
       if (id) setAdminLoadedFor(id);
+    }).catch((err) => {
+      if (!cancelled) setAdminError(err instanceof Error ? err.message : 'Failed to load admin data');
     });
+    return () => {
+      cancelled = true;
+    };
   }, [loadAdminData, unit?.id]);
 
   const loadAttendancePanel = useCallback(async (prog: Program) => {
-    setActiveProgram(prog);
-    const [atts, code, subs] = await Promise.all([
-      api.getProgramAttendancesAdmin(prog.id),
-      api.getActiveCheckInCodeAdmin(prog.id),
-      api.getCheckInSubmissionsAdmin(prog.id),
-    ]);
-    setAttendances(atts);
-    setCheckInCode(code);
-    setCheckInSubs(subs);
+    try {
+      const [atts, code, subs] = await Promise.all([
+        api.getProgramAttendancesAdmin(prog.id),
+        api.getActiveCheckInCodeAdmin(prog.id),
+        api.getCheckInSubmissionsAdmin(prog.id),
+      ]);
+      setAttendances(atts);
+      setCheckInCode(code);
+      setCheckInSubs(subs);
+      setActiveProgram(prog);
+    } catch (err) {
+      setFeedback(null);
+      setErrMsg(err instanceof Error ? err.message : 'Failed to load attendance details.');
+    }
   }, []);
 
   const approvedMembers = useMemo(() => members.filter((m) => m.status === 'approved'), [members]);
@@ -197,6 +211,10 @@ export function UnitAdminPage() {
 
   const handleSaveProgram = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pEnd <= pStart) {
+      showError(new Error('End time must be after the start time.'));
+      return;
+    }
     try {
       const payload = {
         title: pTitle,
@@ -227,6 +245,7 @@ export function UnitAdminPage() {
   };
 
   const handleDeleteProgram = async (id: string) => {
+    if (!window.confirm('Delete this program? This cannot be undone.')) return;
     try {
       await api.deleteProgram(id);
       if (activeProgram?.id === id) setActiveProgram(null);
@@ -352,7 +371,10 @@ export function UnitAdminPage() {
 
   const adminReady = adminLoadedFor === unit.id;
   const totalRsvps = programs.reduce((acc, p) => acc + (p.rsvp_count ?? 0), 0);
-  const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+  const currentMonthPrefix = (() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  })();
   const programsThisMonth = programs.filter((p) => p.date.startsWith(currentMonthPrefix)).length;
 
   const tabs: Array<{ id: AdminTab; label: string; icon: typeof Users }> = [
@@ -420,7 +442,21 @@ export function UnitAdminPage() {
           </div>
         )}
 
-        {!adminReady && tab !== 'settings' && <AdminPanelSkeleton />}
+        {!adminReady && tab !== 'settings' && (adminError ? (
+          <ErrorNotice
+            message={adminError}
+            onRetry={() => {
+              setAdminError(null);
+              loadAdminData().then(() => {
+                setAdminLoadedFor(unit.id);
+              }).catch((err) => {
+                setAdminError(err instanceof Error ? err.message : 'Failed to load admin data');
+              });
+            }}
+          />
+        ) : (
+          <AdminPanelSkeleton />
+        ))}
 
         {/* OVERVIEW TAB */}
         {adminReady && tab === 'overview' && (
@@ -903,9 +939,14 @@ export function UnitAdminPage() {
                         type="button"
                         aria-label={`Delete ${c.title}`}
                         onClick={async () => {
-                          await api.deleteCircular(c.id);
-                          await loadAdminData();
-                          showToast('Circular deleted.');
+                          if (!window.confirm(`Delete circular "${c.title}"? This cannot be undone.`)) return;
+                          try {
+                            await api.deleteCircular(c.id);
+                            await loadAdminData();
+                            showToast('Circular deleted.');
+                          } catch (err) {
+                            showError(err);
+                          }
                         }}
                         className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ssf-danger hover:bg-ssf-danger-bg"
                       >
@@ -935,9 +976,13 @@ export function UnitAdminPage() {
                         <button
                           type="button"
                           onClick={async () => {
-                            await api.updateMemberStatusOrRole(unit.id, m.id, { status: 'approved' });
-                            await loadAdminData();
-                            showToast(`${m.full_name} approved.`);
+                            try {
+                              await api.updateMemberStatusOrRole(unit.id, m.id, { status: 'approved' });
+                              await loadAdminData();
+                              showToast(`${m.full_name} approved.`);
+                            } catch (err) {
+                              showError(err);
+                            }
                           }}
                           className={`${ui.btnPrimary} text-xs`}
                         >
@@ -947,9 +992,13 @@ export function UnitAdminPage() {
                         <button
                           type="button"
                           onClick={async () => {
-                            await api.updateMemberStatusOrRole(unit.id, m.id, { status: 'rejected' });
-                            await loadAdminData();
-                            showToast('Request rejected.');
+                            try {
+                              await api.updateMemberStatusOrRole(unit.id, m.id, { status: 'rejected' });
+                              await loadAdminData();
+                              showToast('Request rejected.');
+                            } catch (err) {
+                              showError(err);
+                            }
                           }}
                           className={`${ui.btnSecondary} text-xs`}
                         >

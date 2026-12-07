@@ -20,12 +20,14 @@ export function DashboardPage() {
   const [unitUpdates, setUnitUpdates] = useState<UnitUpdate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sectionError, setSectionError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [leavingUnit, setLeavingUnit] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setSectionError(null);
     try {
       const res = await api.getMyDashboardData();
       setData(res);
@@ -36,14 +38,31 @@ export function DashboardPage() {
         null;
 
       if (primaryApproved) {
-        const [progs, circs, upds] = await Promise.all([
+        const [progs, circs, upds] = await Promise.allSettled([
           api.getProgramsForUnit(primaryApproved.id),
           api.getCircularsForUnit(primaryApproved.id),
           api.getUpdatesForUnit(primaryApproved.id),
         ]);
-        setUnitPrograms(progs.filter((p) => !isPastProgram(p)).slice(0, 4));
-        setUnitCirculars(circs.slice(0, 3));
-        setUnitUpdates(upds.slice(0, 3));
+        const failed: string[] = [];
+        if (progs.status === 'fulfilled') {
+          setUnitPrograms(progs.value.filter((p) => !isPastProgram(p)).slice(0, 4));
+        } else {
+          setUnitPrograms([]);
+          failed.push('programs');
+        }
+        if (circs.status === 'fulfilled') {
+          setUnitCirculars(circs.value.slice(0, 3));
+        } else {
+          setUnitCirculars([]);
+          failed.push('circulars');
+        }
+        if (upds.status === 'fulfilled') {
+          setUnitUpdates(upds.value.slice(0, 3));
+        } else {
+          setUnitUpdates([]);
+          failed.push('updates');
+        }
+        if (failed.length > 0) setSectionError(`Could not load unit ${failed.join(', ')}.`);
       } else {
         setUnitPrograms([]);
         setUnitCirculars([]);
@@ -282,6 +301,7 @@ export function DashboardPage() {
 
             {/* Unit Updates, Upcoming Programs & Circulars */}
             <div className="space-y-8 lg:col-span-7">
+              {sectionError && <ErrorNotice message={sectionError} onRetry={() => void loadDashboard()} />}
               <div className={ui.panel}>
                 <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
                   <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">
@@ -302,7 +322,7 @@ export function DashboardPage() {
                       <Link
                         key={p.id}
                         to={`/u/${approvedMembership.unit.slug}/programs/${p.id}`}
-                        className={`${ui.row} flex items-center justify-between gap-3 transition hover:bg-white hover:`}
+                        className={`${ui.row} flex items-center justify-between gap-3 transition hover:bg-white`}
                       >
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-ssf-ink">{p.title}</p>

@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { StripeBand } from '../components/Assets';
 import { SiteLogo } from '../components/SiteLogo';
 import { CertificateSkeleton } from '../components/Skeletons';
+import { ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { ui } from '../lib/ui';
@@ -16,9 +17,13 @@ export function CertificatePage() {
   const [points, setPoints] = useState(0);
   const [level, setLevel] = useState<MemberLevel>('New Member');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     async function load() {
+      setLoading(true);
+      setError(null);
       try {
         const dash = await api.getMyDashboardData();
         const match = dash.memberships.find((m) => (m.unit as Unit).slug === unitSlug);
@@ -27,15 +32,28 @@ export function CertificatePage() {
           setPoints((match as { total_points?: number }).total_points ?? 0);
           setLevel(((match as { level?: MemberLevel }).level as MemberLevel) || 'New Member');
         }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load your certificate.');
       } finally {
         setLoading(false);
       }
     }
     void load();
-  }, [unitSlug]);
+  }, [unitSlug, attempt]);
 
   if (loading) {
     return <CertificateSkeleton />;
+  }
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-12">
+        <ErrorNotice message={error} onRetry={() => setAttempt((n) => n + 1)} />
+        <Link to="/dashboard" className="mt-4 inline-block text-sm font-semibold text-ssf-green hover:underline">
+          Back to Dashboard
+        </Link>
+      </main>
+    );
   }
 
   if (!unit || (level !== 'Silver' && level !== 'Gold')) {

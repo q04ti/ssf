@@ -1,5 +1,6 @@
 import { Inbox, WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ui } from '../lib/ui';
 import { IconTile } from './Assets';
 
@@ -74,5 +75,16 @@ export function EmptyState({
       <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-ssf-muted">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
+  );
+}
+
+export function UnitLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <main className="mx-auto max-w-xl px-4 py-12">
+      <ErrorNotice message={message} onRetry={onRetry} />
+      <Link to="/" className="mt-4 inline-block text-sm font-semibold text-ssf-green hover:underline">
+        Back to all units
+      </Link>
+    </main>
   );
 }

@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
 import { SectionHero } from '../../components/PageHeader';
 import { LeaderboardSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
-import { EmptyState } from '../../components/StateViews';
+import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -12,18 +12,32 @@ import type { LeaderboardEntry } from '../../types';
 
 export function UnitLeaderboardPage() {
   const { slug } = useParams();
-  const { unit, loading } = useUnit(slug);
+  const { unit, loading, error, reload } = useUnit(slug);
   const [scope, setScope] = useState<'month' | 'all'>('month');
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+  const [dataError, setDataError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!unit) return;
+    let cancelled = false;
     api.getLeaderboard(unit.id, scope).then((list) => {
+      if (cancelled) return;
       setEntries(list);
-    }).finally(() => setLoadedKey(`${unit.id}:${scope}`));
-  }, [unit, scope]);
+      setDataError(null);
+      setLoadedKey(`${unit.id}:${scope}`);
+    }).catch((err) => {
+      if (!cancelled) setDataError(err instanceof Error ? err.message : 'Failed to load leaderboard');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [unit, scope, attempt]);
 
+  if (error || (!loading && !unit)) {
+    return <UnitLoadError message={error || 'Unit not found.'} onRetry={() => void reload()} />;
+  }
   if (loading || !unit) {
     return (
       <UnitShellSkeleton>
@@ -64,7 +78,17 @@ export function UnitLeaderboardPage() {
         }
       />
 
-      {!ready ? (
+{dataError ? (
+        <div className="mt-6">
+          <ErrorNotice
+            message={dataError}
+            onRetry={() => {
+              setDataError(null);
+              setAttempt((n) => n + 1);
+            }}
+          />
+        </div>
+      ) : !ready ? (
         <LeaderboardSkeleton />
       ) : entries.length === 0 ? (
         <div className="mt-6">

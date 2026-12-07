@@ -15,6 +15,7 @@ export function PlatformAdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({});
+  const [actionError, setActionError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   const loadUnits = useCallback(async () => {
@@ -36,9 +37,15 @@ export function PlatformAdminPage() {
 
   const handleStatusChange = async (unitId: string, status: UnitStatus) => {
     const reason = status === 'rejected' ? rejectReasons[unitId] || 'Please provide valid unit details.' : null;
-    await api.updateUnitStatusPlatformAdmin(unitId, status, reason);
-    setMessage(`Unit status updated to ${status}.`);
-    await loadUnits();
+    try {
+      await api.updateUnitStatusPlatformAdmin(unitId, status, reason);
+      setActionError(null);
+      setMessage(`Unit status updated to ${status}.`);
+      await loadUnits();
+    } catch (err) {
+      setMessage(null);
+      setActionError(err instanceof Error ? err.message : 'Unable to update unit status.');
+    }
   };
 
   const pendingUnits = units.filter((u) => u.status === 'pending');
@@ -54,6 +61,8 @@ export function PlatformAdminPage() {
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
 
       {error && <ErrorNotice message={error} onRetry={() => void loadUnits()} />}
+
+      {actionError && <ErrorNotice message={actionError} />}
 
       {message && (
         <div role="status" className="rounded-2xl bg-ssf-green-tint px-4 py-3 text-sm font-medium text-ssf-green">

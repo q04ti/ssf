@@ -278,6 +278,10 @@ export function HomePage() {
 
           {loading ? (
             <UnitCardsSkeleton count={4} />
+          ) : loadError ? (
+            <div className="mt-6">
+              <ErrorNotice message={loadError} onRetry={() => void loadHome()} />
+            </div>
           ) : units.length === 0 ? (
             <div className="mt-6">
               <EmptyState
