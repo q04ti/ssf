@@ -291,6 +291,19 @@ export const api = {
     await supabase.auth.signOut();
   },
 
+  // Trending ranking (migration 012). Returns [] when the RPC is missing or fails,
+  // so callers silently keep the default order.
+  async getTrendingUnits(): Promise<Array<{ unit_id: string; programs_30d: number; points_30d: number }>> {
+    if (!isSupabaseConfigured || !supabase) return [];
+    try {
+      const { data, error } = await supabase.rpc('get_trending_unit_ids');
+      if (error || !Array.isArray(data)) return [];
+      return data as Array<{ unit_id: string; programs_30d: number; points_30d: number }>;
+    } catch {
+      return [];
+    }
+  },
+
   async getPublicUnits(): Promise<UnitSummary[]> {
     const client = requireClient();
     const { data, error } = await client.rpc('get_public_units_summary');

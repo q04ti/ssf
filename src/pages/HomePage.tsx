@@ -16,6 +16,7 @@ const TRENDING_LIMIT = 10;
 export function HomePage() {
   const { user, hasUnit, activeUnit } = useAuth();
   const [units, setUnits] = useState<UnitSummary[]>([]);
+  const [trending, setTrending] = useState<Map<string, { rank: number; programs_30d: number; points_30d: number }>>(new Map());
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -28,6 +29,8 @@ export function HomePage() {
     try {
       const list = await api.getPublicUnits();
       setUnits(list);
+      const ranked = await api.getTrendingUnits();
+      setTrending(new Map(ranked.map((r, i) => [r.unit_id, { rank: i, programs_30d: r.programs_30d, points_30d: r.points_30d }])));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Unable to load units right now.');
     } finally {
@@ -73,12 +76,21 @@ export function HomePage() {
 
   // Units arrive ranked by activity (most active first). Show the top 10 by
   // default; any search or filter looks through every unit.
+  // When the 30-day trending RPC is available it decides the order; otherwise the
+  // existing order is kept.
+  const rankedUnits = useMemo(() => {
+    if (trending.size === 0) return units;
+    return [...units].sort(
+      (a, b) => (trending.get(a.id)?.rank ?? Infinity) - (trending.get(b.id)?.rank ?? Infinity)
+    );
+  }, [units, trending]);
+
   const shownUnits = useMemo(
-    () => (isFiltering ? filteredUnits : units.slice(0, TRENDING_LIMIT)),
-    [isFiltering, filteredUnits, units]
+    () => (isFiltering ? filteredUnits : rankedUnits.slice(0, TRENDING_LIMIT)),
+    [isFiltering, filteredUnits, rankedUnits]
   );
 
-  const topUnits = useMemo(() => units.slice(0, 3), [units]);
+  const topUnits = useMemo(() => rankedUnits.slice(0, 3), [rankedUnits]);
 
   return (
     <main className="pb-20">
@@ -215,7 +227,9 @@ export function HomePage() {
                               <span className="block text-xs font-medium text-ssf-muted">{unit.district}</span>
                             </span>
                             <span className="shrink-0 text-xs font-semibold tabular-nums text-ssf-green">
-                              {unit.activity_score} pts this month
+                              {trending.has(unit.id)
+                                ? `${trending.get(unit.id)!.programs_30d} programs · ${trending.get(unit.id)!.points_30d} pts (30d)`
+                                : `${unit.activity_score} pts this month`}
                             </span>
                           </Link>
                         </li>
@@ -264,7 +278,7 @@ export function HomePage() {
               <p className="mt-1 text-[15px] text-ssf-muted">
                 {isFiltering
                   ? "Filter by district or division to open a unit's page."
-                  : 'Top 10 most active units first. Search to find any unit by name, district or division.'}
+                  : 'Top 10 most active units (last 30 days) first. Search to find any unit by name, district or division.'}
               </p>
             </div>
             <span className="text-xs font-semibold tabular-nums text-ssf-muted">
