@@ -1,5 +1,6 @@
 import { computeCheckInExpiry, isReservedSlug } from './levels';
 import { isSupabaseConfigured, supabase } from './supabase';
+import { deleteStoredImage } from './uploads';
 import type {
   Attendance,
   Badge,
@@ -60,6 +61,16 @@ export interface MyDashboardData {
     program?: Program;
     unit?: Unit;
   }>;
+}
+
+/** Current image_url of a row, or null when unknown. Used to clean up the old B2 object after a change. */
+async function readImageUrl(
+  client: ReturnType<typeof requireClient>,
+  table: 'unit_updates' | 'reward_items',
+  id: string
+): Promise<string | null> {
+  const { data } = await client.from(table).select('image_url').eq('id', id).maybeSingle();
+  return (data as { image_url?: string | null } | null)?.image_url ?? null;
 }
 
 function requireClient() {
@@ -562,8 +573,10 @@ export const api = {
 
   async deleteProgram(programId: string): Promise<void> {
     const client = requireClient();
+    const { data: old } = await client.from('programs').select('image_url').eq('id', programId).maybeSingle();
     const { error } = await client.from('programs').delete().eq('id', programId);
     if (error) throw new Error(error.message);
+    await deleteStoredImage((old as { image_url?: string | null } | null)?.image_url);
   },
 
   async getCircularsForUnit(unitId: string): Promise<Circular[]> {
@@ -630,6 +643,8 @@ export const api = {
   ): Promise<UnitUpdate> {
     const client = requireClient();
     // image_url: undefined leaves the image alone, null removes it, a string replaces it.
+    const oldImage =
+      input.image_url !== undefined ? await readImageUrl(client, 'unit_updates', updateId) : null;
     const { data, error } = await client
       .from('unit_updates')
       .update({
@@ -645,13 +660,16 @@ export const api = {
     if (!data) {
       throw new Error('Could not save this update. Run supabase/migrations/007_unit_updates_edit.sql in the Supabase SQL Editor.');
     }
+    if (input.image_url !== undefined && oldImage !== input.image_url) await deleteStoredImage(oldImage);
     return data as UnitUpdate;
   },
 
   async deleteUnitUpdate(updateId: string): Promise<void> {
     const client = requireClient();
+    const oldImage = await readImageUrl(client, 'unit_updates', updateId);
     const { error } = await client.from('unit_updates').delete().eq('id', updateId);
     if (error) throw new Error(error.message);
+    await deleteStoredImage(oldImage);
   },
 
   async getLeaderboard(unitId: string, scope: 'month' | 'all'): Promise<LeaderboardEntry[]> {
@@ -1017,6 +1035,7 @@ export const api = {
   async updateRewardItem(unitId: string, itemId: string, input: RewardItemUpdateInput): Promise<void> {
     const client = requireClient();
     validateRewardInput(input);
+    const oldImage = input.image_url !== undefined ? await readImageUrl(client, 'reward_items', itemId) : null;
     const { error } = await client
       .from('reward_items')
       .update({
@@ -1030,6 +1049,7 @@ export const api = {
       .eq('id', itemId)
       .eq('unit_id', unitId);
     if (error) throw new Error(imageColumnMessage(error.message));
+    if (input.image_url !== undefined && oldImage !== input.image_url) await deleteStoredImage(oldImage);
   },
 
   async setRewardItemActive(unitId: string, itemId: string, isActive: boolean): Promise<void> {
@@ -1044,8 +1064,10 @@ export const api = {
 
   async deleteRewardItem(unitId: string, itemId: string): Promise<void> {
     const client = requireClient();
+    const oldImage = await readImageUrl(client, 'reward_items', itemId);
     const { error } = await client.from('reward_items').delete().eq('id', itemId).eq('unit_id', unitId);
     if (error) throw new Error(error.message);
+    await deleteStoredImage(oldImage);
   },
 
   async getMyRewardBalance(unitId: string): Promise<RewardBalance> {

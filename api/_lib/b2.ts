@@ -42,7 +42,7 @@ export function buildKey(unitId: string, kind: ImageKind, ext: string): string {
   return `units/${unitId.toLowerCase()}/${kind}/${crypto.randomUUID()}.${ext}`;
 }
 
-function encodeKey(key: string): string {
+export function encodeKey(key: string): string {
   return key.split('/').map(encodeURIComponent).join('/');
 }
 

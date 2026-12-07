@@ -72,3 +72,30 @@ export async function uploadUnitImage(file: File, unitId: string, kind: 'updates
   }
   return info.imageUrl;
 }
+
+const STORED_KEY_RE = /^units\/[0-9a-f-]{36}\/(updates|rewards)\/[0-9a-f-]{36}\.(jpg|png|webp)$/i;
+
+/**
+ * Best-effort: deletes the B2 object behind a stored `/api/image?key=...` URL.
+ * Never throws. A failure only leaves an unreferenced file in the bucket.
+ */
+export async function deleteStoredImage(imageUrl: string | null | undefined): Promise<void> {
+  if (!imageUrl) return;
+  try {
+    const match = /^\/api\/image\?key=([^&#]+)/.exec(imageUrl);
+    if (!match) return;
+    const key = decodeURIComponent(match[1]);
+    if (!STORED_KEY_RE.test(key)) return;
+    const { data } = (await supabase?.auth.getSession()) ?? { data: { session: null } };
+    const token = data.session?.access_token;
+    if (!token) return;
+    const res = await fetch('/api/delete-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ key }),
+    });
+    if (!res.ok) console.warn('Could not delete the old image file.', res.status);
+  } catch {
+    console.warn('Could not delete the old image file.');
+  }
+}
