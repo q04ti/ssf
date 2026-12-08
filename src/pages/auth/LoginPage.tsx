@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
+import { GoogleButton } from '../../components/GoogleButton';
 import { AuthShell } from '../../components/AuthShell';
 
 export function LoginPage() {
@@ -73,7 +74,9 @@ export function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <GoogleButton next={next} />
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
             <label htmlFor="login-email" className={ui.label}>
               Email

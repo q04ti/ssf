@@ -196,9 +196,21 @@ export const api = {
       .from('profiles')
       .select('*')
       .eq('id', userData.user.id)
+      .maybeSingle();
+    if (error) return null;
+    if (data) return { ...data, email: userData.user.email };
+
+    // Profile row is missing (e.g. OAuth user whose trigger did not run); rebuild it.
+    const meta = (userData.user.user_metadata || {}) as { full_name?: string; name?: string; phone?: string };
+    const fullName =
+      meta.full_name?.trim() || meta.name?.trim() || (userData.user.email || '').split('@')[0] || 'Member';
+    const { data: created, error: cErr } = await supabase
+      .from('profiles')
+      .insert({ id: userData.user.id, full_name: fullName, phone: meta.phone?.trim() || null })
+      .select()
       .single();
-    if (error || !data) return null;
-    return { ...data, email: userData.user.email };
+    if (cErr || !created) return null;
+    return { ...created, email: userData.user.email };
   },
 
   async signIn(email: string, password: string): Promise<Profile> {
@@ -223,6 +235,16 @@ export const api = {
       .single();
     if (cErr) throw new Error(cErr.message);
     return { ...created, email: data.user.email };
+  },
+
+  async signInWithGoogle(next?: string): Promise<void> {
+    const client = requireClient();
+    const path = next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+    const { error } = await client.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}${path}` },
+    });
+    if (error) throw new Error(error.message);
   },
 
   async signUp(

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
+import { GoogleButton } from '../../components/GoogleButton';
 import { AuthShell } from '../../components/AuthShell';
 
 export function SignupPage() {
@@ -74,6 +75,8 @@ export function SignupPage() {
             {error}
           </div>
         )}
+
+        {!confirmationSent && <GoogleButton />}
 
         {confirmationSent ? (
           <div role="status" className="mt-6 rounded-xl border border-ssf-border bg-ssf-subtle p-5">
