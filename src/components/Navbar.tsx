@@ -88,7 +88,7 @@ export function Navbar() {
   return (
     <header className={`no-print sticky top-0 z-40 transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${
         hidden && !open ? '-translate-y-full' : 'translate-y-0'
-      } ${open ? 'bg-ssf-card' : scrolled ? 'bg-gradient-to-b from-white/85 to-white/0' : ''}`}
+      } ${open ? 'bg-ssf-card' : scrolled ? 'bg-white/90 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-gradient-to-b after:from-white/90 after:to-white/0' : ''}`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to={brandHref} className="flex items-center gap-3 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" aria-label="SSF Unit Hub home">
