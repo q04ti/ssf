@@ -1,5 +1,5 @@
-import { ClampedText } from '../../components/ClampedText';
-import { Paperclip, Search } from 'lucide-react';
+import { CollapsibleRow } from '../../components/CollapsibleRow';
+import { FileText, Paperclip, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { SectionHero } from '../../components/PageHeader';
@@ -8,7 +8,7 @@ import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateVi
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
-import { formatDate } from '../../lib/format';
+import { formatDate, formatDateShort } from '../../lib/format';
 import { ui } from '../../lib/ui';
 import type { Circular } from '../../types';
 
@@ -151,32 +151,32 @@ export function UnitCircularsPage() {
           />
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid gap-2.5">
           {filtered.map((c) => (
-            <article key={c.id} className={`${ui.panel} border-l-2 border-ssf-blue`}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full bg-ssf-subtle px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ssf-blue">
-                  {c.category}
-                </span>
-                <span className="text-xs font-medium text-ssf-muted">{formatDate(c.published_at)}</span>
-              </div>
-              <h3 className="mt-2 break-words text-lg font-bold text-ssf-ink">{c.title}</h3>
-              <ClampedText
-                text={c.body}
-                className="mt-2 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted"
-              />
+            <CollapsibleRow
+              key={c.id}
+              label={c.category}
+              icon={FileText}
+              title={c.title}
+              date={formatDateShort(c.published_at)}
+              accentClassName="border-ssf-blue"
+            >
+              <p className="text-xs font-medium text-ssf-muted">Published {formatDate(c.published_at)}</p>
+              <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
+                {c.body}
+              </p>
               {c.attachment_url && (
                 <a
                   href={c.attachment_url}
                   target="_blank"
                   rel="noreferrer"
-                  className={`${ui.btnSecondary} mt-4 text-xs`}
+                  className={`${ui.btnSecondary} mt-3 text-xs`}
                 >
                   <Paperclip className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                   View Attachment
                 </a>
               )}
-            </article>
+            </CollapsibleRow>
           ))}
         </div>
       )}

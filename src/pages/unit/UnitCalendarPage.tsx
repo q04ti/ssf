@@ -1,6 +1,8 @@
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { CollapsibleRow } from '../../components/CollapsibleRow';
+import { DayPill } from '../../components/DayPill';
 import { CalendarSkeleton, ProgramRowsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
@@ -155,6 +157,7 @@ export function UnitCalendarPage() {
             <h3 className="text-lg font-bold text-ssf-ink">
               Programs on {formatDate(selectedDate)}
             </h3>
+            <DayPill date={selectedDate} />
           </div>
           {dataError ? (
             <div>
@@ -183,18 +186,16 @@ export function UnitCalendarPage() {
               }
             />
           ) : (
-            <div className={ui.dividerList}>
+            <div className="grid gap-2.5">
               {selectedPrograms.map((p) => (
-                <Link
+                <CollapsibleRow
                   key={p.id}
-                  to={`/u/${unit.slug}/programs/${p.id}`}
-                  className={`${ui.row} block transition hover:bg-white`}
+                  label={p.category}
+                  icon={CalendarIcon}
+                  title={p.title}
+                  meta={`${formatTime(p.start_time)} to ${formatTime(p.end_time)} at ${p.venue}`}
                 >
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
-                    {p.category}
-                  </span>
-                  <h4 className="mt-1 break-words text-base font-bold text-ssf-ink">{p.title}</h4>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-ssf-muted">
+                  <p className="flex items-center gap-1.5 text-xs text-ssf-muted">
                     <Clock className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                     {formatTime(p.start_time)} to {formatTime(p.end_time)}
                   </p>
@@ -202,7 +203,18 @@ export function UnitCalendarPage() {
                     <MapPin className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                     {p.venue}
                   </p>
-                </Link>
+                  {p.description && (
+                    <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
+                      {p.description}
+                    </p>
+                  )}
+                  <Link
+                    to={`/u/${unit.slug}/programs/${p.id}`}
+                    className="mt-2 inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
+                  >
+                    View details
+                  </Link>
+                </CollapsibleRow>
               ))}
             </div>
           )}

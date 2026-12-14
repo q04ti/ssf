@@ -11,13 +11,15 @@ import {
   UnitShellSkeleton,
 } from '../../components/Skeletons';
 import { ClampedText } from '../../components/ClampedText';
+import { CollapsibleRow } from '../../components/CollapsibleRow';
+import { DayPill, YouTag } from '../../components/DayPill';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
-import { formatDate, formatDateTime } from '../../lib/format';
+import { formatDate, formatDateShort, formatDateTime, formatTime } from '../../lib/format';
 import { isPastProgram } from '../../lib/levels';
 import { ui } from '../../lib/ui';
 import type { Circular, LeaderboardEntry, Program, RewardItem, UnitUpdate } from '../../types';
@@ -33,6 +35,10 @@ interface FeedItem {
   imageUrl?: string | null;
   href?: string;
   pinned?: boolean;
+  /** Short date and optional time/venue line for the collapsed row. */
+  shortDate: string;
+  programDate?: string;
+  meta?: string;
 }
 
 export function UnitHomePage() {
@@ -160,6 +166,9 @@ export function UnitHomePage() {
         tag: isPastProgram(p) ? 'Past Program' : p.category,
         imageUrl: p.photos[0] || null,
         href: `/u/${unit.slug}/programs/${p.id}`,
+        shortDate: formatDateShort(p.date),
+        programDate: p.date,
+        meta: `${formatTime(p.start_time)} at ${p.venue}`,
       });
     }
     for (const c of circulars) {
@@ -172,6 +181,7 @@ export function UnitHomePage() {
         body: c.body,
         tag: c.category,
         href: `/u/${unit.slug}/circulars`,
+        shortDate: formatDateShort(c.published_at),
       });
     }
     for (const u of updates) {
@@ -185,6 +195,7 @@ export function UnitHomePage() {
         tag: u.update_type === 'shoutout' ? 'Shoutout' : u.update_type,
         imageUrl: u.image_url,
         pinned: !!u.pinned_at,
+        shortDate: formatDateShort(u.created_at),
       });
     }
     return items.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
@@ -193,6 +204,38 @@ export function UnitHomePage() {
   // At most one update is pinned per unit (enforced in the database). It leaves the normal feed while pinned.
   const pinnedItem = useMemo(() => feedItems.find((i) => i.pinned) ?? null, [feedItems]);
   const regularItems = useMemo(() => feedItems.filter((i) => !i.pinned), [feedItems]);
+
+  const renderCompactItem = (item: FeedItem) => {
+    const Icon = item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
+    return (
+      <CollapsibleRow
+        key={item.id}
+        label={item.tag}
+        icon={Icon}
+        title={item.title}
+        date={item.shortDate}
+        datePill={item.programDate ? <DayPill date={item.programDate} /> : undefined}
+        meta={item.meta}
+      >
+        {item.imageUrl && (
+          <FadeImage
+            src={item.imageUrl}
+            alt={item.title}
+            frameClassName="mb-3 aspect-[16/9] rounded-xl border border-ssf-border bg-ssf-subtle"
+          />
+        )}
+        <p className="text-xs text-ssf-muted">{item.subtitle}</p>
+        <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
+          {item.body}
+        </p>
+        {item.href && (
+          <Link to={item.href} className="mt-2 inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
+            View details
+          </Link>
+        )}
+      </CollapsibleRow>
+    );
+  };
 
   const renderFeedItem = (item: FeedItem, pinned = false) => {
     const Icon = pinned ? Pin : item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
@@ -324,6 +367,7 @@ export function UnitHomePage() {
                         <span className="inline-flex items-center gap-1.5">
                           <Calendar className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                           {formatDateTime(p.date, p.start_time)}
+                          <DayPill date={p.date} />
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <MapPin className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
@@ -467,8 +511,8 @@ export function UnitHomePage() {
                 />
               </div>
             ) : (
-              <div className="grid gap-4">
-                {regularItems.map((item) => renderFeedItem(item))}
+              <div className="grid gap-2.5">
+                {regularItems.map((item) => renderCompactItem(item))}
               </div>
             )}
           </section>
@@ -493,7 +537,10 @@ export function UnitHomePage() {
             ) : (
             <div className={`mt-4 ${ui.dividerList}`}>
               {leaderboard.slice(0, 5).map((entry) => (
-                <div key={entry.user_id} className={`${ui.row} flex items-center justify-between gap-3`}>
+                <div
+                  key={entry.user_id}
+                  className={`${ui.row} flex items-center justify-between gap-3 ${entry.user_id === user?.id ? '!bg-ssf-green/10' : ''}`}
+                >
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={`w-7 shrink-0 tabular-nums ${
@@ -505,6 +552,7 @@ export function UnitHomePage() {
                     <div className="min-w-0">
                       <p className={`truncate text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
                         {entry.display_name}
+                        {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
                       </p>
                       <p className="flex flex-wrap items-center gap-x-2 text-[11px] text-ssf-muted">
                         <span>{entry.level}</span>

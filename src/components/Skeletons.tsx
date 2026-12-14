@@ -280,36 +280,35 @@ export function MemberCardsSkeleton({ count = 6 }: { count?: number }) {
 }
 
 /** Circular notice items. */
-export function CircularItemsSkeleton({ count = 3 }: { count?: number }) {
+export function CircularItemsSkeleton({ count = 5 }: { count?: number }) {
   return (
-    <SkeletonRegion label="Loading circulars" className="grid gap-4">
+    <SkeletonRegion label="Loading circulars" className="grid gap-2.5">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className={`${ui.panel} space-y-3`}>
-          <div className="flex items-center justify-between gap-3">
-            <Skeleton className="h-3 w-24 bg-ssf-blue-tint" />
-            <Skeleton className="h-3 w-20" />
-          </div>
-          <Skeleton className={`h-5 ${pick(i)}`} />
-          <SkeletonText lines={2} />
-        </div>
+        <CompactRowSkeleton key={i} index={i} accent="bg-ssf-blue-tint" />
       ))}
     </SkeletonRegion>
   );
 }
 
-/** Feed cards (unit home timeline). */
-export function FeedSkeleton({ count = 2 }: { count?: number }) {
+/** One compact collapsed row: type + date line, then a title line. */
+function CompactRowSkeleton({ index, accent = 'bg-ssf-green-tint' }: { index: number; accent?: string }) {
   return (
-    <SkeletonRegion label="Loading feed" className="grid gap-4">
+    <div className="space-y-2 rounded-xl border border-l-2 border-ssf-border border-l-ssf-border bg-white px-3.5 py-3">
+      <div className="flex items-center gap-3">
+        <Skeleton className={`h-3 w-20 ${accent}`} />
+        <Skeleton className="h-3 w-12" />
+      </div>
+      <Skeleton className={`h-4 ${pick(index + 1)}`} />
+    </div>
+  );
+}
+
+/** Compact feed rows (unit home timeline). */
+export function FeedSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <SkeletonRegion label="Loading feed" className="grid gap-2.5">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className={`${ui.panel} space-y-3 border-l-2 border-l-ssf-border`}>
-          <div className="flex items-center justify-between gap-3">
-            <Skeleton className="h-3 w-24 bg-ssf-green-tint" />
-            <Skeleton className="h-3 w-32" />
-          </div>
-          <Skeleton className={`h-5 ${pick(i + 1)}`} />
-          <SkeletonText lines={3} />
-        </div>
+        <CompactRowSkeleton key={i} index={i} />
       ))}
     </SkeletonRegion>
   );

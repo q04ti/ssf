@@ -8,6 +8,7 @@ import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
+import { DayPill } from '../../components/DayPill';
 import { formatDate, formatTime } from '../../lib/format';
 import {
   getPriorityReservedSeats,
@@ -196,6 +197,7 @@ export function UnitProgramDetailPage() {
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-ssf-green" aria-hidden="true" />
                   <span>{formatDate(program.date)}</span>
+                  <DayPill date={program.date} />
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-ssf-green" aria-hidden="true" />

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge, StreakBadge } from '../../components/LevelBadge';
+import { YouTag } from '../../components/DayPill';
 import { SectionHero } from '../../components/PageHeader';
 import { LeaderboardSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
+import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
@@ -13,6 +15,7 @@ import type { LeaderboardEntry } from '../../types';
 export function UnitLeaderboardPage() {
   const { slug } = useParams();
   const { unit, loading, error, reload } = useUnit(slug);
+  const { user } = useAuth();
   const [scope, setScope] = useState<'month' | 'all'>('month');
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [dataError, setDataError] = useState<string | null>(null);
@@ -109,10 +112,13 @@ export function UnitLeaderboardPage() {
             return (
               <li
                 key={entry.user_id}
-                className={`rounded-2xl border p-6 ${tones[i]}`}
+                className={`rounded-2xl border p-6 ${tones[i]} ${entry.user_id === user?.id ? 'ring-2 ring-ssf-green' : ''}`}
               >
                 <p className="text-5xl font-extrabold text-ssf-ink">#{entry.rank}</p>
-                <p className="mt-2 break-words text-lg font-bold text-ssf-ink">{entry.display_name}</p>
+                <p className="mt-2 break-words text-lg font-bold text-ssf-ink">
+                  {entry.display_name}
+                  {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
+                </p>
                 <p className="mt-1 text-2xl font-bold tabular-nums text-ssf-ink">{entry.points} pts</p>
               </li>
             );
@@ -130,7 +136,10 @@ export function UnitLeaderboardPage() {
             </thead>
             <tbody className="[&>tr:nth-child(even)]:bg-ssf-subtle">
               {entries.map((entry) => (
-                <tr key={entry.user_id} className="transition-colors hover:bg-ssf-blue-tint">
+                <tr
+                  key={entry.user_id}
+                  className={`transition-colors hover:bg-ssf-blue-tint ${entry.user_id === user?.id ? '!bg-ssf-green/10' : ''}`}
+                >
                   <td className="px-5 py-4 align-top">
                     <span
                       className={`tabular-nums ${
@@ -151,6 +160,7 @@ export function UnitLeaderboardPage() {
                       >
                         {entry.display_name}
                       </span>
+                      {entry.user_id === user?.id && <YouTag />}
                       <LevelBadge level={entry.level} />
                       {!!entry.streak && <StreakBadge weeks={entry.streak} className="text-ssf-green" />}
                     </div>

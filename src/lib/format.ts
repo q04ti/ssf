@@ -64,3 +64,36 @@ export function formatDateTime(value: string, time?: string): string {
   const clock = time ? formatTime(time) : DATE_ONLY.test(value) ? '' : formatTime(value);
   return clock ? `${date} \u00b7 ${clock}` : date;
 }
+
+/** "7 Dec" (adds the year only when it differs from the current IST year). Accepts YYYY-MM-DD or an ISO timestamp. */
+export function formatDateShort(value: string): string {
+  if (!value) return '';
+  const dateOnly = DATE_ONLY.test(value);
+  const d = dateOnly ? parseDateOnly(value) : new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const timeZone = dateOnly ? 'UTC' : TZ;
+  const fmt = (withYear: boolean) =>
+    new Intl.DateTimeFormat(LOCALE, {
+      day: 'numeric',
+      month: 'short',
+      ...(withYear ? { year: 'numeric' } : {}),
+      timeZone,
+    }).format(d);
+  const year = (dt: Date, tz: string) => new Intl.DateTimeFormat(LOCALE, { year: 'numeric', timeZone: tz }).format(dt);
+  return year(d, timeZone) === year(new Date(), TZ) ? fmt(false) : fmt(true);
+}
+
+/** 'today' or 'tomorrow' when a YYYY-MM-DD date is that day in Asia/Kolkata, otherwise null. */
+export function relativeDay(value: string): 'today' | 'tomorrow' | null {
+  if (!DATE_ONLY.test(value)) return null;
+  const todayIst = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: TZ,
+  }).format(new Date());
+  if (value === todayIst) return 'today';
+  const next = parseDateOnly(todayIst);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return value === next.toISOString().slice(0, 10) ? 'tomorrow' : null;
+}

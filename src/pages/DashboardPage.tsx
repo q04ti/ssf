@@ -10,7 +10,8 @@ import { useAuth } from '../context/AuthContext';
 import { api, type MyDashboardData } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
 import { useConfirm } from '../components/ConfirmDialog';
-import { formatDate, formatDateTime } from '../lib/format';
+import { CollapsibleRow } from '../components/CollapsibleRow';
+import { formatDate, formatDateShort, formatDateTime } from '../lib/format';
 import { isPastProgram } from '../lib/levels';
 import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
 import { ui } from '../lib/ui';
@@ -496,15 +497,23 @@ export function DashboardPage() {
             <div className={`relative mt-3 ${ui.dividerList}`}>
               {data.attendanceHistory.map(({ attendance, program, unit }) =>
                 program && unit ? (
-                  <div key={attendance.id} className={`${ui.row} flex items-center justify-between gap-3`}>
-                    <div className="min-w-0 break-words">
-                      <p className="text-sm font-bold text-ssf-ink">{program.title}</p>
-                      <p className="text-xs text-ssf-muted">
-                        {unit.name}, {formatDate(program.date)}
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-ssf-green px-3 py-1 text-xs font-bold text-white">Verified</span>
-                  </div>
+                  <CollapsibleRow
+                    key={attendance.id}
+                    label="Verified"
+                    icon={ClipboardCheck}
+                    title={program.title}
+                    date={formatDateShort(program.date)}
+                  >
+                    <p className="text-xs text-ssf-muted">
+                      {unit.name}, {formatDate(program.date)}
+                    </p>
+                    <Link
+                      to={`/u/${unit.slug}/programs/${program.id}`}
+                      className="mt-2 inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
+                    >
+                      View details
+                    </Link>
+                  </CollapsibleRow>
                 ) : null
               )}
             </div>
@@ -524,31 +533,24 @@ export function DashboardPage() {
             <EmptyState compact title="No points yet" description="No points recorded yet." />
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto rounded-2xl bg-white">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-white text-xs uppercase text-ssf-ink/80">
-                <tr>
-                  <th className="px-4 py-3.5">Date</th>
-                  <th className="px-4 py-3.5">Unit</th>
-                  <th className="px-4 py-3.5">Reason</th>
-                  <th className="px-4 py-3.5">Source</th>
-                  <th className="px-4 py-3.5 text-right">Points</th>
-                </tr>
-              </thead>
-              <tbody className="[&>tr:nth-child(even)]:bg-ssf-subtle">
-                {data.pointsHistory.map((log) => (
-                  <tr key={log.id} className="transition-colors hover:bg-white">
-                    <td className="px-4 py-3.5 text-xs text-ssf-muted">{formatDate(log.created_at)}</td>
-                    <td className="px-4 py-3.5 text-xs font-medium text-ssf-ink">{log.unit_name}</td>
-                    <td className="px-4 py-3.5 text-xs text-ssf-ink">{log.reason}</td>
-                    <td className="px-4 py-3.5 text-xs capitalize text-ssf-muted">{log.source_type}</td>
-                    <td className="px-4 py-3.5 text-right text-sm font-bold tabular-nums text-ssf-green">
-                      +{log.points}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mt-4 grid gap-2.5">
+            {data.pointsHistory.map((log) => (
+              <CollapsibleRow
+                key={log.id}
+                label={log.source_type}
+                icon={Award}
+                title={log.reason}
+                date={formatDateShort(log.created_at)}
+                trailing={
+                  <span className="text-sm font-bold tabular-nums text-ssf-green">+{log.points}</span>
+                }
+              >
+                <p className="text-xs text-ssf-muted">
+                  {log.unit_name}, {formatDate(log.created_at)}
+                </p>
+                <p className="mt-0.5 text-xs capitalize text-ssf-muted">Source: {log.source_type}</p>
+              </CollapsibleRow>
+            ))}
           </div>
         )}
       </section>

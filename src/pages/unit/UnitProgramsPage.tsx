@@ -1,6 +1,8 @@
 import { Calendar, Clock, MapPin, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { CollapsibleRow } from '../../components/CollapsibleRow';
+import { DayPill } from '../../components/DayPill';
 import { SectionHero } from '../../components/PageHeader';
 import { ui } from '../../lib/ui';
 import { ProgramCardsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
@@ -8,7 +10,7 @@ import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateVi
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
-import { formatDate, formatTime } from '../../lib/format';
+import { formatDate, formatDateShort, formatTime } from '../../lib/format';
 import { getPriorityReservedSeats, isPastProgram } from '../../lib/levels';
 import type { Program } from '../../types';
 
@@ -102,6 +104,32 @@ export function UnitProgramsPage() {
       ) : (
         <div className="grid gap-4">
           {visible.map((p) => {
+            if (isPastProgram(p)) {
+              return (
+                <CollapsibleRow
+                  key={p.id}
+                  label={p.category}
+                  icon={Calendar}
+                  title={p.title}
+                  date={formatDateShort(p.date)}
+                  meta={`${formatTime(p.start_time)} at ${p.venue}`}
+                  accentClassName="border-ssf-blue"
+                >
+                  <p className="text-xs text-ssf-muted">
+                    {formatDate(p.date)}, {formatTime(p.start_time)} to {formatTime(p.end_time)} at {p.venue}
+                  </p>
+                  <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
+                    {p.description}
+                  </p>
+                  <Link
+                    to={`/u/${unit.slug}/programs/${p.id}`}
+                    className="mt-2 inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
+                  >
+                    View details
+                  </Link>
+                </CollapsibleRow>
+              );
+            }
             const rsvps = p.rsvp_count ?? 0;
             const seatsLeft = p.max_seats !== null ? Math.max(0, p.max_seats - rsvps) : null;
             const priorityReserved = getPriorityReservedSeats(p.max_seats);
@@ -128,6 +156,7 @@ export function UnitProgramsPage() {
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                       {formatDate(p.date)}
+                      <DayPill date={p.date} />
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <Clock className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
