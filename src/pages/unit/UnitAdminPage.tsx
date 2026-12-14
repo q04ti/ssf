@@ -1,6 +1,9 @@
 import FadeImage from '../../components/FadeImage';
 import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Pencil, Pin, PinOff, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
+import { CollapsibleRow } from '../../components/CollapsibleRow';
+import { FieldError } from '../../components/FieldError';
+import { fieldErrorProps } from '../../lib/fieldError';
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
@@ -16,7 +19,7 @@ import { supabase } from '../../lib/supabase';
 import { invalidateUnitCache, useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { ACCEPTED_TYPES, uploadUnitImage } from '../../lib/uploads';
-import { formatDate, formatDateTime, formatTime } from '../../lib/format';
+import { formatDate, formatDateShort, formatDateTime, formatTime } from '../../lib/format';
 import { ui } from '../../lib/ui';
 import {
   KERALA_DISTRICTS,
@@ -63,7 +66,18 @@ export function UnitAdminPage() {
   const [unitUpdates, setUnitUpdates] = useState<UnitUpdate[]>([]);
   const [editingUpdateId, setEditingUpdateId] = useState<string | null>(null);
   const [openForms, setOpenForms] = useState({ update: false, program: false, circular: false, reward: false, settings: false, points: false });
-  const setFormOpen = (key: keyof typeof openForms, value: boolean) => setOpenForms((prev) => ({ ...prev, [key]: value }));
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const setFormOpen = (key: keyof typeof openForms, value: boolean) => {
+    setFieldErrors({});
+    setOpenForms((prev) => ({ ...prev, [key]: value }));
+  };
+  const clearFieldError = (id: string) =>
+    setFieldErrors((prev) => {
+      if (!(id in prev)) return prev;
+      const { [id]: _removed, ...rest } = prev;
+      void _removed;
+      return rest;
+    });
   const [members, setMembers] = useState<UnitMember[]>([]);
   const [pointsLog, setPointsLog] = useState<PointLogEntry[]>([]);
   const [rewardsError, setRewardsError] = useState<string | null>(null);
@@ -312,8 +326,9 @@ export function UnitAdminPage() {
 
   const handleSaveProgram = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFieldErrors({});
     if (pEnd <= pStart) {
-      showError(new Error('End time must be after the start time.'));
+      setFieldErrors({ 'prog-end': 'End time must be after the start time.' });
       return;
     }
     try {
@@ -517,9 +532,17 @@ export function UnitAdminPage() {
 
   const handleAwardPoints = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFieldErrors({});
+    const pts = parseInt(ptAmount, 10);
+    const pointsMessage = 'Select a member and enter positive points.';
+    const pointsErrors: Record<string, string> = {};
+    if (!ptUserId) pointsErrors['pt-member'] = pointsMessage;
+    if (isNaN(pts) || pts <= 0) pointsErrors['pt-amount'] = pointsMessage;
+    if (Object.keys(pointsErrors).length > 0) {
+      setFieldErrors(pointsErrors);
+      return;
+    }
     try {
-      const pts = parseInt(ptAmount, 10);
-      if (!ptUserId || isNaN(pts) || pts <= 0) throw new Error('Select a member and enter positive points.');
       await api.awardPoints(unit.id, {
         user_id: ptUserId,
         points: pts,
@@ -553,16 +576,22 @@ export function UnitAdminPage() {
 
   const handleSaveReward = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFieldErrors({});
+    const cost = Number(rCost);
+    const stock = Number(rStock);
+    const rewardErrors: Record<string, string> = {};
+    if (!rTitle.trim()) rewardErrors['reward-title'] = 'Enter a title for the reward.';
+    if (!/^\d{1,7}$/.test(rCost.trim()) || cost <= 0 || cost > MAX_REWARD_POINTS) {
+      rewardErrors['reward-cost'] = `Price must be a whole number from 1 to ${MAX_REWARD_POINTS.toLocaleString()}.`;
+    }
+    if (!/^\d{1,7}$/.test(rStock.trim()) || stock > MAX_REWARD_STOCK) {
+      rewardErrors['reward-stock'] = `Stock must be a whole number from 0 to ${MAX_REWARD_STOCK.toLocaleString()}.`;
+    }
+    if (Object.keys(rewardErrors).length > 0) {
+      setFieldErrors(rewardErrors);
+      return;
+    }
     try {
-      const cost = Number(rCost);
-      const stock = Number(rStock);
-      if (!rTitle.trim()) throw new Error('Enter a title for the reward.');
-      if (!/^\d{1,7}$/.test(rCost.trim()) || cost <= 0 || cost > MAX_REWARD_POINTS) {
-        throw new Error(`Price must be a whole number from 1 to ${MAX_REWARD_POINTS.toLocaleString()}.`);
-      }
-      if (!/^\d{1,7}$/.test(rStock.trim()) || stock > MAX_REWARD_STOCK) {
-        throw new Error(`Stock must be a whole number from 0 to ${MAX_REWARD_STOCK.toLocaleString()}.`);
-      }
       const input = { title: rTitle, description: rDesc, points_cost: cost, stock, is_active: rActive };
       if (editingRewardId) {
         // Only send stock if the admin changed it, so a stale form value cannot undo redemptions.
@@ -869,29 +898,26 @@ export function UnitAdminPage() {
                   />
                 </div>
               ) : (
-                <div className="mt-3 space-y-2.5">
+                <div className="mt-3 grid gap-2.5">
                   {unitUpdates.map((item) => (
-                    <div
+                    <CollapsibleRow
                       key={item.id}
-                      className="flex flex-col gap-3 rounded-xl border border-ssf-border bg-white px-4 py-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
-                          {item.update_type}
-                        </span>
-                        {item.pinned_at && (
+                      label={item.update_type}
+                      icon={Megaphone}
+                      title={item.title}
+                      date={formatDateShort(item.created_at)}
+                      datePill={
+                        item.pinned_at ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                             <Pin className="h-3 w-3" aria-hidden="true" />
                             Pinned
                           </span>
-                        )}
-                        </div>
-                        <h4 className="mt-0.5 break-words font-bold text-ssf-ink">{item.title}</h4>
-                        <p className="mt-1 break-words text-xs leading-relaxed text-ssf-muted">{item.body}</p>
-                        <p className="mt-1 text-[11px] text-ssf-muted">{formatDate(item.created_at)}</p>
-                      </div>
-                      <div className="flex shrink-0 flex-wrap gap-2">
+                        ) : undefined
+                      }
+                    >
+                      <p className="whitespace-pre-line break-words text-xs leading-relaxed text-ssf-muted">{item.body}</p>
+                      <p className="mt-1 text-[11px] text-ssf-muted">{formatDate(item.created_at)}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
                         <button
                           type="button"
                           onClick={() => void handleTogglePin(item)}
@@ -924,7 +950,7 @@ export function UnitAdminPage() {
                           Delete
                         </button>
                       </div>
-                    </div>
+                    </CollapsibleRow>
                   ))}
                 </div>
               )}
@@ -1011,7 +1037,10 @@ export function UnitAdminPage() {
                         type="time"
                         required
                         value={pStart}
-                        onChange={(e) => setPStart(e.target.value)}
+                        onChange={(e) => {
+                          setPStart(e.target.value);
+                          clearFieldError('prog-end');
+                        }}
                         className="min-h-[44px] w-full rounded-xl border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
                       />
                     </div>
@@ -1024,9 +1053,14 @@ export function UnitAdminPage() {
                         type="time"
                         required
                         value={pEnd}
-                        onChange={(e) => setPEnd(e.target.value)}
+                        onChange={(e) => {
+                          setPEnd(e.target.value);
+                          clearFieldError('prog-end');
+                        }}
+                        {...fieldErrorProps('prog-end', fieldErrors['prog-end'])}
                         className="min-h-[44px] w-full rounded-xl border border-ssf-border bg-ssf-card px-2 py-2 text-xs text-ssf-ink focus:border-ssf-green focus:outline-none"
                       />
+                      <FieldError id="prog-end" message={fieldErrors['prog-end']} />
                     </div>
                   </div>
                   <div>
@@ -1079,25 +1113,25 @@ export function UnitAdminPage() {
                     />
                   </div>
                 ) : (
-                  <div className={`mt-3 ${ui.dividerList}`}>
+                  <div className="mt-3 grid gap-2.5">
                     {programs.map((p) => (
-                      <div key={p.id} className="py-4">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="break-words text-sm font-bold text-ssf-ink">{p.title}</p>
-                            <p className="mt-0.5 text-xs text-ssf-muted">
-                              {formatDateTime(p.date, p.start_time)}, {p.rsvp_count ?? 0} RSVPs
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteProgram(p.id)}
-                            aria-label={`Delete ${p.title}`}
-                            className="inline-flex h-11 w-11 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl text-ssf-danger hover:bg-ssf-danger-bg"
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                        </div>
+                      <CollapsibleRow
+                        key={p.id}
+                        label={p.category || 'Program'}
+                        icon={Calendar}
+                        title={p.title}
+                        date={formatDateShort(p.date)}
+                        meta={`${formatDateTime(p.date, p.start_time)}, ${p.rsvp_count ?? 0} RSVPs`}
+                      >
+                        <p className="text-xs text-ssf-muted">
+                          {formatDateTime(p.date, p.start_time)}, {p.rsvp_count ?? 0} RSVPs
+                        </p>
+                        {p.venue && <p className="mt-0.5 break-words text-xs text-ssf-muted">{p.venue}</p>}
+                        {p.description && (
+                          <p className="mt-1.5 whitespace-pre-line break-words text-xs leading-relaxed text-ssf-muted">
+                            {p.description}
+                          </p>
+                        )}
                         <div className="mt-3 flex flex-wrap gap-2">
                           <button
                             type="button"
@@ -1125,8 +1159,17 @@ export function UnitAdminPage() {
                           >
                             Edit
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProgram(p.id)}
+                            aria-label={`Delete ${p.title}`}
+                            className={ui.btnDanger}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Delete
+                          </button>
                         </div>
-                      </div>
+                      </CollapsibleRow>
                     ))}
                   </div>
                 )}
@@ -1332,39 +1375,44 @@ export function UnitAdminPage() {
                   description="Use the form on the left to publish an official circular or notice for your unit."
                 />
               ) : (
-                <div className={`${ui.dividerList}`}>
+                <div className="grid gap-2.5">
                   {circulars.map((c) => (
-                    <div key={c.id} className="flex items-start justify-between gap-3 py-5">
-                      <div className="min-w-0">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
-                          {c.category}
-                        </span>
-                        <h4 className="mt-1 break-words font-bold text-ssf-ink">{c.title}</h4>
-                        <p className="mt-1 break-words text-xs leading-relaxed text-ssf-muted">{c.body}</p>
+                    <CollapsibleRow
+                      key={c.id}
+                      label={c.category}
+                      icon={FileText}
+                      title={c.title}
+                      date={formatDateShort(c.published_at)}
+                      accentClassName="border-ssf-blue"
+                    >
+                      <p className="text-[11px] text-ssf-muted">Published {formatDate(c.published_at)}</p>
+                      <p className="mt-1.5 whitespace-pre-line break-words text-xs leading-relaxed text-ssf-muted">{c.body}</p>
+                      <div className="mt-3">
+                        <button
+                          type="button"
+                          aria-label={`Delete ${c.title}`}
+                          onClick={async () => {
+                            const ok = await confirm({
+                              title: 'Delete this circular?',
+                              message: `The circular "${c.title}" will be permanently deleted. This cannot be undone.`,
+                              confirmLabel: 'Delete circular',
+                            });
+                            if (!ok) return;
+                            try {
+                              await api.deleteCircular(c.id);
+                              await loadAdminData();
+                              showToast('Circular deleted.');
+                            } catch (err) {
+                              showError(err);
+                            }
+                          }}
+                          className={ui.btnDanger}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Delete
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        aria-label={`Delete ${c.title}`}
-                        onClick={async () => {
-                          const ok = await confirm({
-                            title: 'Delete this circular?',
-                            message: `The circular "${c.title}" will be permanently deleted. This cannot be undone.`,
-                            confirmLabel: 'Delete circular',
-                          });
-                          if (!ok) return;
-                          try {
-                            await api.deleteCircular(c.id);
-                            await loadAdminData();
-                            showToast('Circular deleted.');
-                          } catch (err) {
-                            showError(err);
-                          }
-                        }}
-                        className="inline-flex h-11 w-11 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl text-ssf-danger hover:bg-ssf-danger-bg"
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
+                    </CollapsibleRow>
                   ))}
                 </div>
               )}
@@ -1434,19 +1482,21 @@ export function UnitAdminPage() {
               <h3 className="text-lg font-bold text-ssf-ink">
                 Approved Members ({approvedMembers.length})
               </h3>
-              <div className={`mt-4 overflow-x-auto ${ui.panel}`}>
-                <div className={ui.dividerList}>
-                  {approvedMembers.map((m) => (
-                    <div
-                      key={m.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 transition-colors hover:bg-ssf-subtle"
-                    >
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="text-sm font-bold text-ssf-ink">{m.full_name}</span>
-                        {m.level && <LevelBadge level={m.level} />}
-                        <span className="text-xs font-semibold uppercase text-ssf-muted">{m.role}</span>
-                      </div>
-                      {m.user_id !== user.id && (
+              <div className="mt-4 grid gap-2.5">
+                {approvedMembers.map((m) => (
+                  <CollapsibleRow
+                    key={m.id}
+                    label={m.role}
+                    icon={Users}
+                    title={m.full_name || 'Unnamed member'}
+                    trailing={m.level ? <LevelBadge level={m.level} /> : undefined}
+                  >
+                    <p className="text-[11px] tabular-nums text-ssf-muted">
+                      {m.level ? `${m.level}, ` : ''}
+                      {m.total_points ?? 0} pts
+                    </p>
+                    {m.user_id !== user.id && (
+                      <div className="mt-3">
                         <div className="flex flex-wrap gap-2">
                           <button
                             type="button"
@@ -1497,10 +1547,10 @@ export function UnitAdminPage() {
                             Remove
                           </button>
                         </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                      </div>
+                    )}
+                  </CollapsibleRow>
+                ))}
               </div>
             </section>
           </div>
@@ -1542,13 +1592,14 @@ export function UnitAdminPage() {
                 <label htmlFor="pt-member" className={ui.label}>
                   Member *
                 </label>
-                <select id="pt-member" value={ptUserId} onChange={(e) => setPtUserId(e.target.value)} className={ui.input}>
+                <select id="pt-member" value={ptUserId} onChange={(e) => { setPtUserId(e.target.value); clearFieldError('pt-member'); }} {...fieldErrorProps('pt-member', fieldErrors['pt-member'])} className={ui.input}>
                   {approvedMembers.map((m) => (
                     <option key={m.user_id} value={m.user_id}>
                       {m.full_name} ({m.total_points ?? 0} pts)
                     </option>
                   ))}
                 </select>
+                <FieldError id="pt-member" message={fieldErrors['pt-member']} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -1578,9 +1629,14 @@ export function UnitAdminPage() {
                     min={1}
                     max={500}
                     value={ptAmount}
-                    onChange={(e) => setPtAmount(e.target.value)}
+                    onChange={(e) => {
+                      setPtAmount(e.target.value);
+                      clearFieldError('pt-amount');
+                    }}
+                    {...fieldErrorProps('pt-amount', fieldErrors['pt-amount'])}
                     className={ui.input}
                   />
+                  <FieldError id="pt-amount" message={fieldErrors['pt-amount']} />
                 </div>
               </div>
               <div>
@@ -1633,38 +1689,24 @@ export function UnitAdminPage() {
                   />
                 </div>
               ) : (
-                <div className={`mt-4 max-h-[460px] overflow-y-auto ${ui.panel}`}>
-                  <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 border-b border-ssf-divider bg-ssf-card font-bold uppercase text-ssf-muted">
-                      <tr>
-                        <th className="px-4 py-3">Member</th>
-                        <th className="px-4 py-3">Reason</th>
-                        <th className="px-4 py-3 text-right">Points</th>
-                      </tr>
-                    </thead>
-                    <tbody className={ui.dividerList}>
-                      {pointsLog.map((log) => (
-                        <tr key={log.id} className="hover:bg-ssf-subtle">
-                          <td className="px-4 py-3 align-top">
-                            <p className="font-bold text-ssf-ink">
-                              {log.user_name || memberNameById[log.user_id] || log.user_id}
-                            </p>
-                            <p className="text-[11px] capitalize text-ssf-muted">{log.source_type}</p>
-                          </td>
-                          <td className="px-4 py-3 align-top">
-                            <p className="text-ssf-ink">{log.reason}</p>
-                            <p className="text-[11px] text-ssf-muted">
-                              {formatDate(log.created_at)}, By{' '}
-                              {log.awarded_by_name || memberNameById[log.awarded_by] || 'Admin'}
-                            </p>
-                          </td>
-                          <td className="px-4 py-3 text-right align-top text-sm font-bold tabular-nums text-ssf-green">
-                            +{log.points}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="mt-4 grid gap-2.5">
+                  {pointsLog.map((log) => (
+                    <CollapsibleRow
+                      key={log.id}
+                      label={log.source_type}
+                      icon={Award}
+                      title={log.user_name || memberNameById[log.user_id] || log.user_id}
+                      date={formatDateShort(log.created_at)}
+                      meta={log.reason}
+                      trailing={<span className="text-sm font-bold tabular-nums text-ssf-green">+{log.points}</span>}
+                    >
+                      <p className="break-words text-xs text-ssf-ink">{log.reason}</p>
+                      <p className="mt-1 text-[11px] text-ssf-muted">
+                        {formatDate(log.created_at)}, By{' '}
+                        {log.awarded_by_name || memberNameById[log.awarded_by] || 'Admin'}
+                      </p>
+                    </CollapsibleRow>
+                  ))}
                 </div>
               )}
             </div>
@@ -1687,7 +1729,8 @@ export function UnitAdminPage() {
               </h3>
               <div>
                 <label htmlFor="reward-title" className={ui.label}>Title</label>
-                <input id="reward-title" required value={rTitle} onChange={(e) => setRTitle(e.target.value)} className={ui.input} />
+                <input id="reward-title" required value={rTitle} onChange={(e) => { setRTitle(e.target.value); clearFieldError('reward-title'); }} {...fieldErrorProps('reward-title', fieldErrors['reward-title'])} className={ui.input} />
+                <FieldError id="reward-title" message={fieldErrors['reward-title']} />
               </div>
               <div>
                 <label htmlFor="reward-desc" className={ui.label}>Description (optional)</label>
@@ -1696,11 +1739,13 @@ export function UnitAdminPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="reward-cost" className={ui.label}>Price (points)</label>
-                  <input id="reward-cost" required type="number" min={1} max={MAX_REWARD_POINTS} step={1} inputMode="numeric" value={rCost} onChange={(e) => setRCost(e.target.value)} className={ui.input} />
+                  <input id="reward-cost" required type="number" min={1} max={MAX_REWARD_POINTS} step={1} inputMode="numeric" value={rCost} onChange={(e) => { setRCost(e.target.value); clearFieldError('reward-cost'); }} {...fieldErrorProps('reward-cost', fieldErrors['reward-cost'])} className={ui.input} />
+                  <FieldError id="reward-cost" message={fieldErrors['reward-cost']} />
                 </div>
                 <div>
                   <label htmlFor="reward-stock" className={ui.label}>Stock</label>
-                  <input id="reward-stock" required type="number" min={0} max={MAX_REWARD_STOCK} step={1} inputMode="numeric" value={rStock} onChange={(e) => setRStock(e.target.value)} className={ui.input} />
+                  <input id="reward-stock" required type="number" min={0} max={MAX_REWARD_STOCK} step={1} inputMode="numeric" value={rStock} onChange={(e) => { setRStock(e.target.value); clearFieldError('reward-stock'); }} {...fieldErrorProps('reward-stock', fieldErrors['reward-stock'])} className={ui.input} />
+                  <FieldError id="reward-stock" message={fieldErrors['reward-stock']} />
                 </div>
               </div>
               <div>
@@ -1789,27 +1834,34 @@ export function UnitAdminPage() {
                     description="When members redeem rewards, they will appear here so you can hand them over."
                   />
                 ) : (
-                  <div className={ui.dividerList}>
+                  <div className="mt-3 grid gap-2.5">
                     {redemptions.map((r) => (
-                      <div key={r.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="min-w-0">
-                          <p className="break-words text-sm font-bold text-ssf-ink">{r.item_title}</p>
-                          <p className="mt-0.5 text-xs tabular-nums text-ssf-muted">
-                            {r.user_name}, {r.points_cost} pts, {formatDate(r.created_at)}
-                          </p>
-                          <p className="mt-0.5 text-xs font-semibold text-ssf-muted">
-                            {r.status === 'handed_over'
-                              ? `Handed over${r.handed_over_at ? ` on ${formatDate(r.handed_over_at)}` : ''}`
-                              : 'Pending handover'}
-                          </p>
-                        </div>
+                      <CollapsibleRow
+                        key={r.id}
+                        label={r.status === 'handed_over' ? 'Handed over' : 'Pending handover'}
+                        icon={Gift}
+                        title={r.item_title}
+                        date={formatDateShort(r.created_at)}
+                        meta={`${r.user_name}, ${r.points_cost} pts`}
+                        accentClassName={r.status === 'pending' ? 'border-ssf-blue' : 'border-ssf-green'}
+                      >
+                        <p className="text-xs tabular-nums text-ssf-muted">
+                          {r.user_name}, {r.points_cost} pts, {formatDate(r.created_at)}
+                        </p>
+                        <p className="mt-0.5 text-xs font-semibold text-ssf-muted">
+                          {r.status === 'handed_over'
+                            ? `Handed over${r.handed_over_at ? ` on ${formatDate(r.handed_over_at)}` : ''}`
+                            : 'Pending handover'}
+                        </p>
                         {r.status === 'pending' && (
-                          <button type="button" onClick={() => void handleHandedOver(r)} className={`${ui.btnPrimary} shrink-0 text-xs`}>
-                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            Mark handed over
-                          </button>
+                          <div className="mt-3">
+                            <button type="button" onClick={() => void handleHandedOver(r)} className={`${ui.btnPrimary} text-xs`}>
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              Mark handed over
+                            </button>
+                          </div>
                         )}
-                      </div>
+                      </CollapsibleRow>
                     ))}
                   </div>
                 )}

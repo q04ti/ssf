@@ -8,6 +8,8 @@ import { GoogleButton } from '../../components/GoogleButton';
 import { AuthShell } from '../../components/AuthShell';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { PasswordInput } from '../../components/PasswordInput';
+import { FieldError } from '../../components/FieldError';
+import { fieldErrorProps } from '../../lib/fieldError';
 
 export function SignupPage() {
   useDocumentTitle('Sign up | SSF Unit Hub');
@@ -20,6 +22,8 @@ export function SignupPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [resending, setResending] = useState(false);
   const [resendMsg, setResendMsg] = useState<string | null>(null);
@@ -28,12 +32,14 @@ export function SignupPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setPasswordError(null);
+    setConfirmError(null);
     if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+      setPasswordError('Password must be at least 6 characters.');
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setConfirmError('Passwords do not match.');
       return;
     }
     setSubmitting(true);
@@ -171,7 +177,7 @@ export function SignupPage() {
                 <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
                 <PasswordInput
                   id="signup-password"
-                  
+                  {...fieldErrorProps('signup-password', passwordError)}
                   required
                   minLength={6}
                   value={password}
@@ -180,6 +186,7 @@ export function SignupPage() {
                   className={`${ui.input} pl-10`}
                 />
               </div>
+              <FieldError id="signup-password" message={passwordError} />
             </div>
 
             <div>
@@ -190,7 +197,7 @@ export function SignupPage() {
                 <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
                 <PasswordInput
                   id="signup-confirm-password"
-                  
+                  {...fieldErrorProps('signup-confirm-password', confirmError)}
                   required
                   minLength={6}
                   value={confirmPassword}
@@ -199,6 +206,7 @@ export function SignupPage() {
                   className={`${ui.input} pl-10`}
                 />
               </div>
+              <FieldError id="signup-confirm-password" message={confirmError} />
             </div>
 
             <button type="submit" disabled={submitting} className={`${ui.btnPrimary} w-full`}>
