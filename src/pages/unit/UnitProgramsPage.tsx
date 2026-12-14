@@ -118,9 +118,11 @@ export function UnitProgramsPage() {
                   <p className="text-xs text-ssf-muted">
                     {formatDate(p.date)}, {formatTime(p.start_time)} to {formatTime(p.end_time)} at {p.venue}
                   </p>
-                  <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
-                    {p.description}
-                  </p>
+                  {p.description?.trim() && (
+                    <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
+                      {p.description}
+                    </p>
+                  )}
                   <Link
                     to={`/u/${unit.slug}/programs/${p.id}`}
                     className="mt-2 inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"

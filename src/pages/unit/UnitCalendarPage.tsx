@@ -203,7 +203,7 @@ export function UnitCalendarPage() {
                     <MapPin className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                     {p.venue}
                   </p>
-                  {p.description && (
+                  {p.description?.trim() && (
                     <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
                       {p.description}
                     </p>

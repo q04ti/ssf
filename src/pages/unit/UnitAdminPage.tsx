@@ -915,7 +915,9 @@ export function UnitAdminPage() {
                         ) : undefined
                       }
                     >
-                      <p className="whitespace-pre-line break-words text-xs leading-relaxed text-ssf-muted">{item.body}</p>
+                      {item.body?.trim() && (
+                        <p className="whitespace-pre-line break-words text-xs leading-relaxed text-ssf-muted">{item.body}</p>
+                      )}
                       <p className="mt-1 text-[11px] text-ssf-muted">{formatDate(item.created_at)}</p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button
@@ -1127,7 +1129,7 @@ export function UnitAdminPage() {
                           {formatDateTime(p.date, p.start_time)}, {p.rsvp_count ?? 0} RSVPs
                         </p>
                         {p.venue && <p className="mt-0.5 break-words text-xs text-ssf-muted">{p.venue}</p>}
-                        {p.description && (
+                        {p.description?.trim() && (
                           <p className="mt-1.5 whitespace-pre-line break-words text-xs leading-relaxed text-ssf-muted">
                             {p.description}
                           </p>
@@ -1386,7 +1388,9 @@ export function UnitAdminPage() {
                       accentClassName="border-ssf-blue"
                     >
                       <p className="text-[11px] text-ssf-muted">Published {formatDate(c.published_at)}</p>
-                      <p className="mt-1.5 whitespace-pre-line break-words text-xs leading-relaxed text-ssf-muted">{c.body}</p>
+                      {c.body?.trim() && (
+                        <p className="mt-1.5 whitespace-pre-line break-words text-xs leading-relaxed text-ssf-muted">{c.body}</p>
+                      )}
                       <div className="mt-3">
                         <button
                           type="button"

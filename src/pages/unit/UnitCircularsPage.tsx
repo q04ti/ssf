@@ -162,9 +162,11 @@ export function UnitCircularsPage() {
               accentClassName="border-ssf-blue"
             >
               <p className="text-xs font-medium text-ssf-muted">Published {formatDate(c.published_at)}</p>
-              <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
-                {c.body}
-              </p>
+              {c.body?.trim() && (
+                <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
+                  {c.body}
+                </p>
+              )}
               {c.attachment_url && (
                 <a
                   href={c.attachment_url}

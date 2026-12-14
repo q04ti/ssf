@@ -225,9 +225,11 @@ export function UnitHomePage() {
           />
         )}
         <p className="text-xs text-ssf-muted">{item.subtitle}</p>
-        <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
-          {item.body}
-        </p>
+        {item.body?.trim() && (
+          <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
+            {item.body}
+          </p>
+        )}
         {item.href && (
           <Link to={item.href} className="mt-2 inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
             View details

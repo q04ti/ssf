@@ -179,9 +179,12 @@ export function SignupPage() {
                   id="signup-password"
                   {...fieldErrorProps('signup-password', passwordError)}
                   required
-                  minLength={6}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setPasswordError(null);
+                    setConfirmError(null);
+                  }}
                   placeholder="At least 6 characters"
                   className={`${ui.input} pl-10`}
                 />
@@ -199,9 +202,11 @@ export function SignupPage() {
                   id="signup-confirm-password"
                   {...fieldErrorProps('signup-confirm-password', confirmError)}
                   required
-                  minLength={6}
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    setConfirmError(null);
+                  }}
                   placeholder="Re-enter your password"
                   className={`${ui.input} pl-10`}
                 />
