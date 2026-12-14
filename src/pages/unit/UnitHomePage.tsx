@@ -447,15 +447,29 @@ export function UnitHomePage() {
                             frameClassName="mb-2 aspect-[16/9] w-full max-w-xs rounded-lg border border-ssf-border"
                           />
                         )}
-                        <h3 className="break-words text-base font-bold text-ssf-ink">{item.title}</h3>
-                        {item.description && (
-                          <p className="mt-0.5 break-words text-xs text-ssf-muted">{item.description}</p>
-                        )}
-                        <p className="mt-1 text-xs tabular-nums text-ssf-muted">
-                          <span className="font-semibold text-ssf-green">{item.points_cost} pts</span>
-                          {', '}
-                          {soldOut ? 'Out of stock' : `${item.stock} left`}
-                        </p>
+                        <div className="flex items-start gap-3">
+                          <IconTile icon={Gift} />
+                          <div className="min-w-0">
+                            <h3 className="break-words text-base font-bold text-ssf-ink">{item.title}</h3>
+                            {item.description && (
+                              <p className="mt-0.5 break-words text-xs text-ssf-muted">{item.description}</p>
+                            )}
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold tabular-nums">
+                              <span className="rounded-full border border-ssf-green-border bg-ssf-green-tint px-2.5 py-0.5 text-ssf-green">
+                                {item.points_cost} pts
+                              </span>
+                              <span
+                                className={`rounded-full border px-2.5 py-0.5 ${
+                                  soldOut
+                                    ? 'border-ssf-danger-border bg-ssf-danger-bg text-ssf-danger'
+                                    : 'border-ssf-border bg-white text-ssf-muted'
+                                }`}
+                              >
+                                {soldOut ? 'Out of stock' : `${item.stock} left`}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                       <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
                       <button
@@ -463,7 +477,7 @@ export function UnitHomePage() {
                         aria-describedby={reason ? reasonId : undefined}
                         disabled={!canRedeem || redeemingId !== null}
                         onClick={() => void handleRedeem(item)}
-                        className={`${ui.btnPrimary} shrink-0 text-xs`}
+                        className={`${ui.btnPrimary} shrink-0 border border-transparent text-xs disabled:border-ssf-border disabled:bg-white disabled:text-ssf-muted disabled:opacity-100 disabled:hover:bg-white disabled:active:scale-100`}
                         title={
                           !isApprovedMember
                             ? 'Only approved unit members can redeem'

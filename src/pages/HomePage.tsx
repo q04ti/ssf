@@ -1,4 +1,4 @@
-import { Building2, Info, Search } from 'lucide-react';
+import { Building2, ClipboardCheck, Info, Search, Users } from 'lucide-react';
 import { CountUp } from '../components/CountUp';
 import { HeroSurface, IconTile } from '../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -218,11 +218,23 @@ export function HomePage() {
                   <p className="mt-1.5 text-sm leading-relaxed text-ssf-muted">
                     Every SSF unit runs its own independent page. District and division serve only as directory filters.
                   </p>
-                  <ul className="mt-4 space-y-2.5 text-sm text-ssf-ink [&>li]:border-t [&>li]:border-ssf-divider [&>li]:pt-2.5">
-                    <li>Browse public schedules, circulars, and member achievements across units without logging in.</li>
-                    <li>Sign up and request to join your local unit so your committee can approve your membership.</li>
-                    <li>Committee admins publish programs, confirm attendance, and award points inside their own unit.</li>
-                  </ul>
+                  <ol className="mt-5 space-y-3.5 text-sm text-ssf-ink">
+                    <li className="flex items-start gap-3 border-t border-ssf-divider pt-3.5">
+                      <span aria-hidden="true" className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ssf-green text-xs font-bold tabular-nums text-white">1</span>
+                      <span className="min-w-0 flex-1">Browse public schedules, circulars, and member achievements across units without logging in.</span>
+                      <Search className="mt-0.5 h-4 w-4 shrink-0 text-ssf-muted" aria-hidden="true" />
+                    </li>
+                    <li className="flex items-start gap-3 border-t border-ssf-divider pt-3.5">
+                      <span aria-hidden="true" className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ssf-green text-xs font-bold tabular-nums text-white">2</span>
+                      <span className="min-w-0 flex-1">Sign up and request to join your local unit so your committee can approve your membership.</span>
+                      <Users className="mt-0.5 h-4 w-4 shrink-0 text-ssf-muted" aria-hidden="true" />
+                    </li>
+                    <li className="flex items-start gap-3 border-t border-ssf-divider pt-3.5">
+                      <span aria-hidden="true" className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ssf-green text-xs font-bold tabular-nums text-white">3</span>
+                      <span className="min-w-0 flex-1">Committee admins publish programs, confirm attendance, and award points inside their own unit.</span>
+                      <ClipboardCheck className="mt-0.5 h-4 w-4 shrink-0 text-ssf-muted" aria-hidden="true" />
+                    </li>
+                  </ol>
                 </div>
               </div>
             </div>

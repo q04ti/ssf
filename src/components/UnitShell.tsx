@@ -1,4 +1,5 @@
 import {
+  Award,
   Calendar,
   FileText,
   Home,
@@ -178,14 +179,20 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                     </span>
                   )}
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-ssf-muted sm:text-sm">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
-                    {unit.district}
-                    {unit.division ? `, ${unit.division}` : ''}
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-ssf-muted sm:text-sm">
+                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2.5 py-1">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-ssf-green" aria-hidden="true" />
+                    <span className="min-w-0 break-words">
+                      {unit.district}
+                      {unit.division ? `, ${unit.division}` : ''}
+                    </span>
                   </span>
-                  <span className="tabular-nums">{unit.member_count} members</span>
-                  <span className="font-semibold tabular-nums text-ssf-green">
+                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2.5 py-1 tabular-nums">
+                    <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {unit.member_count} members
+                  </span>
+                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2.5 py-1 font-semibold tabular-nums text-ssf-green">
+                    <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     {unit.total_points} points awarded
                   </span>
                 </div>
