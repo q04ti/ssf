@@ -6,8 +6,11 @@ import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
 import { GoogleButton } from '../../components/GoogleButton';
 import { AuthShell } from '../../components/AuthShell';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
+import { PasswordInput } from '../../components/PasswordInput';
 
 export function LoginPage() {
+  useDocumentTitle('Log in | SSF Unit Hub');
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -106,9 +109,9 @@ export function LoginPage() {
             </div>
             <div className="relative">
               <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
-              <input
+              <PasswordInput
                 id="login-password"
-                type="password"
+                
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

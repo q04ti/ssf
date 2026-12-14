@@ -6,8 +6,11 @@ import { api } from '../../lib/api';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { ui } from '../../lib/ui';
 import { AuthShell } from '../../components/AuthShell';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
+import { PasswordInput } from '../../components/PasswordInput';
 
 export function ResetPasswordPage() {
+  useDocumentTitle('Reset password | SSF Unit Hub');
   const { refreshAuth } = useAuth();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -154,9 +157,9 @@ export function ResetPasswordPage() {
               </label>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
-                <input
+                <PasswordInput
                   id="new-password"
-                  type="password"
+                  
                   required
                   minLength={6}
                   value={password}
@@ -173,9 +176,9 @@ export function ResetPasswordPage() {
               </label>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
-                <input
+                <PasswordInput
                   id="confirm-password"
-                  type="password"
+                  
                   required
                   minLength={6}
                   value={confirmPassword}

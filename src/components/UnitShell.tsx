@@ -17,6 +17,7 @@ import { api } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
 import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
 import { ui } from '../lib/ui';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import type { UnitSummary } from '../types';
 import { HeroSurface } from './Assets';
 
@@ -30,8 +31,21 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   const confirm = useConfirm();
   const navigate = useNavigate();
   const location = useLocation();
+  const sectionPath = location.pathname.slice(`/u/${unit.slug}`.length).split('/')[1] ?? '';
+  const sectionTitles: Record<string, string> = {
+    '': 'Home',
+    programs: location.pathname.split('/').length > 4 ? 'Program details' : 'Programs',
+    circulars: 'Circulars',
+    calendar: 'Calendar',
+    leaderboard: 'Leaderboard',
+    members: 'Members',
+    admin: 'Committee panel',
+  };
+  useDocumentTitle(`${sectionTitles[sectionPath] ?? 'Unit'} \u00b7 ${unit.name} | SSF Unit Hub`);
   const navRef = useRef<HTMLElement | null>(null);
+  const stickyRef = useRef<HTMLDivElement | null>(null);
   const [atEnd, setAtEnd] = useState(true);
+  const [stuck, setStuck] = useState(false);
   const [joining, setJoining] = useState(false);
   const [joinMsg, setJoinMsg] = useState<string | null>(null);
 
@@ -116,6 +130,25 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     return () => ro.disconnect();
   }, []);
 
+  useEffect(() => {
+    const check = () => {
+      const el = stickyRef.current;
+      if (!el || window.innerWidth >= 640) {
+        setStuck(false);
+        return;
+      }
+      const offset = parseFloat(document.documentElement.style.getPropertyValue('--nav-offset')) || 0;
+      setStuck(el.getBoundingClientRect().top <= offset + 1 && window.scrollY > 8);
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, []);
+
   const navItems = [
     { to: `/u/${unit.slug}`, label: 'Home', icon: Home, end: true },
     { to: `/u/${unit.slug}/programs`, label: 'Programs', icon: Calendar, end: false },
@@ -129,7 +162,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
 
   return (
     <div className={`min-h-screen pb-16 ${unitThemeClass(accentStyle)}`} style={accentStyle}>
-      <section className="border-b border-ssf-border">
+      <section>
         <HeroSurface>
         <div className="mx-auto max-w-6xl px-4 pt-10">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -234,14 +267,26 @@ export function UnitShell({ unit, children }: UnitShellProps) {
             </p>
           )}
 
-          {/* Unit Sub-navigation */}
-          <div className="relative -mx-4 mt-8">
+        </div>
+        </HeroSurface>
+      </section>
+
+      {/* Unit Sub-navigation: sticky below the navbar on phones */}
+      <div
+        ref={stickyRef}
+        className={`no-print sticky top-[var(--nav-offset,0px)] z-30 mt-8 border-b border-ssf-border transition-[top] duration-300 ease-out motion-reduce:transition-none sm:static ${
+          stuck
+            ? 'bg-white/90 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-gradient-to-b after:from-white/90 after:to-white/0'
+            : ''
+        }`}
+      >
+        <div className="mx-auto max-w-6xl">
           <nav
             ref={navRef}
             onScroll={updateEdge}
             aria-label={`${unit.name} sections`}
-            className={`no-print scrollbar-none grid grid-cols-3 gap-1 px-4 pb-4 sm:flex sm:snap-x sm:snap-mandatory sm:overflow-x-auto sm:scroll-px-4 ${
-              atEnd ? '' : 'sm:[-webkit-mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)] sm:[mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)]'
+            className={`scrollbar-none flex snap-x snap-mandatory scroll-px-4 gap-1 overflow-x-auto px-4 pb-3 pt-1 sm:pb-4 sm:pt-0 ${
+              atEnd ? '' : '[-webkit-mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)] [mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)]'
             }`}
           >
             {navItems.map((item) => {
@@ -252,7 +297,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `inline-flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-full px-2 py-2 sm:shrink-0 sm:snap-start sm:justify-start sm:px-4 text-xs font-semibold transition duration-200 sm:text-sm ${
+                    `inline-flex min-h-[44px] shrink-0 snap-start items-center justify-start gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition duration-200 sm:text-sm ${
                       isActive
                         ? 'bg-ssf-green-tint text-ssf-green ring-1 ring-inset ring-ssf-green-border'
                         : 'text-ssf-muted hover:bg-ssf-subtle hover:text-ssf-ink'
@@ -265,10 +310,8 @@ export function UnitShell({ unit, children }: UnitShellProps) {
               );
             })}
           </nav>
-          </div>
         </div>
-        </HeroSurface>
-      </section>
+      </div>
 
       <main key={location.pathname} className="ssf-tab-fade mx-auto max-w-6xl px-4 pt-10">{children}</main>
     </div>

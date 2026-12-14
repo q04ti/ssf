@@ -4,8 +4,10 @@ import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
 import { AuthShell } from '../../components/AuthShell';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
 
 export function ForgotPasswordPage() {
+  useDocumentTitle('Forgot password | SSF Unit Hub');
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);

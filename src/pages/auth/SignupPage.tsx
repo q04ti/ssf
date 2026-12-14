@@ -6,8 +6,11 @@ import { api } from '../../lib/api';
 import { ui } from '../../lib/ui';
 import { GoogleButton } from '../../components/GoogleButton';
 import { AuthShell } from '../../components/AuthShell';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
+import { PasswordInput } from '../../components/PasswordInput';
 
 export function SignupPage() {
+  useDocumentTitle('Sign up | SSF Unit Hub');
   const { signUp } = useAuth();
   const navigate = useNavigate();
 
@@ -166,9 +169,9 @@ export function SignupPage() {
               </label>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
-                <input
+                <PasswordInput
                   id="signup-password"
-                  type="password"
+                  
                   required
                   minLength={6}
                   value={password}
@@ -185,9 +188,9 @@ export function SignupPage() {
               </label>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
-                <input
+                <PasswordInput
                   id="signup-confirm-password"
-                  type="password"
+                  
                   required
                   minLength={6}
                   value={confirmPassword}

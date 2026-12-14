@@ -9,8 +9,10 @@ import { api } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
 import type { MemberLevel, Unit } from '../types';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export function CertificatePage() {
+  useDocumentTitle('Certificate | SSF Unit Hub');
   const { unitSlug } = useParams();
   const { user } = useAuth();
   const [unit, setUnit] = useState<Unit | null>(null);

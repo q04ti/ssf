@@ -10,8 +10,10 @@ import { api } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
 import type { Unit, UnitStatus } from '../types';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export function PlatformAdminPage() {
+  useDocumentTitle('Platform admin | SSF Unit Hub');
   const confirm = useConfirm();
   const [units, setUnits] = useState<Unit[]>([]);
   const [loading, setLoading] = useState(true);

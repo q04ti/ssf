@@ -15,8 +15,10 @@ import { isPastProgram } from '../lib/levels';
 import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
 import { ui } from '../lib/ui';
 import type { Circular, Program, UnitUpdate } from '../types';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export function DashboardPage() {
+  useDocumentTitle('Dashboard | SSF Unit Hub');
   const { user, activeUnit, hasUnit, refreshAuth } = useAuth();
   const confirm = useConfirm();
   const [data, setData] = useState<MyDashboardData | null>(null);

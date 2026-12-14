@@ -1,5 +1,5 @@
 import { Menu, Settings, Shield, User, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ui } from '../lib/ui';
@@ -13,6 +13,29 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(window.scrollY > 8);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  // Publish how much of the viewport top the navbar currently covers, so sticky
+  // elements below it (unit tabs on phones) can follow it in and out.
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const publish = () => {
+      const covered = hidden && !open ? 0 : el.offsetHeight;
+      root.style.setProperty('--nav-offset', `${covered}px`);
+    };
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hidden, open]);
+
+  useEffect(() => {
+    return () => {
+      document.documentElement.style.removeProperty('--nav-offset');
+    };
+  }, []);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -86,7 +109,7 @@ export function Navbar() {
   const brandHref = inUnitMemberMode ? '/dashboard' : '/';
 
   return (
-    <header className={`no-print sticky top-0 z-40 transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${
+    <header ref={headerRef} className={`no-print sticky top-0 z-40 transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${
         hidden && !open ? '-translate-y-full' : 'translate-y-0'
       } ${open ? 'bg-ssf-card' : scrolled ? 'bg-white/90 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-gradient-to-b after:from-white/90 after:to-white/0' : ''}`}
     >

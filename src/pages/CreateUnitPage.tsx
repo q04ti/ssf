@@ -7,8 +7,10 @@ import { api } from '../lib/api';
 import { isReservedSlug, slugify } from '../lib/levels';
 import { ui } from '../lib/ui';
 import { KERALA_DISTRICTS, THEME_COLOURS, type Unit } from '../types';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export function CreateUnitPage() {
+  useDocumentTitle('Create a unit | SSF Unit Hub');
   const { createdUnits, activeUnit, hasUnit, refreshAuth } = useAuth();
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
