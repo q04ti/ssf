@@ -1,3 +1,4 @@
+import { IconTile } from '../../components/Assets';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -152,8 +153,8 @@ export function UnitCalendarPage() {
         </div>
 
         <div className={`lg:col-span-5 ${ui.panel} self-start`}>
-          <div className={`flex items-center gap-2 ${ui.sectionHeader}`}>
-            <CalendarIcon className="h-4 w-4 text-ssf-green" aria-hidden="true" />
+          <div className={`flex items-center gap-2.5 ${ui.sectionHeader}`}>
+            <IconTile icon={CalendarIcon} />
             <h3 className="text-lg font-bold text-ssf-ink">
               Programs on {formatDate(selectedDate)}
             </h3>

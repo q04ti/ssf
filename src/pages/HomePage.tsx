@@ -358,7 +358,7 @@ export function HomePage() {
                 <Link
                   key={unit.id}
                   to={`/u/${unit.slug}`}
-                  className="group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 transition duration-200 hover:border-ssf-blue active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100"
+                  className={`group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 ${ui.panelHover}`}
                 >
                   <div className="flex min-w-0 items-start gap-4">
                     <div className="min-w-0">

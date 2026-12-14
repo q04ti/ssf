@@ -1,6 +1,6 @@
 import FadeImage from '../../components/FadeImage';
 import { Avatar } from '../../components/Avatar';
-import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Pencil, Pin, PinOff, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
+import { Award, Building2, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Newspaper, Package, Pencil, Pin, PinOff, Plus, QrCode, Settings, ShieldAlert, Ticket, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { CollapsibleRow } from '../../components/CollapsibleRow';
 import { FieldError } from '../../components/FieldError';
@@ -889,7 +889,7 @@ export function UnitAdminPage() {
             </div>
 
             <section className={ui.panel}>
-              <h3 className="text-lg font-bold text-ssf-ink">Posted Updates ({unitUpdates.length})</h3>
+              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Newspaper} />Posted Updates ({unitUpdates.length})</h3>
               {unitUpdates.length === 0 ? (
                 <div className="mt-3">
                   <EmptyState
@@ -969,8 +969,8 @@ export function UnitAdminPage() {
               <FormPill id="program-form" label="Create Program" open={programFormOpen} onToggle={() => (programFormOpen ? closeProgramForm() : setFormOpen('program', true))} />
               {programFormOpen && (
               <form id="program-form" onSubmit={handleSaveProgram} className={`${ui.panel} mt-3`}>
-                <h3 className="flex items-center gap-1.5 text-lg font-bold text-ssf-ink">
-                  <Plus className="h-4 w-4 text-ssf-green" aria-hidden="true" />
+                <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">
+                  <IconTile icon={Plus} />
                   {editingProgId ? 'Edit Program' : 'Create Program'}
                 </h3>
                 <div className="mt-4 space-y-4">
@@ -1430,7 +1430,8 @@ export function UnitAdminPage() {
           <div className="space-y-8">
             {pendingMembers.length > 0 && (
               <section className={ui.panel}>
-                <h3 className="text-lg font-bold text-ssf-blue-dark">
+                <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">
+                  <IconTile icon={UserPlus} tone="blue" />
                   Pending Join Requests ({pendingMembers.length})
                 </h3>
                 <div className={`mt-3 ${ui.dividerList}`}>
@@ -1487,7 +1488,8 @@ export function UnitAdminPage() {
             )}
 
             <section>
-              <h3 className="text-lg font-bold text-ssf-ink">
+              <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">
+                <IconTile icon={Users} />
                 Approved Members ({approvedMembers.length})
               </h3>
               <div className="mt-4 grid gap-2.5">
@@ -1794,7 +1796,7 @@ export function UnitAdminPage() {
 
             <div className="space-y-8 lg:col-span-7">
               <section>
-                <h3 className={`text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}>Reward Items ({rewardItems.length})</h3>
+                <h3 className={`flex items-center gap-2.5 text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}><IconTile icon={Package} />Reward Items ({rewardItems.length})</h3>
                 {rewardItems.length === 0 ? (
                   <EmptyState
                     title="No rewards yet"
@@ -1835,7 +1837,7 @@ export function UnitAdminPage() {
               </section>
 
               <section>
-                <h3 className={`text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}>Redemptions ({redemptions.length})</h3>
+                <h3 className={`flex items-center gap-2.5 text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}><IconTile icon={Ticket} />Redemptions ({redemptions.length})</h3>
                 {redemptions.length === 0 ? (
                   <EmptyState
                     title="No redemptions yet"
@@ -1956,7 +1958,7 @@ export function UnitAdminPage() {
 
         {tab === 'settings' && (
           <div className={`max-w-2xl space-y-3 p-6 ${ui.panel}`}>
-            <h3 className="text-base font-bold text-ssf-ink">SSF Hub Directory</h3>
+            <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Building2} tone="blue" />SSF Hub Directory</h3>
             <p className="text-sm text-ssf-muted">
               Need to check other SSF units across Kerala? Browse the public unit directory without changing
               your home dashboard.

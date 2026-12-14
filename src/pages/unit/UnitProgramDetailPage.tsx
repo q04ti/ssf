@@ -1,4 +1,5 @@
 import FadeImage from '../../components/FadeImage';
+import { IconTile } from '../../components/Assets';
 import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -260,8 +261,8 @@ export function UnitProgramDetailPage() {
 
         <aside className="space-y-6 lg:col-span-4">
           <section className={ui.panel}>
-            <div className="flex items-center gap-2">
-              <QrCode className="h-5 w-5 text-ssf-green" aria-hidden="true" />
+            <div className="flex items-center gap-2.5">
+              <IconTile icon={QrCode} />
               <h3 className="text-lg font-bold text-ssf-ink">Venue Check-In</h3>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-ssf-muted">
@@ -314,8 +315,8 @@ export function UnitProgramDetailPage() {
 
           <section className={ui.panel}>
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-ssf-green" aria-hidden="true" />
+              <div className="flex items-center gap-2.5">
+                <IconTile icon={Users} />
                 <h3 className="text-lg font-bold text-ssf-ink">Who&apos;s Coming</h3>
               </div>
               <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold tabular-nums text-ssf-green">

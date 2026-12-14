@@ -1,5 +1,5 @@
 import { PageHeader } from '../components/PageHeader';
-import { Ban, Building2, CheckCircle2, RefreshCw, Shield, XCircle } from 'lucide-react';
+import { Ban, Building2, CheckCircle2, Clock, RefreshCw, Shield, XCircle } from 'lucide-react';
 import { IconTile } from '../components/Assets';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -98,6 +98,7 @@ export function PlatformAdminPage() {
       {/* Pending Approvals */}
       <section className={`relative overflow-hidden ${ui.panel}`}>
         <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
+          <IconTile icon={Clock} />
           Pending Unit Approvals ({pendingUnits.length})
         </h2>
         {pendingUnits.length === 0 ? (

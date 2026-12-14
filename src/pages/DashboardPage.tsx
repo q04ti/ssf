@@ -234,7 +234,7 @@ export function DashboardPage() {
       {/* My Unit Summary */}
       {approvedMembership ? (
         <section>
-          <h2 className="flex items-center gap-2.5 text-[26px] font-bold text-ssf-ink"><IconTile icon={Trophy} />My Unit and Points</h2>
+          <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Trophy} />My Unit and Points</h2>
           <div className="mt-5 grid gap-8 lg:grid-cols-12">
             {/* Unit Card */}
             <div className="relative rounded-2xl bg-ssf-green p-6 text-white transition-transform duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 sm:p-7 lg:col-span-5">
@@ -312,6 +312,7 @@ export function DashboardPage() {
               <div className={ui.panel}>
                 <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
                   <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink">
+                    <IconTile icon={Calendar} />
                     Upcoming at {approvedMembership.unit.name}
                   </h3>
                   <Link
@@ -360,7 +361,8 @@ export function DashboardPage() {
               {(unitUpdates.length > 0 || unitCirculars.length > 0) && (
                 <div className="grid gap-6 sm:grid-cols-2">
                   <div className={ui.panel}>
-                    <h3 className={`text-base font-bold text-ssf-ink ${ui.sectionHeader}`}>
+                    <h3 className={`flex items-center gap-2.5 text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}>
+                      <IconTile icon={Megaphone} />
                       Unit Updates
                     </h3>
                     {unitUpdates.length === 0 ? (
@@ -385,7 +387,7 @@ export function DashboardPage() {
 
                   <div className={ui.panel}>
                     <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
-                      <h3 className="flex items-center gap-2.5 text-base font-bold text-ssf-ink"><IconTile icon={FileText} />Latest Circulars</h3>
+                      <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={FileText} />Latest Circulars</h3>
                       <Link
                         to={`/u/${approvedMembership.unit.slug}/circulars`}
                         className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
@@ -423,7 +425,7 @@ export function DashboardPage() {
         </section>
       ) : !pendingMembership ? (
         <section>
-          <h2 className="flex items-center gap-2.5 text-[26px] font-bold text-ssf-ink"><IconTile icon={Trophy} />My Unit and Points</h2>
+          <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Trophy} />My Unit and Points</h2>
           <div className="mt-4">
             <EmptyState
               title="You have not joined a unit yet"
