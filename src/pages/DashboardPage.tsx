@@ -233,7 +233,7 @@ export function DashboardPage() {
           <h2 className="flex items-center gap-2.5 text-[26px] font-bold text-ssf-ink"><IconTile icon={Trophy} />My Unit and Points</h2>
           <div className="mt-5 grid gap-8 lg:grid-cols-12">
             {/* Unit Card */}
-            <div className="relative rounded-2xl bg-ssf-green p-6 text-white sm:p-7 lg:col-span-5">
+            <div className="relative rounded-2xl bg-ssf-green p-6 text-white transition-transform duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 sm:p-7 lg:col-span-5">
               <div>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 break-words">

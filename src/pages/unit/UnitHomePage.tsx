@@ -10,6 +10,7 @@ import {
   UnitHomeSkeleton,
   UnitShellSkeleton,
 } from '../../components/Skeletons';
+import { ClampedText } from '../../components/ClampedText';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { UnitShell } from '../../components/UnitShell';
@@ -42,7 +43,7 @@ export function UnitHomePage() {
   const [updates, setUpdates] = useState<UnitUpdate[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
-  const { getMembershipForUnit } = useAuth();
+  const { user, getMembershipForUnit } = useAuth();
   const [rewards, setRewards] = useState<RewardItem[]>([]);
   const [balance, setBalance] = useState(0);
   const [rewardsLoadedFor, setRewardsLoadedFor] = useState<string | null>(null);
@@ -221,9 +222,10 @@ export function UnitHomePage() {
           <span className="text-xs text-ssf-muted">{item.subtitle}</span>
         </div>
         <h3 className="mt-2 break-words text-lg font-bold text-ssf-ink">{item.title}</h3>
-        <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
-          {item.body}
-        </p>
+        <ClampedText
+          text={item.body}
+          className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted"
+        />
         {item.href && (
           <Link to={item.href} className="mt-3 inline-block text-xs font-semibold text-ssf-green hover:underline">
             View details
@@ -368,6 +370,19 @@ export function UnitHomePage() {
                   const soldOut = item.stock <= 0;
                   const canAfford = balance >= item.points_cost;
                   const canRedeem = isApprovedMember && !soldOut && canAfford && item.is_active;
+                  const needMore = item.points_cost - balance;
+                  const reason = !user
+                    ? 'Log in to redeem'
+                    : !isApprovedMember
+                      ? 'Join this unit to redeem'
+                      : soldOut
+                        ? 'Out of stock'
+                        : !item.is_active
+                          ? 'Not available right now'
+                          : !canAfford
+                            ? `You need ${needMore} more ${needMore === 1 ? 'point' : 'points'}`
+                            : null;
+                  const reasonId = `redeem-reason-${item.id}`;
                   return (
                     <div key={item.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
                       <div className="min-w-0">
@@ -388,8 +403,10 @@ export function UnitHomePage() {
                           {soldOut ? 'Out of stock' : `${item.stock} left`}
                         </p>
                       </div>
+                      <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
                       <button
                         type="button"
+                        aria-describedby={reason ? reasonId : undefined}
                         disabled={!canRedeem || redeemingId !== null}
                         onClick={() => void handleRedeem(item)}
                         className={`${ui.btnPrimary} shrink-0 text-xs`}
@@ -405,6 +422,21 @@ export function UnitHomePage() {
                       >
                         {redeemingId === item.id ? 'Redeeming...' : 'Redeem'}
                       </button>
+                      {reason && (
+                        <p id={reasonId} className="text-xs text-ssf-muted">
+                          {!user ? (
+                            <Link
+                              to={`/auth/login?next=${encodeURIComponent(`/u/${unit.slug}`)}`}
+                              className="font-semibold text-ssf-green hover:underline"
+                            >
+                              {reason}
+                            </Link>
+                          ) : (
+                            reason
+                          )}
+                        </p>
+                      )}
+                      </div>
                     </div>
                   );
                 })}

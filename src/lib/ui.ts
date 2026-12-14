@@ -18,7 +18,7 @@ export const ui = {
   panel: 'rounded-2xl border border-ssf-border bg-white p-5 sm:p-6',
   /** Add to a panel that is a link or button, so only clickable cards lift on hover. */
   panelHover:
-    'transition-shadow duration-200 hover:shadow-[0_1px_2px_rgba(17,24,39,0.04),0_8px_24px_-8px_rgba(17,24,39,0.10)]',
+    'transition-[box-shadow,transform] duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 hover:shadow-[0_1px_2px_rgba(17,24,39,0.04),0_8px_24px_-8px_rgba(17,24,39,0.10)]',
   /** Section title row. */
   sectionHeader: 'flex items-center gap-2.5 pb-3',
   /** Row used inside lists. */

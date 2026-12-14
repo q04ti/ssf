@@ -270,7 +270,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
         </HeroSurface>
       </section>
 
-      <main className="mx-auto max-w-6xl px-4 pt-10">{children}</main>
+      <main key={location.pathname} className="ssf-tab-fade mx-auto max-w-6xl px-4 pt-10">{children}</main>
     </div>
   );
 }

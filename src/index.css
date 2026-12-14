@@ -107,6 +107,27 @@
   }
 }
 
+@keyframes ssf-tab-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ssf-tab-fade {
+  animation: ssf-tab-fade 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ssf-tab-fade {
+    animation: none;
+  }
+}
+
 @keyframes ssf-shimmer {
   0% {
     background-position: 120% 0;

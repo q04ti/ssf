@@ -12,6 +12,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(window.scrollY > 8);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -20,6 +21,7 @@ export function Navbar() {
       ticking = false;
       const y = Math.max(window.scrollY, 0);
       const dy = y - lastY;
+      setScrolled(y > 8);
       if (y <= 8) {
         setHidden(false);
         lastY = y;
@@ -86,7 +88,7 @@ export function Navbar() {
   return (
     <header className={`no-print sticky top-0 z-40 transition-transform duration-300 ease-out has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${
         hidden && !open ? '-translate-y-full' : 'translate-y-0'
-      } ${open ? 'bg-ssf-card' : ''}`}
+      } ${open ? 'bg-ssf-card' : scrolled ? 'bg-gradient-to-b from-white/85 to-white/0' : ''}`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to={brandHref} className="flex items-center gap-3 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" aria-label="SSF Unit Hub home">

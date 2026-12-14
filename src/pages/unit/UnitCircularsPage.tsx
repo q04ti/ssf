@@ -1,3 +1,4 @@
+import { ClampedText } from '../../components/ClampedText';
 import { Paperclip, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -160,9 +161,10 @@ export function UnitCircularsPage() {
                 <span className="text-xs font-medium text-ssf-muted">{formatDate(c.published_at)}</span>
               </div>
               <h3 className="mt-2 break-words text-lg font-bold text-ssf-ink">{c.title}</h3>
-              <p className="mt-2 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted">
-                {c.body}
-              </p>
+              <ClampedText
+                text={c.body}
+                className="mt-2 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted"
+              />
               {c.attachment_url && (
                 <a
                   href={c.attachment_url}
