@@ -18,6 +18,24 @@ function localMonth(iso: string): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
+const NEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+function isRecent(iso: string): boolean {
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return false;
+  const age = Date.now() - t;
+  return age >= 0 && age <= NEW_WINDOW_MS;
+}
+
+/** "PDF" / "Image" from the attachment URL extension, or null when it cannot be told. */
+function attachmentKind(url?: string | null): 'PDF' | 'Image' | null {
+  if (!url) return null;
+  const path = url.split(/[?#]/)[0].toLowerCase();
+  if (path.endsWith('.pdf')) return 'PDF';
+  if (/\.(png|jpe?g|gif|webp|avif|heic|svg)$/.test(path)) return 'Image';
+  return null;
+}
+
 export function UnitCircularsPage() {
   const { slug } = useParams();
   const { unit, loading, error, reload } = useUnit(slug);
@@ -139,6 +157,7 @@ export function UnitCircularsPage() {
       ) : circulars.length === 0 ? (
         <div className="mt-8">
           <EmptyState
+            icon={FileText}
             title="No circulars published yet"
             description="Official notices published by this unit's committee will appear here."
           />
@@ -146,6 +165,7 @@ export function UnitCircularsPage() {
       ) : filtered.length === 0 ? (
         <div className="mt-8">
           <EmptyState
+            icon={FileText}
             title="No circulars match your search"
             description="Clear the keyword or pick All Months to view every notice published by this unit."
           />
@@ -160,6 +180,22 @@ export function UnitCircularsPage() {
               title={c.title}
               date={formatDateShort(c.published_at)}
               accentClassName="border-ssf-blue"
+              datePill={
+                (isRecent(c.published_at) || attachmentKind(c.attachment_url)) && (
+                  <>
+                    {isRecent(c.published_at) && (
+                      <span className="rounded-full bg-ssf-green px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                        New
+                      </span>
+                    )}
+                    {attachmentKind(c.attachment_url) && (
+                      <span className="rounded-full border border-ssf-border bg-ssf-subtle px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ssf-muted">
+                        {attachmentKind(c.attachment_url)}
+                      </span>
+                    )}
+                  </>
+                )
+              }
             >
               <p className="text-xs font-medium text-ssf-muted">Published {formatDate(c.published_at)}</p>
               {c.body?.trim() && (

@@ -144,6 +144,8 @@ export function StatTilesSkeleton({
 function ProgramCardSkeleton() {
   return (
     <div className={`${ui.panel} flex flex-col justify-between gap-4 border-l-2 border-l-ssf-border sm:flex-row sm:items-center`}>
+      <div className="flex min-w-0 flex-1 items-start gap-3.5">
+      <Skeleton className="h-12 w-11 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1 space-y-2.5">
         <Skeleton className="h-3 w-24 bg-ssf-green-tint" />
         <Skeleton className="h-6 w-2/3" />
@@ -152,6 +154,7 @@ function ProgramCardSkeleton() {
           <Skeleton className="h-3.5 w-28" />
           <Skeleton className="h-3.5 w-20" />
         </div>
+      </div>
       </div>
       <Skeleton className="h-11 w-28 rounded-full" />
     </div>

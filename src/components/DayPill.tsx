@@ -21,3 +21,22 @@ export function YouTag() {
     </span>
   );
 }
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Small date tile for a YYYY-MM-DD date: day number over short month. Renders nothing for bad input. */
+export function DateTile({ date, className = '' }: { date: string; className?: string }) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
+  if (!m) return null;
+  const month = SHORT_MONTHS[Number(m[2]) - 1];
+  if (!month) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-ssf-green-tint leading-none text-ssf-green ring-1 ring-inset ring-ssf-green-border ${className}`}
+    >
+      <span className="text-lg font-bold tabular-nums">{Number(m[3])}</span>
+      <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wider">{month}</span>
+    </span>
+  );
+}

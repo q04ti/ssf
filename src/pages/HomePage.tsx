@@ -248,7 +248,7 @@ export function HomePage() {
         <section id="units-directory" className="scroll-mt-20">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="flex items-center gap-3 text-2xl font-bold text-ssf-ink sm:text-3xl"><IconTile icon={Building2} />Find Your SSF Unit</h2>
+              <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Building2} />Find Your SSF Unit</h2>
               <p className="mt-1 text-[15px] text-ssf-muted">
                 {isFiltering
                   ? "Filter by district or division to open a unit's page."

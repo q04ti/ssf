@@ -1,4 +1,5 @@
 import { Inbox, WifiOff } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ui } from '../lib/ui';
@@ -64,17 +65,19 @@ export function EmptyState({
   description,
   action,
   compact = false,
+  icon = Inbox,
 }: {
   title: string;
   description: string;
   action?: React.ReactNode;
   compact?: boolean;
+  icon?: LucideIcon;
 }) {
   return (
     <div
       className={`rounded-2xl border border-ssf-border bg-white px-6 text-center ${compact ? 'py-8' : 'py-14'}`}
     >
-      <IconTile icon={Inbox} tone="blue" className="mx-auto mb-4" />
+      <IconTile icon={icon} tone="blue" className="mx-auto mb-4" />
       <p className={`font-bold text-ssf-ink ${compact ? 'text-base' : 'text-lg'}`}>{title}</p>
       <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-ssf-muted">{description}</p>
       {action && <div className={compact ? 'mt-3' : 'mt-5'}>{action}</div>}

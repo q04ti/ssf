@@ -24,6 +24,10 @@ export function UnitCalendarPage() {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
+  const [todayIso] = useState<string>(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  });
   const [selectedDate, setSelectedDate] = useState<string>(() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -130,21 +134,26 @@ export function UnitCalendarPage() {
                   type="button"
                   onClick={() => setSelectedDate(iso)}
                   aria-label={`${formatDate(iso)}${dayPrograms.length > 0 ? `, ${dayPrograms.length} programs` : ''}`}
+                  aria-current={iso === todayIso ? 'date' : undefined}
+                  aria-pressed={isSelected}
                   className={`flex h-12 flex-col items-center justify-center rounded-xl border text-xs font-semibold tabular-nums transition-colors sm:h-14 ${
                     isSelected
-                      ? 'border-ssf-blue bg-ssf-blue text-white'
-                      : dayPrograms.length > 0
-                        ? 'border-ssf-green-border bg-ssf-green-tint font-bold text-ssf-ink hover:bg-ssf-green-border'
-                        : 'border-transparent bg-white text-ssf-ink hover:bg-ssf-subtle'
+                      ? 'border-ssf-green bg-ssf-green text-white'
+                      : 'border-transparent bg-white text-ssf-ink hover:bg-ssf-green-tint'
+                  } ${iso === todayIso && !isSelected ? 'ring-2 ring-inset ring-ssf-green' : ''} ${
+                    iso === todayIso && isSelected ? 'ring-2 ring-inset ring-white/70' : ''
                   }`}
                 >
                   <span>{dayNum}</span>
                   {dayPrograms.length > 0 && (
-                    <span
-                      className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
-                        isSelected ? 'bg-ssf-card' : 'bg-ssf-green'
-                      }`}
-                    />
+                    <span className="mt-1 flex items-center gap-0.5" aria-hidden="true">
+                      {dayPrograms.slice(0, 3).map((p) => (
+                        <span
+                          key={p.id}
+                          className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-ssf-green'}`}
+                        />
+                      ))}
+                    </span>
                   )}
                 </button>
               );
@@ -175,12 +184,13 @@ export function UnitCalendarPage() {
           ) : selectedPrograms.length === 0 ? (
             <EmptyState
               compact
+              icon={CalendarIcon}
               title="No programs on this date"
               description="No programs scheduled on this date."
               action={
                 <Link
                   to={`/u/${unit.slug}/programs`}
-                  className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
+                  className={`${ui.btnSecondary} text-xs`}
                 >
                   View all programs
                 </Link>

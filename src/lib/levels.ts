@@ -1,17 +1,9 @@
 import { formatDateTime } from './format';
 import type { MemberLevel, Program, Unit } from '../types';
 
-export function getLevelBadgeClasses(level: MemberLevel): string {
-  switch (level) {
-    case 'Gold':
-      return 'bg-ssf-blue-tint text-ssf-blue-dark border-ssf-blue-border';
-    case 'Silver':
-      return 'bg-ssf-subtle text-ssf-green border-ssf-line-strong';
-    case 'Bronze':
-      return 'bg-ssf-card text-ssf-green border-ssf-border';
-    default:
-      return 'bg-ssf-card text-ssf-muted border-ssf-border';
-  }
+/** One neutral chip style for every tier, so tiers never introduce colour. */
+export function getLevelBadgeClasses(_level: MemberLevel): string {
+  return 'bg-ssf-subtle text-ssf-muted border-ssf-border';
 }
 
 const RESERVED_SLUGS = new Set([

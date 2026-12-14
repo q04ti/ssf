@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BackToTop } from './components/BackToTop';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
@@ -65,12 +65,13 @@ function RootRoute() {
   return <HomePage />;
 }
 
-export function App() {
+const COPYRIGHT_YEAR = new Date().getFullYear();
+
+function AppLayout() {
+  const { pathname } = useLocation();
+  // Unit pages already fade their own content inside UnitShell.
+  const isUnitRoute = pathname.startsWith('/u/');
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <AuthProvider>
-        <ConfirmProvider>
         <div className="relative flex min-h-screen flex-col text-ssf-muted">
           <a
             href="#main-content"
@@ -80,7 +81,12 @@ export function App() {
           </a>
           <OfflineBanner />
           <Navbar />
-          <div id="main-content" tabIndex={-1} className="flex-1">
+          <div
+            id="main-content"
+            key={isUnitRoute ? 'unit' : pathname}
+            tabIndex={-1}
+            className={`flex-1 ${isUnitRoute ? '' : 'ssf-page-fade'}`}
+          >
             <Routes>
               <Route path="/" element={<RootRoute />} />
               <Route path="/units" element={<HomePage />} />
@@ -143,14 +149,37 @@ export function App() {
             </Routes>
           </div>
           <BackToTop />
-          <footer className="no-print mt-16">
-            <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-              <SiteLogo size="sm" className="self-start" />
-              <p className="text-xs text-ssf-muted">Sunni Students Federation, Kerala</p>
+          <footer className="no-print mt-16 border-t border-ssf-border">
+            <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+              <SiteLogo size="sm" />
+              <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-ssf-muted">
+                <Link to="/units" className="inline-flex min-h-[44px] items-center hover:text-ssf-ink hover:underline sm:min-h-0">
+                  Find a unit
+                </Link>
+                <Link to="/create-unit" className="inline-flex min-h-[44px] items-center hover:text-ssf-ink hover:underline sm:min-h-0">
+                  Create a unit
+                </Link>
+                <Link to="/dashboard" className="inline-flex min-h-[44px] items-center hover:text-ssf-ink hover:underline sm:min-h-0">
+                  Dashboard
+                </Link>
+              </nav>
+              <p className="text-xs text-ssf-muted">
+                &copy; {COPYRIGHT_YEAR} Sunni Students Federation, Kerala
+              </p>
             </div>
           </footer>
         </div>
-      </ConfirmProvider>
+  );
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <AuthProvider>
+        <ConfirmProvider>
+          <AppLayout />
+        </ConfirmProvider>
       </AuthProvider>
     </BrowserRouter>
   );

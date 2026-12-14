@@ -14,7 +14,7 @@ import {
 } from '../../components/Skeletons';
 import { ClampedText } from '../../components/ClampedText';
 import { CollapsibleRow } from '../../components/CollapsibleRow';
-import { DayPill, YouTag } from '../../components/DayPill';
+import { DateTile, DayPill, YouTag } from '../../components/DayPill';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { UnitShell } from '../../components/UnitShell';
@@ -346,10 +346,11 @@ export function UnitHomePage() {
             ) : upcomingPrograms.length === 0 ? (
               <EmptyState
                 compact
+                icon={Calendar}
                 title="No upcoming programs"
                 description="No upcoming programs posted yet."
                 action={
-                  <Link to={`/u/${unit.slug}/programs`} className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
+                  <Link to={`/u/${unit.slug}/programs`} className={`${ui.btnSecondary} text-xs`}>
                     View all programs
                   </Link>
                 }
@@ -362,6 +363,8 @@ export function UnitHomePage() {
                     to={`/u/${unit.slug}/programs/${p.id}`}
                     className={`${ui.row} flex flex-col justify-between gap-3 transition hover:bg-white sm:flex-row sm:items-center`}
                   >
+                    <div className="flex min-w-0 items-start gap-3">
+                    <DateTile date={p.date} />
                     <div className="min-w-0">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
                         {p.category}
@@ -378,6 +381,7 @@ export function UnitHomePage() {
                           {p.venue}
                         </span>
                       </div>
+                    </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-4">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-ssf-muted">
@@ -417,9 +421,12 @@ export function UnitHomePage() {
             ) : rewardsError ? (
               <ErrorNotice message={rewardsError} onRetry={() => void loadRewards()} />
             ) : rewards.length === 0 ? (
-              <div className="rounded-2xl bg-white px-4 py-8 text-center">
-                <p className="text-sm font-medium text-ssf-ink">No rewards yet</p>
-              </div>
+              <EmptyState
+                compact
+                icon={Gift}
+                title="No rewards yet"
+                description="Rewards you can redeem with points will show up here."
+              />
             ) : (
               <div className={ui.dividerList}>
                 {rewards.map((item) => {
@@ -479,7 +486,7 @@ export function UnitHomePage() {
                         aria-describedby={reason ? reasonId : undefined}
                         disabled={!canRedeem || redeemingId !== null}
                         onClick={() => void handleRedeem(item)}
-                        className={`${ui.btnPrimary} shrink-0 border border-transparent text-xs disabled:border-ssf-border disabled:bg-white disabled:text-ssf-muted disabled:opacity-100 disabled:hover:bg-white disabled:active:scale-100`}
+                        className={`${ui.btnPrimary} shrink-0 border border-transparent text-xs disabled:border-ssf-divider disabled:bg-white disabled:text-ssf-muted/40 disabled:opacity-100 disabled:hover:bg-white disabled:active:scale-100`}
                         title={
                           !isApprovedMember
                             ? 'Only approved unit members can redeem'
@@ -525,6 +532,7 @@ export function UnitHomePage() {
             ) : regularItems.length === 0 && !pinnedItem ? (
               <div className="mt-4">
                 <EmptyState
+                  icon={Newspaper}
                   title="Nothing in the feed yet"
                   description="Programs, circulars, and unit updates published by the committee will show up here."
                 />
@@ -569,7 +577,7 @@ export function UnitHomePage() {
                         {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
                       </p>
                       <p className="flex flex-wrap items-center gap-x-2 text-[11px] text-ssf-muted">
-                        <span>{entry.level}</span>
+                        <LevelBadge level={entry.level} />
                         {!!entry.streak && <StreakBadge weeks={entry.streak} className="text-ssf-green" />}
                       </p>
                     </div>
@@ -582,6 +590,7 @@ export function UnitHomePage() {
               {leaderboard.length === 0 && (
                 <EmptyState
                   compact
+                  icon={Trophy}
                   title="No points yet"
                   description="No points recorded this month yet."
                 />

@@ -46,6 +46,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   const navRef = useRef<HTMLElement | null>(null);
   const stickyRef = useRef<HTMLDivElement | null>(null);
   const [atEnd, setAtEnd] = useState(true);
+  const [atStart, setAtStart] = useState(true);
   const [stuck, setStuck] = useState(false);
   const [joining, setJoining] = useState(false);
   const [joinMsg, setJoinMsg] = useState<string | null>(null);
@@ -106,7 +107,10 @@ export function UnitShell({ unit, children }: UnitShellProps) {
 
   const updateEdge = () => {
     const el = navRef.current;
-    if (el) setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+    if (el) {
+      setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+      setAtStart(el.scrollLeft <= 4);
+    }
   };
 
   useEffect(() => {
@@ -160,6 +164,11 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   ];
 
   const accentStyle = getUnitAccentStyle(unit.theme_colour);
+
+  // Soft edge fades so the tab strip reads as scrollable: right while more remains, left once scrolled.
+  const fadeMask = `linear-gradient(to right, ${atStart ? 'black' : 'transparent'}, black ${atStart ? '0px' : '40px'}, black calc(100% - ${atEnd ? '0px' : '56px'}), ${atEnd ? 'black' : 'transparent'})`;
+  const navMaskStyle: React.CSSProperties =
+    atStart && atEnd ? {} : { WebkitMaskImage: fadeMask, maskImage: fadeMask };
 
   return (
     <div className={`min-h-screen pb-16 ${unitThemeClass(accentStyle)}`} style={accentStyle}>
@@ -292,9 +301,8 @@ export function UnitShell({ unit, children }: UnitShellProps) {
             ref={navRef}
             onScroll={updateEdge}
             aria-label={`${unit.name} sections`}
-            className={`scrollbar-none flex snap-x snap-mandatory scroll-px-4 gap-1 overflow-x-auto px-4 pb-3 pt-1 sm:pb-4 sm:pt-0 ${
-              atEnd ? '' : '[-webkit-mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)] [mask-image:linear-gradient(to_right,black_calc(100%-56px),transparent)]'
-            }`}
+            style={navMaskStyle}
+            className="scrollbar-none flex snap-x snap-mandatory scroll-px-4 gap-1 overflow-x-auto px-4 pb-3 pt-1 sm:pb-4 sm:pt-0"
           >
             {navItems.map((item) => {
               const Icon = item.icon;

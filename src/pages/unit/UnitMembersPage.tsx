@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Avatar } from '../../components/Avatar';
@@ -77,6 +77,7 @@ export function UnitMembersPage() {
       ) : members.length === 0 ? (
         <div className="mt-6">
           <EmptyState
+            icon={Users}
             title="No approved members yet"
             description="Students who request to join and are approved by the Unit Admin will appear here."
           />

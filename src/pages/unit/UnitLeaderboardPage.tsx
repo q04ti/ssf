@@ -1,3 +1,4 @@
+import { Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge, StreakBadge } from '../../components/LevelBadge';
@@ -98,6 +99,7 @@ export function UnitLeaderboardPage() {
       ) : entries.length === 0 ? (
         <div className="mt-6">
           <EmptyState
+            icon={Trophy}
             title="No leaderboard entries yet"
             description="Once members attend unit programs and admins mark attendance, standings appear here."
           />

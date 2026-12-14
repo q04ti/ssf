@@ -2,7 +2,7 @@ import { Calendar, Clock, MapPin, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CollapsibleRow } from '../../components/CollapsibleRow';
-import { DayPill } from '../../components/DayPill';
+import { DateTile, DayPill } from '../../components/DayPill';
 import { SectionHero } from '../../components/PageHeader';
 import { ui } from '../../lib/ui';
 import { ProgramCardsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
@@ -97,6 +97,7 @@ export function UnitProgramsPage() {
       ) : visible.length === 0 ? (
         <div className="mt-6">
           <EmptyState
+            icon={Calendar}
             title={`No ${filter} programs`}
             description="Check another filter or come back once the unit committee adds new dates."
           />
@@ -141,6 +142,8 @@ export function UnitProgramsPage() {
                 to={`/u/${unit.slug}/programs/${p.id}`}
                 className={`${ui.panel} ${ui.panelHover} group relative flex flex-col justify-between gap-4 overflow-hidden border-l-2 border-ssf-blue hover:border-l-ssf-blue sm:flex-row sm:items-center`}
               >
+                <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                <DateTile date={p.date} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="rounded-full bg-ssf-blue-tint px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ssf-blue">
@@ -169,6 +172,7 @@ export function UnitProgramsPage() {
                       {p.venue}
                     </span>
                   </div>
+                </div>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-4 text-xs font-semibold">

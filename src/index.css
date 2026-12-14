@@ -105,6 +105,19 @@
     outline-offset: 2px;
     border-radius: 6px;
   }
+
+  /* Tap feedback: enabled buttons and rounded link cards shrink slightly while pressed.
+     Uses the separate scale property, so hover translate and utility classes still win. */
+  @media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled),
+    a[href][class*='rounded'] {
+      transition: scale 120ms ease-out;
+    }
+    button:not(:disabled):active,
+    a[href][class*='rounded']:active {
+      scale: 0.98;
+    }
+  }
 }
 
 @keyframes ssf-tab-fade {
@@ -122,8 +135,23 @@
   animation: ssf-tab-fade 180ms ease-out;
 }
 
+/* Route-change fade for non-unit pages. Opacity only, so no transform is ever left on the wrapper. */
+@keyframes ssf-page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ssf-page-fade {
+  animation: ssf-page-fade 180ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ssf-tab-fade {
+  .ssf-tab-fade,
+  .ssf-page-fade {
     animation: none;
   }
 }
