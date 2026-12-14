@@ -68,7 +68,7 @@ export function UnitProgramsPage() {
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold capitalize transition-colors ${
+              className={`min-h-[44px] sm:min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold capitalize transition-colors ${
                 filter === tab ? 'bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
               }`}
             >

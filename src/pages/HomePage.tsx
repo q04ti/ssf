@@ -262,7 +262,7 @@ export function HomePage() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search by unit name"
-                    className={`${ui.input} pl-9 max-sm:pl-7 max-sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
+                    className={`${ui.input} pl-9 max-sm:pl-7 max-sm:min-h-[44px] sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
                   />
                 </div>
               </div>
@@ -274,7 +274,7 @@ export function HomePage() {
                   id="home-district"
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
-                  className={`${ui.input} max-sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
+                  className={`${ui.input} max-sm:min-h-[44px] sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
                 >
                   <option value="All">All Districts</option>
                   {KERALA_DISTRICTS.map((d) => (
@@ -294,7 +294,7 @@ export function HomePage() {
                   value={divisionQuery}
                   onChange={(e) => setDivisionQuery(e.target.value)}
                   placeholder="Division"
-                  className={`${ui.input} max-sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
+                  className={`${ui.input} max-sm:min-h-[44px] sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
                 />
               </div>
             </div>

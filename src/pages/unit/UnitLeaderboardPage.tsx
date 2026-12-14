@@ -59,7 +59,7 @@ export function UnitLeaderboardPage() {
           <button
             type="button"
             onClick={() => setScope('month')}
-            className={`min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
+            className={`min-h-[44px] sm:min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
               scope === 'month' ? 'bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
             }`}
           >
@@ -68,7 +68,7 @@ export function UnitLeaderboardPage() {
           <button
             type="button"
             onClick={() => setScope('all')}
-            className={`min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
+            className={`min-h-[44px] sm:min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
               scope === 'all' ? 'bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
             }`}
           >

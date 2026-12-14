@@ -274,7 +274,7 @@ export function UnitAdminPage() {
     return (
       <main className="mx-auto max-w-xl px-4 py-12 text-center">
         <p className="font-bold text-ssf-ink">Unit not found.</p>
-        <Link to="/" className="mt-3 inline-block text-sm text-ssf-green">
+        <Link to="/" className="mt-3 inline-flex min-h-[44px] items-center sm:min-h-0 text-sm text-ssf-green">
           Back to Home
         </Link>
       </main>
@@ -1087,7 +1087,7 @@ export function UnitAdminPage() {
                             type="button"
                             onClick={() => handleDeleteProgram(p.id)}
                             aria-label={`Delete ${p.title}`}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ssf-danger hover:bg-ssf-danger-bg"
+                            className="inline-flex h-11 w-11 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl text-ssf-danger hover:bg-ssf-danger-bg"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -1197,14 +1197,14 @@ export function UnitAdminPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleConfirmSubmission(sub.id)}
-                                    className="min-h-[36px] rounded-[8px] bg-ssf-green px-3 py-1 font-semibold text-white"
+                                    className="min-h-[44px] sm:min-h-[36px] rounded-[8px] bg-ssf-green px-3 py-1 font-semibold text-white"
                                   >
                                     Confirm
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleRejectSubmission(sub.id)}
-                                    className="min-h-[36px] rounded-[8px] border border-ssf-border bg-ssf-card px-3 py-1 font-semibold text-ssf-ink"
+                                    className="min-h-[44px] sm:min-h-[36px] rounded-[8px] border border-ssf-border bg-ssf-card px-3 py-1 font-semibold text-ssf-ink"
                                   >
                                     Reject
                                   </button>
@@ -1354,7 +1354,7 @@ export function UnitAdminPage() {
                             showError(err);
                           }
                         }}
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ssf-danger hover:bg-ssf-danger-bg"
+                        className="inline-flex h-11 w-11 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl text-ssf-danger hover:bg-ssf-danger-bg"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -1860,7 +1860,7 @@ export function UnitAdminPage() {
                     type="button"
                     onClick={() => setSColour(c.value)}
                     aria-label={c.name}
-                    className={`h-8 w-8 rounded-full border-2 ${
+                    className={`h-11 w-11 sm:h-8 sm:w-8 rounded-full border-2 ${
                       sColour === c.value ? 'scale-110 border-ssf-ink' : 'border-transparent'
                     }`}
                     style={{ backgroundColor: c.value }}

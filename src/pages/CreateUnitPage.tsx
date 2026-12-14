@@ -284,7 +284,7 @@ export function CreateUnitPage() {
                       type="button"
                       onClick={() => setThemeColour(c.value)}
                       aria-label={c.name}
-                      className={`h-8 w-8 rounded-full border-2 ${
+                      className={`h-11 w-11 sm:h-8 sm:w-8 rounded-full border-2 ${
                         themeColour === c.value ? 'scale-110 border-ssf-ink' : 'border-transparent'
                       }`}
                       style={{ backgroundColor: c.value }}

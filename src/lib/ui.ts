@@ -5,11 +5,11 @@
  */
 export const ui = {
   btnPrimary:
-    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-ssf-green px-6 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-ssf-green-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-ssf-green px-6 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-ssf-green-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green focus-visible:ring-offset-2',
   btnSecondary:
-    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-ssf-blue bg-white px-5 py-2.5 text-sm font-semibold text-ssf-blue transition duration-200 active:scale-[0.98] hover:bg-ssf-blue-tint disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-ssf-blue bg-white px-5 py-2.5 text-sm font-semibold text-ssf-blue transition duration-200 active:scale-[0.98] hover:bg-ssf-blue-tint disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green focus-visible:ring-offset-2',
   btnDanger:
-    'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-ssf-danger-border bg-white px-4 py-2 text-xs font-semibold text-ssf-danger transition duration-200 active:scale-[0.98] hover:border-ssf-danger hover:bg-ssf-danger-bg',
+    'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-ssf-danger-border bg-white px-4 py-2 text-xs font-semibold text-ssf-danger transition duration-200 active:scale-[0.98] hover:border-ssf-danger hover:bg-ssf-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green focus-visible:ring-offset-2',
   input:
     'min-h-[44px] w-full rounded-xl border border-ssf-line-strong bg-white px-3.5 py-2.5 text-sm text-ssf-ink placeholder:text-ssf-muted/70 transition focus:border-ssf-blue focus:outline-none focus:ring-2 focus:ring-ssf-blue/20 disabled:bg-ssf-subtle',
   textarea:

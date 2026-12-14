@@ -82,7 +82,7 @@ export function UnitLoadError({ message, onRetry }: { message: string; onRetry: 
   return (
     <main className="mx-auto max-w-xl px-4 py-12">
       <ErrorNotice message={message} onRetry={onRetry} />
-      <Link to="/" className="mt-4 inline-block text-sm font-semibold text-ssf-green hover:underline">
+      <Link to="/" className="mt-4 inline-flex min-h-[44px] items-center sm:min-h-0 text-sm font-semibold text-ssf-green hover:underline">
         Back to all units
       </Link>
     </main>

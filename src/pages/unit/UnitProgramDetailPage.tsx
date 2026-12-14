@@ -133,7 +133,7 @@ export function UnitProgramDetailPage() {
       return (
         <div className="mx-auto max-w-xl px-4 py-12">
           <ErrorNotice message={(unitError || loadError) as string} onRetry={retry} />
-          <Link to={unit ? `/u/${unit.slug}/programs` : '/'} className="mt-4 inline-block text-sm font-semibold text-ssf-green">
+          <Link to={unit ? `/u/${unit.slug}/programs` : '/'} className="mt-4 inline-flex min-h-[44px] items-center sm:min-h-0 text-sm font-semibold text-ssf-green">
             {unit ? 'Back to programs' : 'Back to all units'}
           </Link>
         </div>
@@ -144,7 +144,7 @@ export function UnitProgramDetailPage() {
     return (
       <div className="mx-auto max-w-xl px-4 py-12">
         <ErrorNotice message="Program not found." />
-        <Link to={unit ? `/u/${unit.slug}/programs` : '/'} className="mt-4 inline-block text-sm font-semibold text-ssf-green">
+        <Link to={unit ? `/u/${unit.slug}/programs` : '/'} className="mt-4 inline-flex min-h-[44px] items-center sm:min-h-0 text-sm font-semibold text-ssf-green">
           Back to programs
         </Link>
       </div>
@@ -161,7 +161,7 @@ export function UnitProgramDetailPage() {
   return (
     <UnitShell unit={unit}>
       <div className="mb-4">
-        <Link to={`/u/${unit.slug}/programs`} className="text-xs font-semibold text-ssf-green hover:underline">
+        <Link to={`/u/${unit.slug}/programs`} className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
           Back to all programs
         </Link>
       </div>

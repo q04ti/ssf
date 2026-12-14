@@ -97,7 +97,7 @@ export function UnitCircularsPage() {
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Search circulars..."
                 aria-label="Search circulars"
-                className={`${ui.input} pl-9 max-sm:pl-7 max-sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
+                className={`${ui.input} pl-9 max-sm:pl-7 max-sm:min-h-[44px] sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
               />
             </div>
           </div>
@@ -110,7 +110,7 @@ export function UnitCircularsPage() {
               value={monthFilter}
               onChange={(e) => setMonthFilter(e.target.value)}
               aria-label="Filter by month"
-              className={`${ui.input} max-sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
+              className={`${ui.input} max-sm:min-h-[44px] sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
             >
               <option value="all">All Months</option>
               {months.map((m) => (

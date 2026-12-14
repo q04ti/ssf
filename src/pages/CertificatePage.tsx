@@ -48,7 +48,7 @@ export function CertificatePage() {
     return (
       <main className="mx-auto max-w-xl px-4 py-12">
         <ErrorNotice message={error} onRetry={() => setAttempt((n) => n + 1)} />
-        <Link to="/dashboard" className="mt-4 inline-block text-sm font-semibold text-ssf-green hover:underline">
+        <Link to="/dashboard" className="mt-4 inline-flex min-h-[44px] items-center sm:min-h-0 text-sm font-semibold text-ssf-green hover:underline">
           Back to Dashboard
         </Link>
       </main>
@@ -64,7 +64,7 @@ export function CertificatePage() {
             Reach Silver (150 or more points) or Gold (300 or more points) in this unit to unlock your official
             downloadable certificate.
           </p>
-          <Link to="/dashboard" className="mt-4 inline-block text-sm font-semibold text-ssf-green hover:underline">
+          <Link to="/dashboard" className="mt-4 inline-flex min-h-[44px] items-center sm:min-h-0 text-sm font-semibold text-ssf-green hover:underline">
             Back to Dashboard
           </Link>
         </div>
@@ -75,7 +75,7 @@ export function CertificatePage() {
   return (
     <main className="certificate-page mx-auto max-w-4xl px-4 py-10">
       <div className="no-print mb-6 flex items-center justify-between">
-        <Link to="/dashboard" className="text-sm font-semibold text-ssf-green hover:underline">
+        <Link to="/dashboard" className="inline-flex min-h-[44px] items-center sm:min-h-0 text-sm font-semibold text-ssf-green hover:underline">
           Back to Dashboard
         </Link>
         <button type="button" onClick={() => window.print()} className={ui.btnPrimary}>

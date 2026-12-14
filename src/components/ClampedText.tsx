@@ -28,7 +28,7 @@ export function ClampedText({ text, className = '' }: { text: string; className?
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
-          className="mt-1 text-xs font-semibold text-ssf-green hover:underline"
+          className="mt-1 inline-flex min-h-[44px] items-center text-xs font-semibold text-ssf-green hover:underline sm:min-h-0"
         >
           {expanded ? 'Show less' : 'Show more'}
         </button>

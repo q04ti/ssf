@@ -183,7 +183,7 @@ export function DashboardPage() {
                       {u.status}
                     </span>
                     {u.status === 'rejected' && !hasUnit && (
-                      <Link to="/create-unit" className="text-xs font-semibold text-ssf-green hover:underline">
+                      <Link to="/create-unit" className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
                         Edit and Resubmit
                       </Link>
                     )}
@@ -312,7 +312,7 @@ export function DashboardPage() {
                   </h3>
                   <Link
                     to={`/u/${approvedMembership.unit.slug}/programs`}
-                    className="text-xs font-semibold text-ssf-green hover:underline"
+                    className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
                   >
                     All programs
                   </Link>
@@ -378,7 +378,7 @@ export function DashboardPage() {
                       <h3 className="flex items-center gap-2.5 text-base font-bold text-ssf-ink"><IconTile icon={FileText} />Latest Circulars</h3>
                       <Link
                         to={`/u/${approvedMembership.unit.slug}/circulars`}
-                        className="text-xs font-semibold text-ssf-green hover:underline"
+                        className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
                       >
                         All circulars
                       </Link>

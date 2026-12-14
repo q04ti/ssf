@@ -227,7 +227,7 @@ export function UnitHomePage() {
           className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted"
         />
         {item.href && (
-          <Link to={item.href} className="mt-3 inline-block text-xs font-semibold text-ssf-green hover:underline">
+          <Link to={item.href} className="mt-3 inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
             View details
           </Link>
         )}
@@ -246,7 +246,7 @@ export function UnitHomePage() {
     return (
       <main className="mx-auto max-w-xl px-4 py-12">
         <ErrorNotice message={error || 'Unit not found.'} onRetry={() => void reload()} />
-        <Link to="/" className="mt-4 inline-block text-sm font-semibold text-ssf-green hover:underline">
+        <Link to="/" className="mt-4 inline-flex min-h-[44px] items-center sm:min-h-0 text-sm font-semibold text-ssf-green hover:underline">
           Back to all units
         </Link>
       </main>
@@ -288,7 +288,7 @@ export function UnitHomePage() {
               <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Calendar} />Upcoming Programs</h2>
               <Link
                 to={`/u/${unit.slug}/programs`}
-                className="text-xs font-semibold text-ssf-green hover:underline"
+                className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
               >
                 View all
               </Link>
@@ -473,7 +473,7 @@ export function UnitHomePage() {
               <h2 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Trophy} />Monthly Top 5</h2>
               <Link
                 to={`/u/${unit.slug}/leaderboard`}
-                className="text-xs font-semibold text-ssf-green hover:underline"
+                className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
               >
                 Full board
               </Link>

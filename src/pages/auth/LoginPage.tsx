@@ -100,7 +100,7 @@ export function LoginPage() {
               <label htmlFor="login-password" className="text-[13px] font-semibold text-ssf-ink">
                 Password
               </label>
-              <Link to="/auth/forgot-password" className="text-xs font-semibold text-ssf-green hover:underline">
+              <Link to="/auth/forgot-password" className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
                 Forgot password?
               </Link>
             </div>
@@ -135,7 +135,7 @@ export function LoginPage() {
               type="button"
               onClick={handleResendConfirmation}
               disabled={resending}
-              className="text-xs font-semibold text-ssf-green hover:underline disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline disabled:opacity-50"
             >
               {resending ? 'Sending confirmation link...' : 'Need a new confirmation link? Resend email'}
             </button>
