@@ -1,4 +1,6 @@
 import FadeImage from '../../components/FadeImage';
+import { Avatar } from '../../components/Avatar';
+import { RankBadge } from '../../components/RankBadge';
 import { Award, Calendar, FileText, Gift, Info, MapPin, Megaphone, Pin, Trophy, Users } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -558,13 +560,8 @@ export function UnitHomePage() {
                   className={`${ui.row} flex items-center justify-between gap-3 ${entry.user_id === user?.id ? '!bg-ssf-green/10' : ''}`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span
-                      className={`w-7 shrink-0 tabular-nums ${
-                        entry.rank === 1 ? 'text-lg font-extrabold text-ssf-green' : 'text-sm font-bold text-ssf-muted'
-                      }`}
-                    >
-                      #{entry.rank}
-                    </span>
+                    <RankBadge rank={entry.rank} />
+                    <Avatar name={entry.display_name} />
                     <div className="min-w-0">
                       <p className={`truncate text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
                         {entry.display_name}

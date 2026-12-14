@@ -1,4 +1,5 @@
 import FadeImage from '../../components/FadeImage';
+import { Avatar } from '../../components/Avatar';
 import { Award, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Pencil, Pin, PinOff, Plus, QrCode, Settings, ShieldAlert, Trash2, Users, X } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { CollapsibleRow } from '../../components/CollapsibleRow';
@@ -1435,7 +1436,10 @@ export function UnitAdminPage() {
                 <div className={`mt-3 ${ui.dividerList}`}>
                   {pendingMembers.map((m) => (
                     <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
-                      <span className="min-w-0 break-words text-sm font-bold text-ssf-ink">{m.full_name}</span>
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <Avatar name={m.full_name} />
+                        <span className="min-w-0 break-words text-sm font-bold text-ssf-ink">{m.full_name}</span>
+                      </span>
                       <div className="flex gap-2">
                         <button
                           type="button"

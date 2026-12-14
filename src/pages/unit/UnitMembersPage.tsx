@@ -1,6 +1,7 @@
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { Avatar } from '../../components/Avatar';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
 import { SectionHero } from '../../components/PageHeader';
 import { SectionHeroSkeleton, MemberCardsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
@@ -84,8 +85,9 @@ export function UnitMembersPage() {
         <div className="grid gap-3 sm:grid-cols-2">
           {members.map((m) => (
             <div key={m.user_id} className={`flex flex-col justify-between gap-2 sm:flex-row sm:items-center rounded-2xl border border-ssf-border bg-white p-4`}>
-              <div className="flex items-center gap-3">
-                <p className="text-base font-bold text-ssf-ink">{m.first_name}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <Avatar name={m.first_name} />
+                <p className="min-w-0 break-words text-base font-bold text-ssf-ink">{m.first_name}</p>
                 <LevelBadge level={m.level} />
               </div>
               {m.badges.length > 0 && (

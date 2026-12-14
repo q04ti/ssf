@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge, StreakBadge } from '../../components/LevelBadge';
+import { Avatar } from '../../components/Avatar';
+import { RankBadge } from '../../components/RankBadge';
 import { YouTag } from '../../components/DayPill';
 import { SectionHero } from '../../components/PageHeader';
 import { LeaderboardSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
@@ -114,8 +116,11 @@ export function UnitLeaderboardPage() {
                 key={entry.user_id}
                 className={`rounded-2xl border p-6 ${tones[i]} ${entry.user_id === user?.id ? 'ring-2 ring-ssf-green' : ''}`}
               >
-                <p className="text-5xl font-extrabold text-ssf-ink">#{entry.rank}</p>
-                <p className="mt-2 break-words text-lg font-bold text-ssf-ink">
+                <div className="flex items-center gap-3">
+                  <RankBadge rank={entry.rank} className="!h-10 !w-10 !text-base" />
+                  <Avatar name={entry.display_name} />
+                </div>
+                <p className="mt-3 break-words text-lg font-bold text-ssf-ink">
                   {entry.display_name}
                   {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
                 </p>
@@ -141,17 +146,12 @@ export function UnitLeaderboardPage() {
                   className={`transition-colors hover:bg-ssf-blue-tint ${entry.user_id === user?.id ? '!bg-ssf-green/10' : ''}`}
                 >
                   <td className="px-5 py-4 align-top">
-                    <span
-                      className={`tabular-nums ${
-                        entry.rank === 1
-                          ? 'text-2xl font-extrabold text-ssf-green'
-                          : 'text-sm font-bold text-ssf-muted'
-                      }`}
-                    >
-                      #{entry.rank}
-                    </span>
+                    <RankBadge rank={entry.rank} />
                   </td>
                   <td className="px-4 py-4">
+                    <div className="flex items-start gap-3">
+                    <Avatar name={entry.display_name} />
+                    <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span
                         className={`break-words text-ssf-ink ${
@@ -174,6 +174,8 @@ export function UnitLeaderboardPage() {
                         ))}
                       </div>
                     )}
+                    </div>
+                    </div>
                   </td>
                   <td className="hidden px-4 py-4 text-sm tabular-nums text-ssf-muted sm:table-cell">
                     {entry.programs_attended}
