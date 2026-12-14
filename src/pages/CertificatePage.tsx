@@ -6,6 +6,7 @@ import { CertificateSkeleton } from '../components/Skeletons';
 import { ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
+import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
 import type { MemberLevel, Unit } from '../types';
 
@@ -111,7 +112,7 @@ export function CertificatePage() {
           </div>
           <div>
             <p className="font-bold text-ssf-ink">
-              {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+              {formatDate(new Date().toISOString())}
             </p>
             <p>Date Issued</p>
           </div>

@@ -16,7 +16,7 @@ import { supabase } from '../../lib/supabase';
 import { invalidateUnitCache, useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { ACCEPTED_TYPES, uploadUnitImage } from '../../lib/uploads';
-import { formatDate, formatTime } from '../../lib/levels';
+import { formatDate, formatDateTime, formatTime } from '../../lib/format';
 import { ui } from '../../lib/ui';
 import {
   KERALA_DISTRICTS,
@@ -861,7 +861,13 @@ export function UnitAdminPage() {
             <section className={ui.panel}>
               <h3 className="text-lg font-bold text-ssf-ink">Posted Updates ({unitUpdates.length})</h3>
               {unitUpdates.length === 0 ? (
-                <p className="mt-2 text-sm text-ssf-muted">Nothing posted yet.</p>
+                <div className="mt-3">
+                  <EmptyState
+                    compact
+                    title="No updates yet"
+                    description="Nothing posted yet."
+                  />
+                </div>
               ) : (
                 <div className="mt-3 space-y-2.5">
                   {unitUpdates.map((item) => (
@@ -1080,7 +1086,7 @@ export function UnitAdminPage() {
                           <div className="min-w-0">
                             <p className="break-words text-sm font-bold text-ssf-ink">{p.title}</p>
                             <p className="mt-0.5 text-xs text-ssf-muted">
-                              {formatDate(p.date)}, {formatTime(p.start_time)}, {p.rsvp_count ?? 0} RSVPs
+                              {formatDateTime(p.date, p.start_time)}, {p.rsvp_count ?? 0} RSVPs
                             </p>
                           </div>
                           <button
@@ -1174,7 +1180,7 @@ export function UnitAdminPage() {
                             {checkInCode.code}
                           </p>
                           <p className="mt-1 text-[11px] text-ssf-muted">
-                            Expires: {new Date(checkInCode.expires_at).toLocaleString('en-IN')}
+                            Expires: {formatDateTime(checkInCode.expires_at)}
                           </p>
                         </div>
                       </div>

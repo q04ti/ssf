@@ -10,7 +10,8 @@ import { useAuth } from '../context/AuthContext';
 import { api, type MyDashboardData } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
 import { useConfirm } from '../components/ConfirmDialog';
-import { formatDate, formatTime, isPastProgram } from '../lib/levels';
+import { formatDate, formatDateTime } from '../lib/format';
+import { isPastProgram } from '../lib/levels';
 import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
 import { ui } from '../lib/ui';
 import type { Circular, Program, UnitUpdate } from '../types';
@@ -318,7 +319,11 @@ export function DashboardPage() {
                   </Link>
                 </div>
                 {unitPrograms.length === 0 ? (
-                  <p className="rounded-xl bg-white px-4 py-4 text-sm text-ssf-ink/80">No upcoming programs posted yet.</p>
+                  <EmptyState
+                    compact
+                    title="No upcoming programs"
+                    description="No upcoming programs posted yet."
+                  />
                 ) : (
                   <div className={ui.dividerList}>
                     {unitPrograms.map((p) => (
@@ -332,7 +337,7 @@ export function DashboardPage() {
                           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ssf-muted">
                             <span className="inline-flex items-center gap-1">
                               <Calendar className="h-3 w-3 text-ssf-green" aria-hidden="true" />
-                              {formatDate(p.date)}, {formatTime(p.start_time)}
+                              {formatDateTime(p.date, p.start_time)}
                             </span>
                             <span className="inline-flex items-center gap-1">
                               <MapPin className="h-3 w-3 text-ssf-green" aria-hidden="true" />
@@ -356,7 +361,9 @@ export function DashboardPage() {
                       Unit Updates
                     </h3>
                     {unitUpdates.length === 0 ? (
-                      <p className="mt-3 text-xs text-ssf-muted">No updates posted yet.</p>
+                      <div className="mt-3">
+                        <EmptyState compact title="No updates yet" description="No updates posted yet." />
+                      </div>
                     ) : (
                       <div className={ui.dividerList}>
                         {unitUpdates.map((u) => (
@@ -384,7 +391,9 @@ export function DashboardPage() {
                       </Link>
                     </div>
                     {unitCirculars.length === 0 ? (
-                      <p className="mt-3 text-xs text-ssf-muted">No circulars published yet.</p>
+                      <div className="mt-3">
+                        <EmptyState compact title="No circulars yet" description="No circulars published yet." />
+                      </div>
                     ) : (
                       <div className={ui.dividerList}>
                         {unitCirculars.map((c) => (
@@ -436,8 +445,17 @@ export function DashboardPage() {
         <section className={`relative overflow-hidden ${ui.panel}`}>
           <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={CalendarCheck} />My Upcoming RSVPs</h2>
           {data.rsvps.length === 0 ? (
-            <div className="relative mt-4 rounded-2xl bg-white px-4 py-8 text-center">
-              <p className="text-sm font-medium text-ssf-ink">No active RSVPs yet.</p>
+            <div className="relative mt-4">
+              <EmptyState
+                compact
+                title="No active RSVPs"
+                description="RSVP to a program and it will show up here."
+                action={
+                  <Link to="/units" className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
+                    Browse units
+                  </Link>
+                }
+              />
             </div>
           ) : (
             <div className={`relative mt-3 ${ui.dividerList}`}>
@@ -451,7 +469,7 @@ export function DashboardPage() {
                     <div className="min-w-0 break-words">
                       <p className="text-sm font-bold text-ssf-ink">{program.title}</p>
                       <p className="text-xs text-ssf-muted">
-                        {unit.name}, {formatDate(program.date)} at {formatTime(program.start_time)}
+                        {unit.name}, {formatDateTime(program.date, program.start_time)}
                       </p>
                     </div>
                     <span className="shrink-0 rounded-full bg-ssf-green px-3 py-1 text-xs font-bold text-white">Going</span>
@@ -465,8 +483,12 @@ export function DashboardPage() {
         <section className={`relative overflow-hidden ${ui.panel}`}>
           <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={ClipboardCheck} />My Attendance History</h2>
           {data.attendanceHistory.length === 0 ? (
-            <div className="relative mt-4 rounded-2xl bg-white px-4 py-8 text-center">
-              <p className="text-sm font-medium text-ssf-ink">No confirmed attendances yet.</p>
+            <div className="relative mt-4">
+              <EmptyState
+                compact
+                title="No attendance yet"
+                description="No confirmed attendances yet."
+              />
             </div>
           ) : (
             <div className={`relative mt-3 ${ui.dividerList}`}>
@@ -496,8 +518,8 @@ export function DashboardPage() {
         </div>
 
         {data.pointsHistory.length === 0 ? (
-          <div className="mt-4 rounded-2xl bg-white px-4 py-8 text-center">
-            <p className="text-sm font-medium text-ssf-ink">No points recorded yet.</p>
+          <div className="mt-4">
+            <EmptyState compact title="No points yet" description="No points recorded yet." />
           </div>
         ) : (
           <div className="mt-4 overflow-x-auto rounded-2xl bg-white">

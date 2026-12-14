@@ -8,9 +8,8 @@ import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
+import { formatDate, formatTime } from '../../lib/format';
 import {
-  formatDate,
-  formatTime,
   getPriorityReservedSeats,
   getWhatsAppShareUrl,
 } from '../../lib/levels';

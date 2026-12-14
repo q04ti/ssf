@@ -2,11 +2,11 @@ import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin } fr
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CalendarSkeleton, ProgramRowsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
-import { ErrorNotice, UnitLoadError } from '../../components/StateViews';
+import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
-import { formatDate, formatTime } from '../../lib/levels';
+import { formatDate, formatTime } from '../../lib/format';
 import { ui } from '../../lib/ui';
 import type { Program } from '../../types';
 
@@ -169,7 +169,19 @@ export function UnitCalendarPage() {
           ) : !ready ? (
             <ProgramRowsSkeleton count={2} />
           ) : selectedPrograms.length === 0 ? (
-            <p className="rounded-xl bg-white px-4 py-4 text-sm text-ssf-ink/80">No programs scheduled on this date.</p>
+            <EmptyState
+              compact
+              title="No programs on this date"
+              description="No programs scheduled on this date."
+              action={
+                <Link
+                  to={`/u/${unit.slug}/programs`}
+                  className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
+                >
+                  View all programs
+                </Link>
+              }
+            />
           ) : (
             <div className={ui.dividerList}>
               {selectedPrograms.map((p) => (

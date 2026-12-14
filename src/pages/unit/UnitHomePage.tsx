@@ -17,7 +17,8 @@ import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
-import { formatDate, formatTime, isPastProgram } from '../../lib/levels';
+import { formatDate, formatDateTime } from '../../lib/format';
+import { isPastProgram } from '../../lib/levels';
 import { ui } from '../../lib/ui';
 import type { Circular, LeaderboardEntry, Program, RewardItem, UnitUpdate } from '../../types';
 
@@ -154,7 +155,7 @@ export function UnitHomePage() {
         kind: 'program',
         timestamp: p.created_at,
         title: p.title,
-        subtitle: `${formatDate(p.date)}, ${formatTime(p.start_time)} at ${p.venue}`,
+        subtitle: `${formatDateTime(p.date, p.start_time)} at ${p.venue}`,
         body: p.description,
         tag: isPastProgram(p) ? 'Past Program' : p.category,
         imageUrl: p.photos[0] || null,
@@ -296,9 +297,16 @@ export function UnitHomePage() {
             {!ready ? (
               <ProgramRowsSkeleton count={3} />
             ) : upcomingPrograms.length === 0 ? (
-              <div className="rounded-2xl bg-white px-4 py-8 text-center">
-                <p className="text-sm font-medium text-ssf-ink">No upcoming programs posted yet.</p>
-              </div>
+              <EmptyState
+                compact
+                title="No upcoming programs"
+                description="No upcoming programs posted yet."
+                action={
+                  <Link to={`/u/${unit.slug}/programs`} className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
+                    View all programs
+                  </Link>
+                }
+              />
             ) : (
               <div className={ui.dividerList}>
                 {upcomingPrograms.map((p) => (
@@ -315,7 +323,7 @@ export function UnitHomePage() {
                       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ssf-muted">
                         <span className="inline-flex items-center gap-1.5">
                           <Calendar className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
-                          {formatDate(p.date)}, {formatTime(p.start_time)}
+                          {formatDateTime(p.date, p.start_time)}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <MapPin className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
@@ -510,7 +518,11 @@ export function UnitHomePage() {
                 </div>
               ))}
               {leaderboard.length === 0 && (
-                <p className="rounded-xl bg-white px-4 py-4 text-sm text-ssf-ink/80">No points recorded this month yet.</p>
+                <EmptyState
+                  compact
+                  title="No points yet"
+                  description="No points recorded this month yet."
+                />
               )}
             </div>
             )}

@@ -8,7 +8,7 @@ import { StatTilesSkeleton, UnitCardsSkeleton } from '../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
-import { formatDate } from '../lib/levels';
+import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
 import { KERALA_DISTRICTS, type UnitSummary } from '../types';
 

@@ -7,7 +7,7 @@ import { PlatformAdminSkeleton } from '../components/Skeletons';
 import { ErrorNotice } from '../components/StateViews';
 import { useConfirm } from '../components/ConfirmDialog';
 import { api } from '../lib/api';
-import { formatDate } from '../lib/levels';
+import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
 import type { Unit, UnitStatus } from '../types';
 

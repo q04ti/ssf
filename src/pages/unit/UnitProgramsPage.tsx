@@ -8,7 +8,8 @@ import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateVi
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
-import { formatDate, formatTime, getPriorityReservedSeats, isPastProgram } from '../../lib/levels';
+import { formatDate, formatTime } from '../../lib/format';
+import { getPriorityReservedSeats, isPastProgram } from '../../lib/levels';
 import type { Program } from '../../types';
 
 export function UnitProgramsPage() {

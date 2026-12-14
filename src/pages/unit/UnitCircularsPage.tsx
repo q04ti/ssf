@@ -8,7 +8,7 @@ import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateVi
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
-import { formatDate } from '../../lib/levels';
+import { formatDate } from '../../lib/format';
 import { ui } from '../../lib/ui';
 import type { Circular } from '../../types';
 

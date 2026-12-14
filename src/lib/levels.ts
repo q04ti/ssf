@@ -1,3 +1,4 @@
+import { formatDateTime } from './format';
 import type { MemberLevel, Program, Unit } from '../types';
 
 export function getLevelBadgeClasses(level: MemberLevel): string {
@@ -41,26 +42,6 @@ export function slugify(input: string): string {
     .replace(/^-|-$/g, '');
 }
 
-export function formatDate(dateStr: string): string {
-  if (!dateStr) return '';
-  const d = new Date(dateStr.includes('T') ? dateStr : `${dateStr}T00:00:00`);
-  return d.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-}
-
-export function formatTime(timeStr: string): string {
-  if (!timeStr) return '';
-  const [hStr, mStr] = timeStr.split(':');
-  const h = parseInt(hStr, 10);
-  const m = mStr || '00';
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:${m} ${ampm}`;
-}
-
 export function isPastProgram(program: Pick<Program, 'date' | 'end_time'>): boolean {
   const endDt = new Date(`${program.date}T${program.end_time || '23:59'}`);
   return endDt.getTime() < Date.now();
@@ -78,7 +59,7 @@ export function getWhatsAppShareUrl(program: Program, unit: Pick<Unit, 'name' | 
   const text = [
     `*${program.title}*`,
     `Unit: ${unit.name}`,
-    `Date: ${formatDate(program.date)} at ${formatTime(program.start_time)}`,
+    `Date: ${formatDateTime(program.date, program.start_time)}`,
     `Venue: ${program.venue}`,
     '',
     `Tap "I'm Coming" to RSVP & earn +5 bonus points:`,
