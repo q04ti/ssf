@@ -2,7 +2,7 @@ import { IconTile } from '../../components/Assets';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CollapsibleRow } from '../../components/CollapsibleRow';
+import { TimelineRow } from '../../components/TimelineRow';
 import { DayPill } from '../../components/DayPill';
 import { CalendarSkeleton, ProgramRowsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
@@ -10,8 +10,18 @@ import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatTime } from '../../lib/format';
+import { isPastProgram } from '../../lib/levels';
 import { ui } from '../../lib/ui';
 import type { Program } from '../../types';
+
+/** "Mon, 14 Dec" for a YYYY-MM-DD date. */
+function formatHeadingDate(key: string): string {
+  const d = new Date(`${key}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return key;
+  const wd = d.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+  const day = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return `${wd}, ${day}`;
+}
 
 export function UnitCalendarPage() {
   const { slug } = useParams();
@@ -164,10 +174,10 @@ export function UnitCalendarPage() {
         <div className={`lg:col-span-5 ${ui.panel} self-start`}>
           <div className={`flex items-center gap-2.5 ${ui.sectionHeader}`}>
             <IconTile icon={CalendarIcon} />
-            <h3 className="text-lg font-bold text-ssf-ink">
-              Programs on {formatDate(selectedDate)}
+            <h3 className="whitespace-nowrap text-lg font-bold text-ssf-ink">
+              {formatHeadingDate(selectedDate)}
             </h3>
-            <DayPill date={selectedDate} />
+            <DayPill date={selectedDate} className="shrink-0" />
           </div>
           {dataError ? (
             <div>
@@ -197,13 +207,15 @@ export function UnitCalendarPage() {
               }
             />
           ) : (
-            <div className="grid gap-2.5">
+            <div className="divide-y divide-ssf-border">
               {selectedPrograms.map((p) => (
-                <CollapsibleRow
+                <TimelineRow
                   key={p.id}
                   label={p.category}
-                  icon={CalendarIcon}
                   title={p.title}
+                  dateKey={p.date}
+                  upcoming={!isPastProgram(p)}
+                  rail={false}
                   meta={`${formatTime(p.start_time)} to ${formatTime(p.end_time)} at ${p.venue}`}
                 >
                   <p className="flex items-center gap-1.5 text-xs text-ssf-muted">
@@ -225,7 +237,7 @@ export function UnitCalendarPage() {
                   >
                     View details
                   </Link>
-                </CollapsibleRow>
+                </TimelineRow>
               ))}
             </div>
           )}

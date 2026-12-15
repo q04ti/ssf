@@ -171,15 +171,12 @@ export function ProgramCardsSkeleton({ count = 3 }: { count?: number }) {
   );
 }
 
-/** Compact program rows inside a panel (unit home, dashboard). */
+/** Compact hairline-divided rows inside a panel (unit home, dashboard). */
 export function ProgramRowsSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="space-y-2.5" aria-hidden="true">
+    <div className="divide-y divide-ssf-border" aria-hidden="true">
       {Array.from({ length: count }).map((_, i) => (
-        <div
-          key={i}
-          className="flex items-center justify-between gap-3 rounded-xl border border-ssf-border bg-white px-4 py-3"
-        >
+        <div key={i} className="flex items-center justify-between gap-3 py-3">
           <div className="min-w-0 flex-1 space-y-2">
             <Skeleton className={`h-4 ${pick(i)}`} />
             <Skeleton className="h-3 w-1/2" />
@@ -188,6 +185,25 @@ export function ProgramRowsSkeleton({ count = 3 }: { count?: number }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Flat timeline rows (date tile, label, title) in one panel: circulars and programs lists. */
+export function TimelineRowsSkeleton({ count = 5, label = 'Loading' }: { count?: number; label?: string }) {
+  return (
+    <SkeletonRegion label={label} className={`${ui.panel} !py-2`}>
+      <div className="divide-y divide-ssf-border" aria-hidden="true">
+        {Array.from({ length: count }).map((_, i) => (
+          <div key={i} className="flex items-start gap-3 py-3">
+            <Skeleton className="h-12 w-11 rounded-xl" />
+            <div className="min-w-0 flex-1 space-y-2 pt-0.5">
+              <Skeleton className="h-3 w-16" />
+              <Skeleton className={`h-4 ${pick(i + 1)}`} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </SkeletonRegion>
   );
 }
 
@@ -284,26 +300,7 @@ export function MemberCardsSkeleton({ count = 6 }: { count?: number }) {
 
 /** Circular notice items. */
 export function CircularItemsSkeleton({ count = 5 }: { count?: number }) {
-  return (
-    <SkeletonRegion label="Loading circulars" className="grid gap-2.5">
-      {Array.from({ length: count }).map((_, i) => (
-        <CompactRowSkeleton key={i} index={i} accent="bg-ssf-blue-tint" />
-      ))}
-    </SkeletonRegion>
-  );
-}
-
-/** One compact collapsed row: type + date line, then a title line. */
-function CompactRowSkeleton({ index, accent = 'bg-ssf-green-tint' }: { index: number; accent?: string }) {
-  return (
-    <div className="space-y-2 rounded-xl border border-l-2 border-ssf-border border-l-ssf-border bg-white px-3.5 py-3">
-      <div className="flex items-center gap-3">
-        <Skeleton className={`h-3 w-20 ${accent}`} />
-        <Skeleton className="h-3 w-12" />
-      </div>
-      <Skeleton className={`h-4 ${pick(index + 1)}`} />
-    </div>
-  );
+  return <TimelineRowsSkeleton count={count} label="Loading circulars" />;
 }
 
 /** Compact feed rows (unit home timeline). */

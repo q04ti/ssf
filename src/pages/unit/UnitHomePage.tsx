@@ -1,6 +1,5 @@
 import FadeImage from '../../components/FadeImage';
 import { Avatar } from '../../components/Avatar';
-import { RankBadge } from '../../components/RankBadge';
 import { Award, Calendar, FileText, Gift, Info, MapPin, Megaphone, Newspaper, Pin, Trophy, Users } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -385,17 +384,17 @@ export function UnitHomePage() {
                 }
               />
             ) : (
-              <div className={ui.dividerList}>
+              <div className="divide-y divide-ssf-border">
                 {upcomingPrograms.map((p) => (
                   <Link
                     key={p.id}
                     to={`/u/${unit.slug}/programs/${p.id}`}
-                    className={`${ui.row} flex flex-col justify-between gap-3 transition hover:bg-white sm:flex-row sm:items-center`}
+                    className="flex flex-col justify-between gap-3 py-3 transition-colors hover:bg-ssf-subtle sm:flex-row sm:items-center"
                   >
                     <div className="flex min-w-0 items-start gap-3">
                     <DateTile date={p.date} />
                     <div className="min-w-0">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-ssf-green">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-ssf-muted">
                         {p.category}
                       </span>
                       <h3 className="mt-0.5 break-words text-base font-bold text-ssf-ink">{p.title}</h3>
@@ -445,6 +444,17 @@ export function UnitHomePage() {
                 {redeemMsg.text}
               </div>
             )}
+            {!user && (
+              <p className="mb-1 text-sm text-ssf-muted">
+                Log in to redeem rewards.{' '}
+                <Link
+                  to={`/auth/login?next=${encodeURIComponent(`/u/${unit.slug}`)}`}
+                  className="font-semibold text-ssf-green hover:underline"
+                >
+                  Log in
+                </Link>
+              </p>
+            )}
             {rewardsLoadedFor !== unit.id ? (
               <ProgramRowsSkeleton count={2} />
             ) : rewardsError ? (
@@ -457,14 +467,14 @@ export function UnitHomePage() {
                 description="Rewards you can redeem with points will show up here."
               />
             ) : (
-              <div className={ui.dividerList}>
+              <div className="divide-y divide-ssf-border">
                 {rewards.map((item) => {
                   const soldOut = item.stock <= 0;
                   const canAfford = balance >= item.points_cost;
                   const canRedeem = isApprovedMember && !soldOut && canAfford && item.is_active;
                   const needMore = item.points_cost - balance;
                   const reason = !user
-                    ? 'Log in to redeem'
+                    ? null
                     : !isApprovedMember
                       ? 'Join this unit to redeem'
                       : soldOut
@@ -476,23 +486,23 @@ export function UnitHomePage() {
                             : null;
                   const reasonId = `redeem-reason-${item.id}`;
                   return (
-                    <div key={item.id} className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
-                      <div className="min-w-0">
-                        {item.image_url && (
-                          <FadeImage
-                            src={item.image_url}
-                            alt={item.title}
-                            frameClassName="mb-2 aspect-[16/9] w-full max-w-xs rounded-lg border border-ssf-border"
-                          />
-                        )}
-                        <div className="flex items-start gap-3">
-                          <IconTile icon={Gift} />
-                          <div className="min-w-0">
-                            <h3 className="break-words text-base font-bold text-ssf-ink">{item.title}</h3>
-                            {item.description && (
-                              <p className="mt-0.5 break-words text-xs text-ssf-muted">{item.description}</p>
-                            )}
-                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold tabular-nums">
+                    <div key={item.id} className="py-4">
+                      {item.image_url && (
+                        <FadeImage
+                          src={item.image_url}
+                          alt={item.title}
+                          frameClassName="mb-2 aspect-[16/9] w-full max-w-xs rounded-lg border border-ssf-border"
+                        />
+                      )}
+                      <div className="flex items-start gap-3">
+                        <IconTile icon={Gift} />
+                        <div className="min-w-0 flex-1">
+                          <h3 className="break-words text-base font-bold text-ssf-ink">{item.title}</h3>
+                          {item.description && (
+                            <p className="mt-0.5 break-words text-xs text-ssf-muted">{item.description}</p>
+                          )}
+                          <div className="mt-1.5 flex items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold tabular-nums">
                               <span className="rounded-full border border-ssf-green-border bg-ssf-green-tint px-2.5 py-0.5 text-ssf-green">
                                 {item.points_cost} pts
                               </span>
@@ -506,42 +516,33 @@ export function UnitHomePage() {
                                 {soldOut ? 'Out of stock' : `${item.stock} left`}
                               </span>
                             </div>
+                            {user && (
+                              <button
+                                type="button"
+                                aria-describedby={reason ? reasonId : undefined}
+                                disabled={!canRedeem || redeemingId !== null}
+                                onClick={() => void handleRedeem(item)}
+                                className={`${ui.btnPrimary} shrink-0 border border-transparent !px-4 text-xs disabled:border-ssf-border disabled:bg-white disabled:text-ssf-muted disabled:opacity-100 disabled:hover:bg-white disabled:active:scale-100`}
+                                title={
+                                  !isApprovedMember
+                                    ? 'Only approved unit members can redeem'
+                                    : soldOut
+                                      ? 'Out of stock'
+                                      : !canAfford
+                                        ? 'Not enough points'
+                                        : undefined
+                                }
+                              >
+                                {redeemingId === item.id ? 'Redeeming...' : 'Redeem'}
+                              </button>
+                            )}
                           </div>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
-                      <button
-                        type="button"
-                        aria-describedby={reason ? reasonId : undefined}
-                        disabled={!canRedeem || redeemingId !== null}
-                        onClick={() => void handleRedeem(item)}
-                        className={`${ui.btnPrimary} shrink-0 border border-transparent text-xs disabled:border-ssf-divider disabled:bg-white disabled:text-ssf-muted/40 disabled:opacity-100 disabled:hover:bg-white disabled:active:scale-100`}
-                        title={
-                          !isApprovedMember
-                            ? 'Only approved unit members can redeem'
-                            : soldOut
-                              ? 'Out of stock'
-                              : !canAfford
-                                ? 'Not enough points'
-                                : undefined
-                        }
-                      >
-                        {redeemingId === item.id ? 'Redeeming...' : 'Redeem'}
-                      </button>
-                      {reason && (
-                        <p id={reasonId} className="text-xs text-ssf-muted">
-                          {!user ? (
-                            <Link
-                              to={`/auth/login?next=${encodeURIComponent(`/u/${unit.slug}`)}`}
-                              className="font-semibold text-ssf-green hover:underline"
-                            >
+                          {reason && (
+                            <p id={reasonId} className="mt-1 text-right text-xs text-ssf-muted">
                               {reason}
-                            </Link>
-                          ) : (
-                            reason
+                            </p>
                           )}
-                        </p>
-                      )}
+                        </div>
                       </div>
                     </div>
                   );
@@ -604,21 +605,23 @@ export function UnitHomePage() {
                 <ProgramRowsSkeleton count={5} />
               </div>
             ) : (
-            <div className={`mt-4 ${ui.dividerList}`}>
+            <div className="mt-4 divide-y divide-ssf-border">
               {leaderboard.slice(0, 5).map((entry) => (
                 <div
                   key={entry.user_id}
-                  className={`${ui.row} flex items-center justify-between gap-3 ${entry.user_id === user?.id ? '!bg-ssf-green/10' : ''}`}
+                  className={`flex items-center justify-between gap-3 py-3 ${entry.user_id === user?.id ? '-mx-2 rounded-lg bg-ssf-green/10 px-2' : ''}`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <RankBadge rank={entry.rank} />
+                    <span className="w-4 shrink-0 text-center text-xs font-semibold tabular-nums text-ssf-muted">
+                      {entry.rank}
+                    </span>
                     <Avatar name={entry.display_name} />
                     <div className="min-w-0">
                       <p className={`truncate text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
                         {entry.display_name}
                         {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
                       </p>
-                      <p className="flex flex-wrap items-center gap-x-2 text-[11px] text-ssf-muted">
+                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ssf-muted">
                         <LevelBadge level={entry.level} />
                         {!!entry.streak && <StreakBadge weeks={entry.streak} className="text-ssf-green" />}
                       </p>

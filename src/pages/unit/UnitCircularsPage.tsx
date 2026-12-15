@@ -1,4 +1,4 @@
-import { CollapsibleRow } from '../../components/CollapsibleRow';
+import { TimelineRow } from '../../components/TimelineRow';
 import { FileText, Paperclip, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -8,9 +8,14 @@ import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateVi
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
-import { formatDate, formatDateShort } from '../../lib/format';
+import { formatDate } from '../../lib/format';
 import { ui } from '../../lib/ui';
 import type { Circular } from '../../types';
+
+const istDay = (ts: string) => {
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+};
 
 function localMonth(iso: string): string {
   const d = new Date(iso);
@@ -171,15 +176,15 @@ export function UnitCircularsPage() {
           />
         </div>
       ) : (
-        <div className="grid gap-2.5">
+        <div className={`${ui.panel} divide-y divide-ssf-border !py-2`}>
           {filtered.map((c) => (
-            <CollapsibleRow
+            <TimelineRow
               key={c.id}
               label={c.category}
-              icon={FileText}
               title={c.title}
-              date={formatDateShort(c.published_at)}
-              accentClassName="border-ssf-blue"
+              dateKey={istDay(c.published_at)}
+              upcoming={false}
+              rail={false}
               datePill={
                 (isRecent(c.published_at) || attachmentKind(c.attachment_url)) && (
                   <>
@@ -214,7 +219,7 @@ export function UnitCircularsPage() {
                   View Attachment
                 </a>
               )}
-            </CollapsibleRow>
+            </TimelineRow>
           ))}
         </div>
       )}

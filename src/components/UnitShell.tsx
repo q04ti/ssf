@@ -188,20 +188,20 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                     </span>
                   )}
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-ssf-muted sm:text-sm">
-                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2.5 py-1">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-ssf-green" aria-hidden="true" />
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-ssf-muted sm:gap-2 sm:text-sm">
+                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2 py-0.5 sm:px-2.5 sm:py-1">
+                    <MapPin className="hidden h-3.5 w-3.5 shrink-0 sm:block text-ssf-green" aria-hidden="true" />
                     <span className="min-w-0 break-words">
                       {unit.district}
                       {unit.division ? `, ${unit.division}` : ''}
                     </span>
                   </span>
-                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2.5 py-1 tabular-nums">
-                    <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 tabular-nums">
+                    <Users className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
                     {unit.member_count} members
                   </span>
-                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2.5 py-1 font-semibold tabular-nums text-ssf-green">
-                    <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-semibold tabular-nums text-ssf-green">
+                    <Award className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
                     {unit.total_points} points awarded
                   </span>
                 </div>

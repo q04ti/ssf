@@ -15,6 +15,8 @@ interface TimelineRowProps {
   datePill?: ReactNode;
   /** Optional time/venue line. */
   meta?: string;
+  /** Draw the dot on the timeline rail. Set false for a flat list inside one panel. */
+  rail?: boolean;
   /** Full content shown on expand. */
   children: ReactNode;
 }
@@ -24,18 +26,20 @@ interface TimelineRowProps {
  * in-place panel) with a flat layout: dot on the timeline rail, date tile, label, title, chevron.
  * Must be rendered inside a `relative pl-5` container that draws the rail.
  */
-export function TimelineRow({ label, title, dateKey, upcoming, datePill, meta, children }: TimelineRowProps) {
+export function TimelineRow({ label, title, dateKey, upcoming, datePill, meta, rail = true, children }: TimelineRowProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
   return (
     <div className="relative">
-      <span
-        aria-hidden="true"
-        className={`absolute -left-5 top-[22px] h-2.5 w-2.5 rounded-full ${
-          upcoming ? 'bg-ssf-green' : 'border-2 border-ssf-border bg-white'
-        }`}
-      />
+      {rail && (
+        <span
+          aria-hidden="true"
+          className={`absolute -left-5 top-[22px] h-2.5 w-2.5 rounded-full ${
+            upcoming ? 'bg-ssf-green' : 'border-2 border-ssf-border bg-white'
+          }`}
+        />
+      )}
       <button
         type="button"
         aria-expanded={open}
