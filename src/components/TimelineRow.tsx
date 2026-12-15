@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
-import { DateTile } from './DayPill';
+import { DateTile, TimeTile } from './DayPill';
 
 interface TimelineRowProps {
   /** Type label shown small, muted and uppercase, e.g. "Circular". */
@@ -9,6 +9,8 @@ interface TimelineRowProps {
   title: string;
   /** YYYY-MM-DD date for the date tile. */
   dateKey: string;
+  /** Formatted time such as "7:00 PM". When set, a time tile replaces the date tile. */
+  timeLabel?: string;
   /** Upcoming rows get a filled accent dot, past rows a hollow grey one. */
   upcoming: boolean;
   /** Optional pill next to the label (e.g. Today). */
@@ -26,7 +28,7 @@ interface TimelineRowProps {
  * in-place panel) with a flat layout: dot on the timeline rail, date tile, label, title, chevron.
  * Must be rendered inside a `relative pl-5` container that draws the rail.
  */
-export function TimelineRow({ label, title, dateKey, upcoming, datePill, meta, rail = true, children }: TimelineRowProps) {
+export function TimelineRow({ label, title, dateKey, upcoming, timeLabel, datePill, meta, rail = true, children }: TimelineRowProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
@@ -47,7 +49,11 @@ export function TimelineRow({ label, title, dateKey, upcoming, datePill, meta, r
         onClick={() => setOpen((v) => !v)}
         className="flex min-h-[44px] w-full items-start gap-3 rounded-lg py-3 pr-1 text-left transition-colors hover:bg-ssf-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green motion-reduce:transition-none"
       >
-        <DateTile date={dateKey} className={upcoming ? '' : 'opacity-70'} />
+        {timeLabel && /\d/.test(timeLabel) ? (
+          <TimeTile time={timeLabel} className={upcoming ? '' : 'opacity-70'} />
+        ) : (
+          <DateTile date={dateKey} className={upcoming ? '' : 'opacity-70'} />
+        )}
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold uppercase tracking-wider text-ssf-muted">
             <span>{label}</span>

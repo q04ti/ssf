@@ -155,7 +155,7 @@ export function UnitProgramsPage() {
                     <Users className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                     {rsvps} RSVP{rsvps === 1 ? '' : 's'}
                   </span>
-                  <span className="rounded-full bg-ssf-green px-3 py-1 text-white">
+                  <span className="rounded-full border border-ssf-green-border px-3 py-1 text-ssf-green">
                     {p.user_rsvp_status === 'going' ? 'Going' : 'View and RSVP'}
                   </span>
                 </div>

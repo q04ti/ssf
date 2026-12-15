@@ -215,6 +215,7 @@ export function UnitCalendarPage() {
                   title={p.title}
                   dateKey={p.date}
                   upcoming={!isPastProgram(p)}
+                  timeLabel={formatTime(p.start_time)}
                   rail={false}
                   meta={`${formatTime(p.start_time)} to ${formatTime(p.end_time)} at ${p.venue}`}
                 >

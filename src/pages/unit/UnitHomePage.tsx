@@ -270,19 +270,13 @@ export function UnitHomePage() {
   };
 
   const renderFeedItem = (item: FeedItem, pinned = false) => {
-    const Icon = pinned ? Pin : item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
+    const Icon = item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
     return (
       <article
         key={item.id}
-        className={`${ui.panel} border-l-2 border-ssf-green ${pinned ? 'bg-ssf-green-tint ring-1 ring-ssf-green' : ''}`}
+        className={`${ui.panel} ${pinned ? '' : 'border-l-2 border-ssf-green'}`}
         aria-label={pinned ? `Pinned: ${item.title}` : undefined}
       >
-        {pinned && (
-          <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
-            <Pin className="h-3.5 w-3.5" aria-hidden="true" />
-            Pinned
-          </p>
-        )}
         {item.imageUrl && (
           <FadeImage
             src={item.imageUrl}
@@ -290,13 +284,26 @@ export function UnitHomePage() {
             frameClassName="mb-4 aspect-[16/9] rounded-xl border border-ssf-border bg-ssf-subtle"
           />
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
-            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-            {item.tag}
-          </span>
-          <span className="text-xs text-ssf-muted">{item.subtitle}</span>
-        </div>
+        {pinned ? (
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold uppercase tracking-wider text-ssf-muted">
+            <span className="inline-flex items-center gap-1 rounded-full bg-ssf-green-tint px-2 py-0.5 text-ssf-green">
+              <Pin className="h-3 w-3" aria-hidden="true" />
+              Pinned
+            </span>
+            <span aria-hidden="true">&middot;</span>
+            <span>{item.tag}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span className="font-semibold normal-case tracking-normal">{item.shortDate}</span>
+          </p>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {item.tag}
+            </span>
+            <span className="text-xs text-ssf-muted">{item.subtitle}</span>
+          </div>
+        )}
         <h3 className="mt-2 break-words text-lg font-bold text-ssf-ink">{item.title}</h3>
         <ClampedText
           text={item.body}
@@ -416,7 +423,9 @@ export function UnitHomePage() {
                         <Users className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                         {p.rsvp_count ?? 0} going
                       </span>
-                      <span className={ui.btnPrimary}>Open</span>
+                      <span className="inline-flex items-center rounded-full border border-ssf-green-border px-3 py-1 text-xs font-semibold text-ssf-green">
+                        View &rarr;
+                      </span>
                     </div>
                   </Link>
                 ))}

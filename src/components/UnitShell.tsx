@@ -1,6 +1,7 @@
 import {
   Award,
   Calendar,
+  Clock,
   FileText,
   Home,
   MapPin,
@@ -230,9 +231,14 @@ export function UnitShell({ unit, children }: UnitShellProps) {
               )}
               {membership?.status === 'pending' && (
                 <>
-                  <span className="inline-flex min-h-[44px] items-center rounded-xl border border-ssf-blue-border bg-ssf-blue-tint px-4 py-2 text-xs font-semibold text-ssf-blue-dark">
-                    Join Request Pending
-                  </span>
+                  <button
+                    type="button"
+                    disabled
+                    className={`${ui.btnPrimary} !border !border-ssf-border !bg-ssf-subtle !text-ssf-muted !opacity-100`}
+                  >
+                    <Clock className="h-4 w-4" aria-hidden="true" />
+                    Request sent
+                  </button>
                   <button
                     type="button"
                     onClick={handleLeave}
@@ -290,9 +296,9 @@ export function UnitShell({ unit, children }: UnitShellProps) {
       {/* Unit Sub-navigation: sticky below the navbar on phones */}
       <div
         ref={stickyRef}
-        className={`no-print sticky top-[var(--nav-offset,0px)] z-30 mt-8 border-b border-ssf-border transition-[top] duration-300 ease-out motion-reduce:transition-none sm:static ${
+        className={`no-print sticky top-[var(--nav-offset,0px)] z-30 mt-8 border-b border-ssf-border bg-white/80 backdrop-blur-md transition-[top] duration-300 ease-out motion-reduce:transition-none sm:static sm:bg-transparent sm:backdrop-blur-none ${
           stuck
-            ? 'bg-white/90 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-gradient-to-b after:from-white/90 after:to-white/0'
+            ? 'after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-gradient-to-b after:from-white/80 after:to-white/0'
             : ''
         }`}
       >

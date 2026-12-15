@@ -1,5 +1,5 @@
 import { TimelineRow } from '../../components/TimelineRow';
-import { FileText, Paperclip, Search } from 'lucide-react';
+import { FileText, Paperclip, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { SectionHero } from '../../components/PageHeader';
@@ -120,8 +120,18 @@ export function UnitCircularsPage() {
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Search circulars..."
                 aria-label="Search circulars"
-                className={`${ui.input} pl-9 max-sm:pl-7 max-sm:min-h-[44px] sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
+                className={`${ui.input} pl-9 max-sm:pl-7 max-sm:min-h-[44px] sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate ${keyword ? 'pr-9 max-sm:pr-8' : ''}`}
               />
+              {keyword && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setKeyword('')}
+                  className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ssf-muted hover:bg-ssf-subtle hover:text-ssf-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
           <div className="min-w-0 flex-1 transition-[flex-grow] duration-300 focus-within:flex-[4] motion-reduce:transition-none sm:flex-none sm:transition-none">
@@ -171,8 +181,20 @@ export function UnitCircularsPage() {
         <div className="mt-8">
           <EmptyState
             icon={FileText}
-            title="No circulars match your search"
-            description="Clear the keyword or pick All Months to view every notice published by this unit."
+            title="No circulars match"
+            description="Nothing matches your search. Clear the keyword or pick All Months to view every notice published by this unit."
+            action={
+              <button
+                type="button"
+                onClick={() => {
+                  setKeyword('');
+                  setMonthFilter('all');
+                }}
+                className="text-sm font-semibold text-ssf-green hover:underline"
+              >
+                Reset filters
+              </button>
+            }
           />
         </div>
       ) : (
