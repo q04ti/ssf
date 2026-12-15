@@ -309,10 +309,23 @@ function CompactRowSkeleton({ index, accent = 'bg-ssf-green-tint' }: { index: nu
 /** Compact feed rows (unit home timeline). */
 export function FeedSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <SkeletonRegion label="Loading feed" className="grid gap-2.5">
-      {Array.from({ length: count }).map((_, i) => (
-        <CompactRowSkeleton key={i} index={i} />
-      ))}
+    <SkeletonRegion label="Loading feed" className="mt-4 rounded-2xl border border-ssf-border bg-white p-4 sm:p-5">
+      <div className="relative pl-5">
+        <span aria-hidden="true" className="absolute bottom-3 left-[4.5px] top-3 w-px bg-ssf-border" />
+        <Skeleton className="mb-2 h-3 w-20" />
+        <div className="divide-y divide-ssf-border">
+          {Array.from({ length: count }).map((_, i) => (
+            <div key={i} className="relative flex items-start gap-3 py-3">
+              <span className="absolute -left-5 top-[22px] h-2.5 w-2.5 rounded-full bg-ssf-border" />
+              <Skeleton className="h-12 w-11 rounded-xl" />
+              <div className="min-w-0 flex-1 space-y-2 pt-0.5">
+                <Skeleton className="h-3 w-16" />
+                <Skeleton className={`h-4 ${pick(i + 1)}`} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </SkeletonRegion>
   );
 }

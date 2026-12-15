@@ -13,7 +13,7 @@ import {
   UnitShellSkeleton,
 } from '../../components/Skeletons';
 import { ClampedText } from '../../components/ClampedText';
-import { CollapsibleRow } from '../../components/CollapsibleRow';
+import { TimelineRow } from '../../components/TimelineRow';
 import { DateTile, DayPill, YouTag } from '../../components/DayPill';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { useConfirm } from '../../components/ConfirmDialog';
@@ -41,7 +41,18 @@ interface FeedItem {
   shortDate: string;
   programDate?: string;
   meta?: string;
+  /** YYYY-MM-DD shown on the date tile (program date, or publish date in IST). */
+  dateKey: string;
+  /** Sort key: program start (date + time) or publish timestamp. */
+  sortKey: string;
+  /** True for programs that have not ended yet. */
+  upcoming: boolean;
 }
+
+const istDay = (ts: string) => {
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+};
 
 export function UnitHomePage() {
   const { slug } = useParams();
@@ -171,6 +182,9 @@ export function UnitHomePage() {
         shortDate: formatDateShort(p.date),
         programDate: p.date,
         meta: `${formatTime(p.start_time)} at ${p.venue}`,
+        dateKey: p.date,
+        sortKey: `${p.date}T${p.start_time || '00:00'}`,
+        upcoming: !isPastProgram(p),
       });
     }
     for (const c of circulars) {
@@ -184,6 +198,9 @@ export function UnitHomePage() {
         tag: c.category,
         href: `/u/${unit.slug}/circulars`,
         shortDate: formatDateShort(c.published_at),
+        dateKey: istDay(c.published_at),
+        sortKey: c.published_at,
+        upcoming: false,
       });
     }
     for (const u of updates) {
@@ -198,6 +215,9 @@ export function UnitHomePage() {
         imageUrl: u.image_url,
         pinned: !!u.pinned_at,
         shortDate: formatDateShort(u.created_at),
+        dateKey: istDay(u.created_at),
+        sortKey: u.created_at,
+        upcoming: false,
       });
     }
     return items.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
@@ -206,16 +226,25 @@ export function UnitHomePage() {
   // At most one update is pinned per unit (enforced in the database). It leaves the normal feed while pinned.
   const pinnedItem = useMemo(() => feedItems.find((i) => i.pinned) ?? null, [feedItems]);
   const regularItems = useMemo(() => feedItems.filter((i) => !i.pinned), [feedItems]);
+  // Upcoming = programs that have not ended; soonest first. Everything else (past programs,
+  // circulars, updates) is "Earlier", newest first.
+  const comingUp = useMemo(
+    () => regularItems.filter((i) => i.upcoming).sort((a, b) => a.sortKey.localeCompare(b.sortKey)),
+    [regularItems]
+  );
+  const earlier = useMemo(
+    () => regularItems.filter((i) => !i.upcoming).sort((a, b) => b.sortKey.localeCompare(a.sortKey)),
+    [regularItems]
+  );
 
   const renderCompactItem = (item: FeedItem) => {
-    const Icon = item.kind === 'program' ? Calendar : item.kind === 'circular' ? FileText : Megaphone;
     return (
-      <CollapsibleRow
+      <TimelineRow
         key={item.id}
         label={item.tag}
-        icon={Icon}
         title={item.title}
-        date={item.shortDate}
+        dateKey={item.dateKey}
+        upcoming={item.upcoming}
         datePill={item.programDate ? <DayPill date={item.programDate} /> : undefined}
         meta={item.meta}
       >
@@ -237,7 +266,7 @@ export function UnitHomePage() {
             View details
           </Link>
         )}
-      </CollapsibleRow>
+      </TimelineRow>
     );
   };
 
@@ -538,8 +567,21 @@ export function UnitHomePage() {
                 />
               </div>
             ) : (
-              <div className="grid gap-2.5">
-                {regularItems.map((item) => renderCompactItem(item))}
+              <div className={`${ui.panel} mt-4`}>
+                <div className="relative pl-5">
+                  <span aria-hidden="true" className="absolute bottom-3 left-[4.5px] top-3 w-px bg-ssf-border" />
+                  {[
+                    { name: 'Coming up', items: comingUp },
+                    { name: 'Earlier', items: earlier },
+                  ]
+                    .filter((g) => g.items.length > 0)
+                    .map((g, gi) => (
+                      <div key={g.name} className={gi > 0 ? 'mt-4' : ''}>
+                        <h3 className="py-1 text-xs font-bold uppercase tracking-wider text-ssf-ink">{g.name}</h3>
+                        <div className="divide-y divide-ssf-border">{g.items.map((item) => renderCompactItem(item))}</div>
+                      </div>
+                    ))}
+                </div>
               </div>
             )}
           </section>
