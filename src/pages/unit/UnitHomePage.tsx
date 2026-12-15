@@ -1,6 +1,6 @@
 import FadeImage from '../../components/FadeImage';
 import { Avatar } from '../../components/Avatar';
-import { Award, Calendar, FileText, Gift, Info, MapPin, Megaphone, Newspaper, Pin, Trophy, Users } from 'lucide-react';
+import { ArrowRight, Award, Calendar, FileText, Gift, Info, MapPin, Megaphone, Newspaper, Pin, Trophy, Users } from 'lucide-react';
 import { IconTile } from '../../components/Assets';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -423,8 +423,9 @@ export function UnitHomePage() {
                         <Users className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                         {p.rsvp_count ?? 0} going
                       </span>
-                      <span className="inline-flex items-center rounded-full border border-ssf-green-border px-3 py-1 text-xs font-semibold text-ssf-green">
-                        View &rarr;
+                      <span className="inline-flex items-center gap-1 rounded-full border border-ssf-green-border px-3 py-1 text-xs font-semibold text-ssf-green">
+                        View
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     </div>
                   </Link>
