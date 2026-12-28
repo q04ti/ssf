@@ -321,6 +321,25 @@
   animation: ssf-fade-in 200ms ease-out;
 }
 
+@keyframes ssf-welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ssf-welcome-backdrop {
+  animation: ssf-fade-in 200ms ease-out;
+}
+
+.ssf-welcome-card {
+  animation: ssf-welcome-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @keyframes ssf-confetti {
   0% {
     opacity: 1;
@@ -345,6 +364,8 @@
   }
   .ssf-sheet,
   .ssf-sheet-backdrop,
+  .ssf-welcome-backdrop,
+  .ssf-welcome-card,
   .ssf-confetti-piece {
     animation: none;
   }

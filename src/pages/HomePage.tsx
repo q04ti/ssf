@@ -15,8 +15,12 @@ import { api } from '../lib/api';
 import { observeUnitCardPrefetch, unitIntentProps } from '../lib/prefetch';
 import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
+import { afterPaint } from '../lib/idle';
+import { prefersReducedMotion } from '../lib/motion';
+import { markWelcomeSeen, shouldShowWelcome } from '../lib/welcome';
 import { KERALA_DISTRICTS, type UnitSummary } from '../types';
 
+const WelcomeDialog = lazy(() => import('../components/WelcomeDialog'));
 const KeralaMap = lazy(() => import('../components/hero/KeralaMap'));
 const GraphPaperField = lazy(() =>
   import('../components/hero/GraphPaperField').then((m) => ({ default: m.GraphPaperField })),
@@ -49,6 +53,32 @@ export function HomePage() {
   const [query, setQuery] = useState('');
   const [district, setDistrict] = useState('All');
   const [divisionQuery, setDivisionQuery] = useState('');
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+
+  // First-time visitors get a welcome dialog, opened after first paint so it never delays the page.
+  useEffect(() => {
+    if (!shouldShowWelcome()) return;
+    let timer = 0;
+    const cancel = afterPaint(() => {
+      timer = window.setTimeout(() => setWelcomeOpen(true), 600);
+    }, true);
+    return () => {
+      cancel();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  const closeWelcome = useCallback(() => {
+    markWelcomeSeen();
+    setWelcomeOpen(false);
+  }, []);
+
+  const findMyUnit = useCallback(() => {
+    closeWelcome();
+    const section = document.getElementById('units-directory');
+    section?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById('home-search')?.focus({ preventScroll: true });
+  }, [closeWelcome]);
 
   const loadHome = useCallback(async () => {
     setLoading(true);
@@ -125,6 +155,11 @@ export function HomePage() {
 
   return (
     <main className="pb-20">
+      {welcomeOpen && (
+        <Suspense fallback={null}>
+          <WelcomeDialog onClose={closeWelcome} onFindUnit={findMyUnit} />
+        </Suspense>
+      )}
       {/* Platform Hero */}
       <section>
         <HeroSurface>
