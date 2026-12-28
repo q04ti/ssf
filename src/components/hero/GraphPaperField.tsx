@@ -6,6 +6,9 @@ import type { UnitSummary } from '../../types';
 
 const STEP = 32;
 const RADIUS = 150;
+// The page grid is fixed to the viewport: x from 0, y from -200px (see body::after in index.css).
+const PAGE_GRID_Y = -200;
+const mod = (n: number) => ((n % STEP) + STEP) % STEP;
 
 function dotFraction(id: string, salt: number): number {
   let h = salt * 2654435761;
@@ -15,8 +18,8 @@ function dotFraction(id: string, salt: number): number {
 
 /**
  * Local pointer overlay. The page grid bends around the pointer and glows green.
- * Listens on its parent (passive, never blocks scrolling). Static grid when motion is reduced
- * or the device is low-end, and no rAF loop runs while off-screen or idle.
+ * Listens on its parent (passive, never blocks scrolling). Nothing is drawn at rest. When motion is
+ * reduced or the device is low-end only the gradient and dots remain, and no rAF loop runs while off-screen or idle.
  */
 export function GraphPaperField({ units }: { units: UnitSummary[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -69,18 +72,22 @@ export function GraphPaperField({ units }: { units: UnitSummary[] }) {
       ctx.clip();
       ctx.lineWidth = 1;
       ctx.strokeStyle = `rgba(23,86,42,${0.16 * strength})`;
+      // Lines sit exactly on the page grid, so only the bend shows and no second grid appears.
+      const box = canvas.getBoundingClientRect();
+      const ox = mod(-box.left);
+      const oy = mod(PAGE_GRID_Y - box.top);
       ctx.beginPath();
-      for (let x = 0; x <= w + STEP; x += STEP) {
-        for (let y = 0; y <= h + 16; y += 16) {
+      for (let x = ox - STEP; x <= w + STEP; x += STEP) {
+        for (let y = -16; y <= h + 16; y += 16) {
           const [wx, wy] = warp(x, y);
-          if (y === 0) ctx.moveTo(wx, wy);
+          if (y === -16) ctx.moveTo(wx, wy);
           else ctx.lineTo(wx, wy);
         }
       }
-      for (let y = 0; y <= h + STEP; y += STEP) {
-        for (let x = 0; x <= w + 16; x += 16) {
+      for (let y = oy - STEP; y <= h + STEP; y += STEP) {
+        for (let x = -16; x <= w + 16; x += 16) {
           const [wx, wy] = warp(x, y);
-          if (x === 0) ctx.moveTo(wx, wy);
+          if (x === -16) ctx.moveTo(wx, wy);
           else ctx.lineTo(wx, wy);
         }
       }

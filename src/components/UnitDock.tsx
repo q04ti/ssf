@@ -49,7 +49,9 @@ const cellBase =
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
-  return target.matches('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+  return target.matches(
+    'input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=button], [type=submit], [type=reset], [type=image], [type=color]), textarea, select, [contenteditable=""], [contenteditable="true"]',
+  );
 }
 
 /**
@@ -214,7 +216,7 @@ export function UnitDock({
       : 'sr-only min-[360px]:not-sr-only';
   const cellItem = actionMode ? 'w-11 shrink-0' : 'min-w-0 flex-1 has-[[aria-current=page]]:flex-none';
   const dockItems = actionMode ? items.slice(0, 2) : items;
-  const sheetItems = actionMode ? items.slice(2) : [];
+  const sheetItems = actionMode ? items.slice(2) : showJoin ? items.slice(-1) : [];
   const shownStatus = actionMode ? actionStatus : status;
 
   return (
@@ -250,10 +252,15 @@ export function UnitDock({
             className="pointer-events-none absolute inset-y-0 left-0 origin-left rounded-full bg-ssf-green-tint ring-1 ring-inset ring-ssf-green-border motion-reduce:transition-none data-[ready]:transition-transform data-[ready]:duration-[250ms] data-[ready]:ease-out"
           />
           <ul ref={listRef} onPointerDown={onTap} className="relative flex h-12 items-center">
-            {dockItems.map((item) => {
+            {dockItems.map((item, index) => {
               const Icon = item.icon;
+              // Under 360px with Join shown, the last tab moves to More (unless active) to keep 44px targets.
+              const squeeze =
+                showJoin && index === dockItems.length - 1
+                  ? ' max-[359px]:[&:not(:has([aria-current=page]))]:hidden'
+                  : '';
               return (
-                <li key={item.to} className={cellItem}>
+                <li key={item.to} className={`${cellItem}${squeeze}`}>
                   <NavLink
                     to={item.to}
                     end={item.end}
@@ -320,7 +327,7 @@ export function UnitDock({
           {sheetItems.map((item) => {
             const Icon = item.icon;
             return (
-              <li key={item.to}>
+              <li key={item.to} className={actionMode ? undefined : 'min-[360px]:hidden'}>
                 <Link to={item.to} onClick={closeMore} className={moreLink}>
                   <Icon className="h-5 w-5 text-ssf-green" aria-hidden="true" />
                   {item.label === 'Board' ? 'Leaderboard' : item.label}

@@ -638,6 +638,18 @@ html[data-ptr] {
   }
 }
 
+.ssf-nav-scrolled {
+  transition: background-color 200ms ease-out;
+}
+
+/* Only on unit pages with a custom accent (UnitShell sets the attribute); everything else keeps bg-white/90. */
+html[data-unit-surface] .ssf-nav-scrolled {
+  background-color: color-mix(in srgb, var(--unit-surface) 90%, transparent);
+}
+html[data-unit-surface] .ssf-nav-scrolled::after {
+  background-image: linear-gradient(to bottom, color-mix(in srgb, var(--unit-surface) 90%, transparent), transparent);
+}
+
 .ssf-dock {
   transform-origin: 50% 100%;
   transition:
@@ -647,7 +659,7 @@ html[data-ptr] {
 }
 
 .ssf-dock[data-compact] {
-  transform: translateY(4px) scale(0.9);
+  transform: translateY(4px) scale(0.94);
 }
 
 .ssf-dock[data-typing] {

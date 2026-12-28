@@ -21,7 +21,7 @@ import { useConfirm } from './ConfirmDialog';
 import { UnitDock } from './UnitDock';
 import type { TabItem } from './UnitDock';
 import { peekSwr } from '../hooks/useSwr';
-import { hasRecent } from '../lib/recent';
+import { getCircularsSeen, hasRecent, markCircularsSeen } from '../lib/recent';
 import { unitKeys } from '../lib/unitQueries';
 import { useSwipeTabs } from '../hooks/useSwipeTabs';
 import { api } from '../lib/api';
@@ -187,7 +187,12 @@ export function UnitShell({ unit, children, dockAction, dockStatus: dockActionSt
   ];
 
   // Reads the SWR store only (no request). Re-evaluated whenever the shell re-renders, e.g. on navigation.
-  const hasNewCircular = hasRecent(peekSwr<Circular[]>(unitKeys.circulars(unit.id)));
+  const hasNewCircular = hasRecent(peekSwr<Circular[]>(unitKeys.circulars(unit.id)), getCircularsSeen(unit.id));
+  const onCircularsPage = sectionPath === 'circulars';
+  // Visiting Circulars clears the dot (last-seen time kept per unit on this device).
+  useEffect(() => {
+    if (onCircularsPage) markCircularsSeen(unit.id);
+  }, [onCircularsPage, unit.id, location.pathname]);
 
   // Phone dock: five primary tabs, Members and extras live in its More sheet.
   const tabItems: TabItem[] = [
@@ -217,8 +222,10 @@ export function UnitShell({ unit, children, dockAction, dockStatus: dockActionSt
     if (!accentTint) return;
     const root = document.documentElement;
     root.style.setProperty('--unit-surface', accentTint);
+    root.dataset.unitSurface = '1';
     return () => {
       root.style.removeProperty('--unit-surface');
+      delete root.dataset.unitSurface;
     };
   }, [accentTint]);
 
