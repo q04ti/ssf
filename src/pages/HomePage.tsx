@@ -1,9 +1,12 @@
 import { Building2, ClipboardCheck, Info, Search, Users } from 'lucide-react';
 import { CountUp } from '../components/CountUp';
 import { HeroSurface, IconTile } from '../components/Assets';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { SiteLogo } from '../components/SiteLogo';
+import { GraphPaperField } from '../components/hero/GraphPaperField';
+import { KineticHeadline } from '../components/hero/KineticHeadline';
 import { StatTilesSkeleton, UnitCardsSkeleton } from '../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
@@ -12,7 +15,23 @@ import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
 import { KERALA_DISTRICTS, type UnitSummary } from '../types';
 
+const KeralaMap = lazy(() => import('../components/hero/KeralaMap'));
+
 const TRENDING_LIMIT = 10;
+
+/** Fixed-size box so the hero height is the same before and after the map chunk loads. */
+function MapSlot({ children }: { children?: ReactNode }) {
+  return (
+    <div className="h-[440px] sm:h-[500px]">
+      {children ?? (
+        <div
+          aria-hidden="true"
+          className="h-full rounded-2xl border border-ssf-border bg-ssf-subtle/60"
+        />
+      )}
+    </div>
+  );
+}
 
 export function HomePage() {
   const { user, hasUnit, activeUnit } = useAuth();
@@ -107,21 +126,15 @@ export function HomePage() {
             <ErrorNotice message={loadError} onRetry={() => void loadHome()} />
           ) : (
             <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="lg:col-span-7">
+              <div className="relative lg:col-span-7">
+                <GraphPaperField units={units} />
                 <div className="flex items-center gap-4 sm:block">
                   <SiteLogo size="lg" className="shrink-0 !h-20 sm:!h-36" />
                   <div className="min-w-0 sm:contents">
                     <p className={`${ui.eyebrow}`}>
                       Sunni Students Federation, Kerala
                     </p>
-                    <h1 className="mt-2 break-words text-[28px] font-bold leading-[1.05] tracking-tight text-ssf-ink sm:mt-3 sm:text-6xl">
-                      <img
-                        src="/ssf-wordmark.png"
-                        alt="SSF"
-                        className="inline-block h-[0.88em] w-auto align-[-0.08em]"
-                      />{' '}
-                      Unit Hub for Kerala
-                    </h1>
+                    <KineticHeadline className="mt-2 break-words text-[28px] font-bold leading-[1.05] tracking-tight text-ssf-ink sm:mt-3 sm:text-6xl" />
                   </div>
                 </div>
                 <p className="mt-4 max-w-xl text-[15px] leading-[1.65] text-ssf-muted sm:text-base">
@@ -209,7 +222,16 @@ export function HomePage() {
               </div>
 
               {/* Right column: Generic Platform How-It-Works Card */}
-              <div className="relative lg:col-span-5">
+              <div className="relative space-y-6 lg:col-span-5">
+                {(loading || units.length > 0) && (
+                  <MapSlot>
+                    {!loading && (
+                      <Suspense fallback={<MapSlot />}>
+                        <KeralaMap units={units} />
+                      </Suspense>
+                    )}
+                  </MapSlot>
+                )}
                 <div className={`${ui.panel} relative`}>
                   <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
                     <IconTile icon={Info} tone="blue" />
