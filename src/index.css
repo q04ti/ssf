@@ -335,3 +335,90 @@
     animation: none;
   }
 }
+
+/*
+ * Round 7 unit page: mood wash, ID card flip, race bars, story segments, view transition.
+ * Transform and opacity only. Neutralised under reduced motion.
+ */
+.ssf-mood-wash {
+  background:
+    radial-gradient(60% 55% at 20% 15%, color-mix(in srgb, var(--color-unit-accent, var(--color-ssf-green)) 14%, transparent), transparent 70%),
+    radial-gradient(50% 50% at 85% 30%, color-mix(in srgb, var(--color-unit-accent, var(--color-ssf-green)) 9%, transparent), transparent 70%);
+  opacity: 0;
+  animation: ssf-fade-in 900ms ease-out 120ms forwards;
+}
+
+.ssf-mood-word {
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-unit-accent, var(--color-ssf-green)) 14%, transparent);
+  will-change: transform;
+}
+
+@keyframes ssf-mood-drift {
+  0% {
+    transform: translate3d(-2%, 0, 0);
+  }
+  100% {
+    transform: translate3d(2%, 3%, 0);
+  }
+}
+
+.ssf-mood[data-motion='on'] .ssf-mood-wash {
+  animation:
+    ssf-fade-in 900ms ease-out 120ms forwards,
+    ssf-mood-drift 18s ease-in-out 1s infinite alternate;
+}
+
+.ssf-flip {
+  perspective: 1000px;
+}
+
+.ssf-flip-inner {
+  transform-style: preserve-3d;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ssf-flip-inner[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.ssf-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.ssf-flip-back {
+  transform: rotateY(180deg);
+}
+
+.ssf-race-bar {
+  transform-origin: left center;
+  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ssf-story-seg {
+  transition: transform 300ms ease-out;
+}
+
+::view-transition-group(unit-title) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ssf-mood-wash,
+  .ssf-mood[data-motion='on'] .ssf-mood-wash {
+    animation: none;
+    opacity: 1;
+  }
+  .ssf-flip-inner,
+  .ssf-race-bar,
+  .ssf-story-seg {
+    transition: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

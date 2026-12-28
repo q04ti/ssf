@@ -22,6 +22,9 @@ import { ui } from '../lib/ui';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import type { UnitSummary } from '../types';
 import { HeroSurface } from './Assets';
+import { CountUp } from './CountUp';
+import { MoodBackground } from './unit/MoodBackground';
+import { UNIT_TITLE_TRANSITION } from '../lib/viewTransition';
 
 interface UnitShellProps {
   unit: UnitSummary;
@@ -172,7 +175,8 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     atStart && atEnd ? {} : { WebkitMaskImage: fadeMask, maskImage: fadeMask };
 
   return (
-    <div className={`min-h-screen pb-16 ${unitThemeClass(accentStyle)}`} style={accentStyle}>
+    <div className={`relative isolate min-h-screen overflow-x-clip pb-16 ${unitThemeClass(accentStyle)}`} style={accentStyle}>
+      {sectionPath !== 'admin' && <MoodBackground word={unit.name.split(/\s+/)[0] || unit.name} />}
       <section>
         <HeroSurface>
         <div className="mx-auto max-w-6xl px-4 pt-10">
@@ -180,7 +184,10 @@ export function UnitShell({ unit, children }: UnitShellProps) {
             <div className="flex items-start gap-4 sm:items-center">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="break-words text-3xl font-bold text-ssf-ink sm:text-5xl">
+                  <h1
+                    className="break-words text-3xl font-bold text-ssf-ink sm:text-5xl"
+                    style={{ viewTransitionName: UNIT_TITLE_TRANSITION } as React.CSSProperties}
+                  >
                     {unit.name}
                   </h1>
                   {unit.status !== 'approved' && (
@@ -199,11 +206,11 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                   </span>
                   <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 tabular-nums">
                     <Users className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
-                    {unit.member_count} members
+                    <CountUp value={unit.member_count} /> members
                   </span>
                   <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-semibold tabular-nums text-ssf-green">
                     <Award className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
-                    {unit.total_points} points awarded
+                    <CountUp value={unit.total_points} /> points awarded
                   </span>
                 </div>
               </div>

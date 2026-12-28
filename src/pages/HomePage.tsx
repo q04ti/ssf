@@ -3,7 +3,8 @@ import { CountUp } from '../components/CountUp';
 import { HeroSurface, IconTile } from '../components/Assets';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { handleUnitLinkClick } from '../lib/viewTransition';
 import { SiteLogo } from '../components/SiteLogo';
 import { GraphPaperField } from '../components/hero/GraphPaperField';
 import { KineticHeadline } from '../components/hero/KineticHeadline';
@@ -35,6 +36,7 @@ function MapSlot({ children }: { children?: ReactNode }) {
 
 export function HomePage() {
   const { user, hasUnit, activeUnit } = useAuth();
+  const navigate = useNavigate();
   const [units, setUnits] = useState<UnitSummary[]>([]);
   const [trending, setTrending] = useState<Map<string, { rank: number; programs_30d: number; points_30d: number }>>(new Map());
   const [registeredCount, setRegisteredCount] = useState<number | null>(null);
@@ -380,11 +382,12 @@ export function HomePage() {
                 <Link
                   key={unit.id}
                   to={`/u/${unit.slug}`}
+                  onClick={(e) => handleUnitLinkClick(e, `/u/${unit.slug}`, navigate)}
                   className={`group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 ${ui.panelHover}`}
                 >
                   <div className="flex min-w-0 items-start gap-4">
                     <div className="min-w-0">
-                      <h3 className="break-words text-lg font-bold text-ssf-ink group-hover:text-ssf-blue">{unit.name}</h3>
+                      <h3 data-vt-title className="break-words text-lg font-bold text-ssf-ink group-hover:text-ssf-blue">{unit.name}</h3>
                       <p className="mt-0.5 text-xs font-medium text-ssf-muted">
                         {unit.district}
                         {unit.division ? `, ${unit.division}` : ''}

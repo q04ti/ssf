@@ -17,13 +17,18 @@ import { DateTile, DayPill, YouTag } from '../../components/DayPill';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { UnitShell } from '../../components/UnitShell';
+import { Reveal } from '../../components/Reveal';
+import { StoryCards } from '../../components/unit/StoryCards';
+import type { StorySlide } from '../../components/unit/StoryCards';
+import { UnitIdCard } from '../../components/unit/UnitIdCard';
+import { UnitRace } from '../../components/unit/UnitRace';
 import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatDateShort, formatDateTime, formatTime } from '../../lib/format';
 import { isPastProgram } from '../../lib/levels';
 import { ui } from '../../lib/ui';
-import type { Circular, LeaderboardEntry, Program, RewardItem, UnitUpdate } from '../../types';
+import type { Circular, LeaderboardEntry, Program, RewardItem, UnitSummary, UnitUpdate } from '../../types';
 
 interface FeedItem {
   id: string;
@@ -69,6 +74,24 @@ export function UnitHomePage() {
   const [rewardsError, setRewardsError] = useState<string | null>(null);
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
   const [redeemMsg, setRedeemMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const [allUnits, setAllUnits] = useState<UnitSummary[] | null>(null);
+
+  // Read-only list used for the unit race and rank. A failure simply hides those parts.
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .getPublicUnits()
+      .then((list) => {
+        if (!cancelled) setAllUnits(list);
+      })
+      .catch(() => {
+        // Leave the list empty so the race and rank stay hidden.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const membership = unit ? getMembershipForUnit(unit.id) : undefined;
   const isApprovedMember = membership?.status === 'approved';
@@ -164,6 +187,13 @@ export function UnitHomePage() {
     [programs]
   );
 
+  const nextProgramDate = useMemo(() => {
+    const next = programs
+      .filter((p) => !isPastProgram(p))
+      .sort((a, b) => `${a.date}T${a.start_time || '00:00'}`.localeCompare(`${b.date}T${b.start_time || '00:00'}`))[0];
+    return next?.date ?? null;
+  }, [programs]);
+
   const feedItems = useMemo<FeedItem[]>(() => {
     if (!unit) return [];
     const items: FeedItem[] = [];
@@ -234,6 +264,72 @@ export function UnitHomePage() {
   const earlier = useMemo(
     () => regularItems.filter((i) => !i.upcoming).sort((a, b) => b.sortKey.localeCompare(a.sortKey)),
     [regularItems]
+  );
+
+  const announcementSlides = useMemo<StorySlide[]>(
+    () =>
+      regularItems
+        .filter((i) => i.kind === 'update')
+        .slice(0, 6)
+        .map((item) => ({
+          id: item.id,
+          label: item.title,
+          content: (
+            <article className="h-full rounded-xl border border-ssf-border bg-white p-4">
+              {item.imageUrl && (
+                <FadeImage
+                  src={item.imageUrl}
+                  alt={item.title}
+                  frameClassName="mb-3 aspect-[16/9] rounded-lg border border-ssf-border bg-ssf-subtle"
+                />
+              )}
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ssf-green">
+                <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
+                {item.tag}
+                <span aria-hidden="true">&middot;</span>
+                <span className="font-semibold normal-case tracking-normal text-ssf-muted">{item.shortDate}</span>
+              </p>
+              <h3 className="mt-2 break-words text-lg font-bold text-ssf-ink">{item.title}</h3>
+              <ClampedText
+                text={item.body}
+                className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-ssf-muted"
+              />
+            </article>
+          ),
+        })),
+    [regularItems]
+  );
+
+  const topSlides = useMemo<StorySlide[]>(
+    () =>
+      leaderboard.slice(0, 5).map((entry) => ({
+        id: entry.user_id,
+        label: `${entry.display_name}, rank ${entry.rank}`,
+        content: (
+          <div
+            className={`flex h-full items-center gap-4 rounded-xl border p-4 ${
+              entry.user_id === user?.id ? 'border-ssf-green-border bg-ssf-green-tint' : 'border-ssf-border bg-white'
+            }`}
+          >
+            <span className="w-8 shrink-0 text-center text-3xl font-extrabold tabular-nums text-ssf-green">
+              {entry.rank}
+            </span>
+            <Avatar name={entry.display_name} />
+            <div className="min-w-0 flex-1">
+              <p className={`truncate text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
+                {entry.display_name}
+                {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
+              </p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ssf-muted">
+                <LevelBadge level={entry.level} />
+                {!!entry.streak && <StreakBadge weeks={entry.streak} className="text-ssf-green" />}
+              </p>
+            </div>
+            <span className="shrink-0 text-sm font-bold tabular-nums text-ssf-green">{entry.points} pts</span>
+          </div>
+        ),
+      })),
+    [leaderboard, user?.id]
   );
 
   const renderCompactItem = (item: FeedItem) => {
@@ -337,6 +433,12 @@ export function UnitHomePage() {
   }
 
   const ready = loadedFor === unit.id;
+  const rank = (() => {
+    if (!allUnits || allUnits.length < 2) return null;
+    const sorted = [...allUnits].sort((a, b) => b.activity_score - a.activity_score);
+    const i = sorted.findIndex((u) => u.id === unit.id);
+    return i < 0 ? null : { position: i + 1, total: sorted.length };
+  })();
   const memberOfMonth = leaderboard[0] && leaderboard[0].points > 0 ? leaderboard[0] : null;
 
   return (
@@ -346,7 +448,7 @@ export function UnitHomePage() {
         <div className="space-y-10 lg:col-span-8">
           {ready && pinnedItem && renderFeedItem(pinnedItem, true)}
           {memberOfMonth && (
-            <div className="rounded-2xl border border-ssf-border bg-white p-5 sm:p-6">
+            <Reveal className="rounded-2xl border border-ssf-border bg-white p-5 sm:p-6">
               <div className="relative flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-ssf-green">
@@ -362,11 +464,25 @@ export function UnitHomePage() {
                 </div>
                 <LevelBadge level={memberOfMonth.level} />
               </div>
-            </div>
+            </Reveal>
+          )}
+
+          {allUnits && <Reveal><UnitRace units={allUnits} currentId={unit.id} /></Reveal>}
+
+          {ready && announcementSlides.length > 0 && (
+            <Reveal>
+              <section className={ui.panel} aria-labelledby="announcements-heading">
+                <h2 id="announcements-heading" className={`flex items-center gap-2.5 text-xl font-bold text-ssf-ink ${ui.sectionHeader}`}>
+                  <IconTile icon={Megaphone} />
+                  Announcements
+                </h2>
+                <StoryCards label="Announcements" slides={announcementSlides} />
+              </section>
+            </Reveal>
           )}
 
           {/* Upcoming Programs */}
-          <section className={ui.panel}>
+          <Reveal as="section" className={ui.panel}>
             <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
               <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Calendar} />Upcoming Programs</h2>
               <Link
@@ -432,9 +548,10 @@ export function UnitHomePage() {
                 ))}
               </div>
             )}
-          </section>
+          </Reveal>
 
           {/* Rewards */}
+          <Reveal>
           <section className={ui.panel} aria-labelledby="rewards-heading">
             <div className={`flex flex-wrap items-center justify-between gap-2 ${ui.sectionHeader}`}>
               <h2 id="rewards-heading" className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Gift} />Rewards</h2>
@@ -560,9 +677,10 @@ export function UnitHomePage() {
               </div>
             )}
           </section>
+          </Reveal>
 
           {/* Unit Feed / Timeline */}
-          <section>
+          <Reveal as="section">
             <h2 className={`flex items-center gap-2.5 text-xl font-bold text-ssf-ink ${ui.sectionHeader}`}>
               <IconTile icon={Newspaper} />
               Unit Feed and Timeline
@@ -595,11 +713,16 @@ export function UnitHomePage() {
                 </div>
               </div>
             )}
-          </section>
+          </Reveal>
         </div>
 
         {/* Sidebar */}
         <aside className="space-y-8 lg:col-span-4">
+          <UnitIdCard
+            unit={unit}
+            nextProgramDate={nextProgramDate}
+            rank={rank}
+          />
           <section className={ui.panel}>
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Trophy} />Monthly Top 5</h2>
@@ -615,33 +738,8 @@ export function UnitHomePage() {
                 <ProgramRowsSkeleton count={5} />
               </div>
             ) : (
-            <div className="mt-4 divide-y divide-ssf-border">
-              {leaderboard.slice(0, 5).map((entry) => (
-                <div
-                  key={entry.user_id}
-                  className={`flex items-center justify-between gap-3 py-3 ${entry.user_id === user?.id ? '-mx-2 rounded-lg bg-ssf-green/10 px-2' : ''}`}
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="w-4 shrink-0 text-center text-xs font-semibold tabular-nums text-ssf-muted">
-                      {entry.rank}
-                    </span>
-                    <Avatar name={entry.display_name} />
-                    <div className="min-w-0">
-                      <p className={`truncate text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
-                        {entry.display_name}
-                        {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
-                      </p>
-                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ssf-muted">
-                        <LevelBadge level={entry.level} />
-                        {!!entry.streak && <StreakBadge weeks={entry.streak} className="text-ssf-green" />}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="shrink-0 text-sm font-bold tabular-nums text-ssf-green">
-                    {entry.points} pts
-                  </span>
-                </div>
-              ))}
+            <div className="mt-4">
+              {topSlides.length > 0 && <StoryCards label="Monthly Top 5" slides={topSlides} />}
               {leaderboard.length === 0 && (
                 <EmptyState
                   compact
