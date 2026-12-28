@@ -27,7 +27,7 @@ const TRENDING_LIMIT = 10;
 /** Fixed-size box so the hero height is the same before and after the map chunk loads. */
 function MapSlot({ children }: { children?: ReactNode }) {
   return (
-    <div className="h-[440px] sm:h-[500px]">
+    <div className="h-[clamp(420px,66svh,640px)] sm:h-[560px]">
       {children ?? (
         <div
           aria-hidden="true"

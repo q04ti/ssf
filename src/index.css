@@ -528,3 +528,29 @@ html[data-ptr] {
     transparent 70%
   );
 }
+
+/*
+ * Round 8 map dots. Transform and opacity only; hidden under reduced motion.
+ */
+@keyframes ssf-map-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.ssf-map-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ssf-map-pulse 2.4s ease-out infinite;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ssf-map-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}
