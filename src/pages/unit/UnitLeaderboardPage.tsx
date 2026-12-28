@@ -178,7 +178,7 @@ export function UnitLeaderboardPage() {
         </div>
       ) : (
         <>
-        <ol ref={podiumRef} className="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-hidden="true">
+        <ol ref={podiumRef} className="hidden gap-3 sm:grid sm:grid-cols-3" aria-hidden="true">
           {entries.slice(0, 3).map((entry, i) => {
             const tones = [
               'border-ssf-green bg-ssf-green-tint sm:order-2',
@@ -188,7 +188,7 @@ export function UnitLeaderboardPage() {
             return (
               <li
                 key={entry.user_id}
-                className={`relative overflow-hidden rounded-2xl border p-6 ${tones[i]} ${entry.user_id === user?.id ? 'ring-2 ring-ssf-green' : ''} ${sheen ? `ssf-sheen ${podiumInView ? 'ssf-sheen-run' : ''}` : ''}`}
+                className={`relative overflow-hidden rounded-2xl border p-4 ${tones[i]} ${entry.user_id === user?.id ? 'ring-2 ring-ssf-green' : ''} ${sheen ? `ssf-sheen ${podiumInView ? 'ssf-sheen-run' : ''}` : ''}`}
               >
                 <div className="flex items-center gap-3">
                   <RankBadge rank={entry.rank} className="!h-10 !w-10 !text-base" />
@@ -196,23 +196,23 @@ export function UnitLeaderboardPage() {
                     <Avatar name={entry.display_name} />
                   </TierRing>
                 </div>
-                <p className="mt-3 break-words text-lg font-bold text-ssf-ink">
+                <p className="mt-2 truncate text-base font-bold text-ssf-ink">
                   {entry.display_name}
                   {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
                 </p>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-ssf-ink"><RollingNumber value={entry.points} /> pts</p>
+                <p className="mt-0.5 text-xl font-bold tabular-nums text-ssf-ink"><RollingNumber value={entry.points} /> <span className="text-sm font-medium text-ssf-muted">pts</span></p>
               </li>
             );
           })}
         </ol>
-        <div className={`mt-6 overflow-x-auto ${ui.panel} !p-2`}>
+        <div className={`mt-4 overflow-x-auto ${ui.panel} !p-1.5 sm:!p-2`}>
           <table className="w-full text-left">
             <thead className="bg-ssf-subtle text-xs font-bold uppercase tracking-wider text-ssf-ink/80">
               <tr>
-                <th className="px-5 py-3.5">Rank</th>
-                <th className="px-4 py-3.5">Member</th>
+                <th className="px-3 py-2.5 sm:px-5 sm:py-3.5">Rank</th>
+                <th className="px-2 py-2.5 sm:px-4 sm:py-3.5">Member</th>
                 <th className="hidden px-4 py-3.5 sm:table-cell">Attended</th>
-                <th className="px-5 py-3.5 text-right">Points</th>
+                <th className="px-3 py-2.5 text-right sm:px-5 sm:py-3.5">Points</th>
               </tr>
             </thead>
             <tbody ref={bodyRef} className="[&>tr:nth-child(even)]:bg-ssf-subtle">
@@ -222,37 +222,33 @@ export function UnitLeaderboardPage() {
                   data-flip={entry.user_id}
                   className={`transition-colors hover:bg-ssf-blue-tint ${entry.user_id === user?.id ? '!bg-ssf-green/10' : ''}`}
                 >
-                  <td className="px-5 py-4 align-top">
+                  <td className="px-3 py-2 align-middle sm:px-5 sm:py-4 sm:align-top">
                     <RankBadge rank={entry.rank} />
                   </td>
-                  <td className="px-4 py-4">
-                    <div className="flex items-start gap-3">
+                  <td className="min-w-0 max-w-0 px-2 py-2 sm:max-w-none sm:px-4 sm:py-4">
+                    <div className="flex items-center gap-2.5 sm:items-start sm:gap-3">
                     <TierRing totalPoints={entry.total_points}>
                       <Avatar name={entry.display_name} />
                     </TierRing>
                     <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2 sm:flex-wrap sm:gap-2.5">
                       <span
-                        className={`break-words text-ssf-ink ${
-                          entry.rank === 1 ? 'text-lg font-extrabold' : 'text-base font-bold'
+                        className={`min-w-0 truncate text-ssf-ink sm:whitespace-normal sm:break-words ${
+                          entry.rank === 1 ? 'text-base font-extrabold sm:text-lg' : 'text-sm font-bold sm:text-base'
                         }`}
                       >
                         {entry.display_name}
                       </span>
                       {entry.user_id === user?.id && <YouTag />}
-                      <LevelBadge level={entry.level} />
-                      <StreakFlame weeks={entry.streak} />
+                      <span className="hidden items-center gap-2.5 sm:inline-flex"><LevelBadge level={entry.level} /><StreakFlame weeks={entry.streak} /></span>
                     </div>
                     {getTierProgress(entry.total_points).label && (
-                      <p className="mt-0.5 text-[11px] font-medium tabular-nums text-ssf-muted">
+                      <p className="mt-0.5 hidden text-[11px] font-medium tabular-nums text-ssf-muted sm:block">
                         {getTierProgress(entry.total_points).label}
                       </p>
                     )}
-                    <p className="mt-0.5 text-xs text-ssf-muted sm:hidden">
-                      {entry.programs_attended} program{entry.programs_attended === 1 ? '' : 's'} attended
-                    </p>
                     {entry.badges.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
+                      <div className="mt-2 hidden flex-wrap gap-1.5 sm:flex">
                         {entry.badges.map((b) => (
                           <AchievementBadge key={b} name={b} />
                         ))}
@@ -264,13 +260,13 @@ export function UnitLeaderboardPage() {
                   <td className="hidden px-4 py-4 text-sm tabular-nums text-ssf-muted sm:table-cell">
                     {entry.programs_attended}
                   </td>
-                  <td className="px-5 py-4 text-right align-top">
+                  <td className="whitespace-nowrap px-3 py-2 text-right align-middle sm:px-5 sm:py-4 sm:align-top">
                     <span
                       className={`tabular-nums text-ssf-green ${
-                        entry.rank === 1 ? 'text-2xl font-extrabold' : 'text-lg font-bold'
+                        entry.rank === 1 ? 'text-lg font-extrabold sm:text-2xl' : 'text-base font-bold sm:text-lg'
                       }`}
                     >
-                      <RollingNumber value={entry.points} /> pts
+                      <RollingNumber value={entry.points} /> <span className="text-xs font-medium text-ssf-muted">pts</span>
                     </span>
                   </td>
                 </tr>

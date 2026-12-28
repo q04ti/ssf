@@ -231,11 +231,11 @@ function ListPanelSkeleton({
 export function LeaderboardSkeleton({ rows = 5 }: { rows?: number }) {
   return (
     <SkeletonRegion label="Loading leaderboard" className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3" aria-hidden="true">
+      <div className="hidden gap-3 sm:grid sm:grid-cols-3" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <div
             key={i}
-            className={`rounded-2xl border p-5 ${
+            className={`rounded-2xl border p-4 ${
               i === 0 ? 'border-ssf-green-border bg-ssf-green-tint sm:order-2' : 'border-ssf-border bg-white'
             }`}
           >
@@ -253,13 +253,13 @@ export function LeaderboardSkeleton({ rows = 5 }: { rows?: number }) {
 /** Ranked rows: rank, name, level, points. */
 function TableRowsSkeleton({ rows = 5, bare = false }: { rows?: number; bare?: boolean }) {
   const list = (
-    <div className="space-y-2.5" aria-hidden="true">
+    <div className="space-y-2" aria-hidden="true">
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="flex items-center justify-between gap-4 rounded-2xl border border-ssf-border bg-white px-4 py-3.5"
+          className="flex items-center justify-between gap-4 rounded-2xl border border-ssf-border bg-white px-3 py-2.5"
         >
-          <div className="flex min-w-0 flex-1 items-center gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <Skeleton className="h-5 w-7" />
             <div className="min-w-0 flex-1 space-y-1.5">
               <Skeleton className={`h-4 ${pick(i)} max-w-xs`} />
