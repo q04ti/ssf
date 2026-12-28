@@ -10,6 +10,10 @@ const pending = new Map<string, Promise<unknown>>();
 const preloadedAt = new Map<string, number>();
 const PRELOAD_FRESH_MS = 30_000;
 
+// Bumped by every clearSwr. A request that started before a write must not put its (possibly stale) result back.
+let epoch = 0;
+export const swrEpoch = () => epoch;
+
 const clearListeners = new Set<(prefix?: string) => void>();
 
 /** Run `fn` whenever clearSwr is called (other caches that must reset with the lists). */
@@ -19,6 +23,7 @@ export function onClearSwr(fn: (prefix?: string) => void) {
 
 /** Forget cached lists (all, or those whose key starts with `prefix`). */
 export function clearSwr(prefix?: string) {
+  epoch += 1;
   if (!prefix) {
     store.clear();
     pending.clear();
@@ -80,6 +85,7 @@ export function useSwr<T>(
   useEffect(() => {
     if (!key) return;
     let cancelled = false;
+    const startedAt = epoch;
     // First load after a preload: reuse its in-flight request or fresh result instead of asking again.
     const preloaded = attempt === 0 ? preloadedAt.get(key) : undefined;
     const reuse = attempt === 0 && preloaded !== undefined && Date.now() - preloaded < PRELOAD_FRESH_MS && store.has(key);
@@ -89,7 +95,7 @@ export function useSwr<T>(
       : ((attempt === 0 ? pending.get(key) : undefined) as Promise<T> | undefined) ?? fetcher();
     request
       .then((data) => {
-        store.set(key, data);
+        if (startedAt === epoch) store.set(key, data);
         if (cancelled) return;
         setFresh({ key, data });
         setFailed(null);

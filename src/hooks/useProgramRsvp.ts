@@ -53,10 +53,15 @@ function request(key: string, programId: string) {
   queue.push(() => {
     api
       .getProgramRsvpInfo(programId)
-      .then((info) => entries.set(key, { info, stale: false, loading: false }))
+      // An invalidation that arrived while this request was in flight keeps the entry stale, so it refetches.
+      .then((info) => entries.set(key, { info, stale: entries.get(key)?.stale ?? false, loading: false }))
       .catch(() =>
         // The RPC itself reports no error to callers; a thrown error here means no client or session. Show zero.
-        entries.set(key, { info: current?.info ?? { rsvp_count: 0, user_rsvp_status: null }, stale: false, loading: false }),
+        entries.set(key, {
+          info: current?.info ?? { rsvp_count: 0, user_rsvp_status: null },
+          stale: entries.get(key)?.stale ?? false,
+          loading: false,
+        }),
       )
       .finally(() => {
         running -= 1;

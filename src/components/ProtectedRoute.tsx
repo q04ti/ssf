@@ -11,7 +11,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
     return <PageSkeleton />;
   }
   if (!user) {
-    return <Navigate to={`/auth/login?next=${encodeURIComponent(location.pathname)}`} replace />;
+    return <Navigate to={`/auth/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   }
   return <>{children}</>;
 }
@@ -24,7 +24,7 @@ export function RequirePlatformAdmin({ children }: { children: React.ReactNode }
     return <PageSkeleton />;
   }
   if (!user) {
-    return <Navigate to={`/auth/login?next=${encodeURIComponent(location.pathname)}`} replace />;
+    return <Navigate to={`/auth/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   }
   if (!user.is_platform_admin) {
     return (

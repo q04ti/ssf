@@ -16,6 +16,7 @@ export function CertificatePage() {
   const { unitSlug } = useParams();
   const { user } = useAuth();
   const [unit, setUnit] = useState<Unit | null>(null);
+  const [issuedOn] = useState(() => formatDate(new Date().toISOString()));
   const [points, setPoints] = useState(0);
   const [level, setLevel] = useState<MemberLevel>('New Member');
   const [loading, setLoading] = useState(true);
@@ -23,11 +24,13 @@ export function CertificatePage() {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
     async function load() {
       setLoading(true);
       setError(null);
       try {
         const dash = await api.getMyDashboardData();
+        if (cancelled) return;
         const match = dash.memberships.find((m) => (m.unit as Unit).slug === unitSlug);
         if (match) {
           setUnit(match.unit as Unit);
@@ -35,12 +38,15 @@ export function CertificatePage() {
           setLevel(((match as { level?: MemberLevel }).level as MemberLevel) || 'New Member');
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load your certificate.');
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load your certificate.');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     void load();
+    return () => {
+      cancelled = true;
+    };
   }, [unitSlug, attempt]);
 
   if (loading) {
@@ -113,9 +119,7 @@ export function CertificatePage() {
             <p>Verified Unit Record</p>
           </div>
           <div>
-            <p className="font-bold text-ssf-ink">
-              {formatDate(new Date().toISOString())}
-            </p>
+            <p className="font-bold text-ssf-ink">{issuedOn}</p>
             <p>Date Issued</p>
           </div>
         </div>

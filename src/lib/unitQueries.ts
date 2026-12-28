@@ -1,4 +1,4 @@
-import { onClearSwr, preloadSwr, seedSwr } from '../hooks/useSwr';
+import { onClearSwr, preloadSwr, seedSwr, swrEpoch } from '../hooks/useSwr';
 import { api } from './api';
 import type { Circular, LeaderboardEntry, Program, UnitSummary, UnitUpdate } from '../types';
 
@@ -104,7 +104,11 @@ export interface UnitQuery<T> {
 /** Key and fetcher for each unit home section. FEAT-003 can give each one its own useSwr. */
 export function unitHomeQueries(unit: UnitRef) {
   const { id, slug } = unit;
-  const saving = <T>(field: Field, p: Promise<T>) => p.then((d) => (persist(slug, field, d), d));
+  const saving = <T>(field: Field, p: Promise<T>) => {
+    const startedAt = swrEpoch();
+    // A write (clearSwr) while the request was in flight makes its result stale: do not save it.
+    return p.then((d) => (swrEpoch() === startedAt && persist(slug, field, d), d));
+  };
   return {
     programs: {
       key: unitKeys.programs(id),

@@ -6,7 +6,7 @@ import { CollapsibleRow } from '../../components/CollapsibleRow';
 import { FieldError } from '../../components/FieldError';
 import { fieldErrorProps } from '../../lib/fieldError';
 import { QRCodeSVG } from 'qrcode.react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
 import { AdminPanelSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
@@ -93,6 +93,8 @@ export function UnitAdminPage() {
   const [rActive, setRActive] = useState(true);
   const [adminLoadedFor, setAdminLoadedFor] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const toastTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   const [errMsg, setErrMsg] = useState<string | null>(null);
   const [adminError, setAdminError] = useState<string | null>(null);
 
@@ -320,7 +322,9 @@ export function UnitAdminPage() {
   const showToast = (msg: string) => {
     setErrMsg(null);
     setFeedback(msg);
-    setTimeout(() => setFeedback(null), 4000);
+    // Restart the timer so an earlier toast cannot clear a newer one.
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setFeedback(null), 4000);
   };
 
   const showError = (err: unknown) => {

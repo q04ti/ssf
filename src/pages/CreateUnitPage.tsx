@@ -1,6 +1,6 @@
 import { PageHeader } from '../components/PageHeader';
 import { CheckCircle2, RefreshCw } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
@@ -13,7 +13,7 @@ export function CreateUnitPage() {
   useDocumentTitle('Create a unit | SSF Unit Hub');
   const { createdUnits, activeUnit, hasUnit, refreshAuth } = useAuth();
   const [name, setName] = useState('');
-  const [slug, setSlug] = useState('');
+  const [typedSlug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [district, setDistrict] = useState<string>('Kannur');
   const [division, setDivision] = useState('');
@@ -25,11 +25,8 @@ export function CreateUnitPage() {
   const [submittedUnit, setSubmittedUnit] = useState<Unit | null>(null);
   const [editingRejected, setEditingRejected] = useState<Unit | null>(null);
 
-  useEffect(() => {
-    if (!slugTouched) {
-      setSlug(slugify(name));
-    }
-  }, [name, slugTouched]);
+  // Until the user edits the slug it follows the unit name.
+  const slug = slugTouched ? typedSlug : slugify(name);
 
   const rejectedUnits = createdUnits.filter((u) => u.status === 'rejected');
 

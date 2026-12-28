@@ -34,13 +34,19 @@ export function slugify(input: string): string {
     .replace(/^-|-$/g, '');
 }
 
+// Program dates and times are entered in IST, so parse them as IST whatever the device timezone is.
+function programEnd(program: Pick<Program, 'date' | 'end_time'>): Date {
+  const time = (program.end_time || '23:59').slice(0, 5);
+  return new Date(`${program.date}T${time}:00+05:30`);
+}
+
 export function isPastProgram(program: Pick<Program, 'date' | 'end_time'>): boolean {
-  const endDt = new Date(`${program.date}T${program.end_time || '23:59'}`);
+  const endDt = programEnd(program);
   return endDt.getTime() < Date.now();
 }
 
 export function computeCheckInExpiry(program: Pick<Program, 'date' | 'end_time'>): string {
-  const endDt = new Date(`${program.date}T${program.end_time || '23:59'}`);
+  const endDt = programEnd(program);
   const expiry = new Date(endDt.getTime() + 2 * 60 * 60 * 1000);
   // If program already ended earlier in demo/testing, allow testing with explicit check-in expiry of program end + 2h
   return expiry.toISOString();
