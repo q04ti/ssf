@@ -31,7 +31,7 @@ export function OfflineBanner() {
     >
       <span className="inline-flex items-center gap-1.5">
         <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-        You appear to be offline. Data will refresh automatically once your connection returns.
+        You're offline. Showing saved data.
       </span>
     </div>
   );

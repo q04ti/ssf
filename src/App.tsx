@@ -1,6 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BackToTop } from './components/BackToTop';
+import { InstallCard } from './components/InstallCard';
+import { IOSInstallSheet } from './components/IOSInstallSheet';
+import { UpdateToast } from './components/UpdateToast';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
@@ -205,6 +208,9 @@ function AppLayout() {
             </ErrorBoundary>
           </div>
           <BackToTop />
+          <UpdateToast />
+          <InstallCard />
+          <IOSInstallSheet />
           {searchOpen && (
             <Suspense fallback={null}>
               <CommandSearch onClose={closeSearch} />

@@ -1,8 +1,9 @@
-import { Building2, CirclePlus, Compass, LayoutDashboard, LogOut, Search, Settings, Shield } from 'lucide-react';
+import { Building2, CirclePlus, Compass, LayoutDashboard, Download, LogOut, Search, Settings, Shield } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { openCommandSearch } from '../lib/commandSearch';
+import { promptInstall, useInstall } from '../lib/pwa';
 import { unitIntentProps } from '../lib/prefetch';
 import { ui } from '../lib/ui';
 import { Avatar } from './Avatar';
@@ -14,6 +15,7 @@ export function Navbar() {
   const { user, loading: authLoading, memberships, activeUnit, hasUnit, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const { canInstall } = useInstall();
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(window.scrollY > 8);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -328,6 +330,19 @@ export function Navbar() {
                   <Search className="h-5 w-5" aria-hidden="true" />
                   <span className="w-full truncate">Search</span>
                 </button>
+                {canInstall && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      void promptInstall();
+                    }}
+                    className={tileClass({ isActive: false })}
+                  >
+                    <Download className="h-5 w-5" aria-hidden="true" />
+                    <span className="w-full truncate">Install app</span>
+                  </button>
+                )}
               </div>
 
               {user && (

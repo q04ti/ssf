@@ -1,10 +1,11 @@
-import { Ellipsis, Search, Settings, UserPlus, Users } from 'lucide-react';
+import { Download, Ellipsis, Search, Settings, UserPlus, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useGlassGlow } from '../hooks/useGlassGlow';
 import { openCommandSearch } from '../lib/commandSearch';
+import { promptInstall, useInstall } from '../lib/pwa';
 import { prefersReducedMotion } from '../lib/motion';
 import { BottomSheet } from './BottomSheet';
 
@@ -75,6 +76,7 @@ export function UnitDock({
   const actionMode = Boolean(action);
   showJoin = showJoin && !actionMode;
   const [moreOpen, setMoreOpen] = useState(false);
+  const { canInstall } = useInstall();
   const barRef = useRef<HTMLElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
   const highlightRef = useRef<HTMLDivElement | null>(null);
@@ -364,6 +366,21 @@ export function UnitDock({
               Search units, programs and circulars
             </button>
           </li>
+          {canInstall && (
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  closeMore();
+                  void promptInstall();
+                }}
+                className={`${moreLink} w-full text-left`}
+              >
+                <Download className="h-5 w-5 text-ssf-green" aria-hidden="true" />
+                Install app
+              </button>
+            </li>
+          )}
         </ul>
       </BottomSheet>
     </>
