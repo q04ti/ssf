@@ -1,6 +1,7 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ElementType, ReactNode } from 'react';
-import { useInView, useReducedMotion } from '../hooks/useMotion';
+import { useReducedMotion } from '../hooks/useMotion';
+import { observeOnce } from '../lib/sharedObserver';
 
 interface RevealProps {
   children: ReactNode;
@@ -19,7 +20,12 @@ interface RevealProps {
 export function Reveal({ children, delay = 0, as: Tag = 'div', className = '' }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const seen = useInView(ref, { once: true, rootMargin: '0px 0px -8% 0px' });
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced) return;
+    return observeOnce(el, () => setSeen(true));
+  }, [reduced]);
   const shown = reduced || seen;
   const style: CSSProperties | undefined = delay ? { transitionDelay: `${delay}ms` } : undefined;
   return (

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { openCommandSearch } from '../lib/commandSearch';
+import { unitIntentProps } from '../lib/prefetch';
 import { ui } from '../lib/ui';
 import { useConfirm } from './ConfirmDialog';
 import { NavAuthSkeleton } from './Skeletons';
@@ -25,6 +26,7 @@ export function Navbar() {
     const publish = () => {
       const covered = hidden && !open ? 0 : el.offsetHeight;
       root.style.setProperty('--nav-offset', `${covered}px`);
+      root.style.setProperty('--nav-h', `${el.offsetHeight}px`);
     };
     publish();
     const ro = new ResizeObserver(publish);
@@ -35,6 +37,7 @@ export function Navbar() {
   useEffect(() => {
     return () => {
       document.documentElement.style.removeProperty('--nav-offset');
+      document.documentElement.style.removeProperty('--nav-h');
     };
   }, []);
 
@@ -136,7 +139,7 @@ export function Navbar() {
               </NavLink>
 
               {inUnitMemberMode && activeUnit && activeUnit.status === 'approved' && (
-                <NavLink to={`/u/${activeUnit.slug}`} className={navLinkClass}>
+                <NavLink to={`/u/${activeUnit.slug}`} className={navLinkClass} {...unitIntentProps(activeUnit.slug)}>
                   {activeUnit.name}
                 </NavLink>
               )}
@@ -271,6 +274,7 @@ export function Navbar() {
                 {inUnitMemberMode && activeUnit && activeUnit.status === 'approved' && (
                   <Link
                     to={`/u/${activeUnit.slug}`}
+                    {...unitIntentProps(activeUnit.slug)}
                     onClick={() => setOpen(false)}
                     className="flex min-h-[44px] items-center rounded-xl px-3 py-2 text-sm font-medium text-ssf-ink hover:bg-ssf-subtle"
                   >

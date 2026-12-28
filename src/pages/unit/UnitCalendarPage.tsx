@@ -1,6 +1,6 @@
 import { IconTile } from '../../components/Assets';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { TimelineRow } from '../../components/TimelineRow';
 import { DayPill } from '../../components/DayPill';
@@ -9,6 +9,8 @@ import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateVi
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext';
+import { useSwr } from '../../hooks/useSwr';
 import { formatDate, formatTime } from '../../lib/format';
 import { isPastProgram } from '../../lib/levels';
 import { ui } from '../../lib/ui';
@@ -24,13 +26,12 @@ function formatHeadingDate(key: string): string {
   return `${wd}, ${day}`;
 }
 
+const EMPTY_PROGRAMS: Program[] = [];
+
 export function UnitCalendarPage() {
   const { slug } = useParams();
   const { unit, loading, error, reload } = useUnit(slug);
-  const [programs, setPrograms] = useState<Program[]>([]);
-  const [dataError, setDataError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   useOnRefresh(() => setAttempt((n) => n + 1));
   const [cursor, setCursor] = useState(() => {
     const now = new Date();
@@ -45,27 +46,21 @@ export function UnitCalendarPage() {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   });
 
-  useEffect(() => {
-    if (!unit) return;
-    let cancelled = false;
-    api.getProgramsForUnit(unit.id).then((list) => {
-      if (cancelled) return;
-      setPrograms(list);
+  const { user } = useAuth();
+  const { data: programData, error: dataError } = useSwr(
+    unit ? `programs:${user?.id ?? 'anon'}:${unit.id}` : null,
+    async () => {
+      const list = await api.getProgramsForUnit((unit as { id: string }).id);
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const next = list.find((p) => p.date >= todayStr) || list[0];
-      if (next) {
-        setSelectedDate(next.date);
-      }
-      setDataError(null);
-      setLoadedFor(unit.id);
-    }).catch((err) => {
-      if (!cancelled) setDataError(err instanceof Error ? err.message : 'Failed to load programs');
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [unit, attempt]);
+      if (next) setSelectedDate(next.date);
+      return list;
+    },
+    'Failed to load programs',
+    attempt,
+  );
+  const programs = programData ?? EMPTY_PROGRAMS;
 
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
@@ -95,7 +90,7 @@ export function UnitCalendarPage() {
       </UnitShellSkeleton>
     );
   }
-  const ready = loadedFor === unit.id;
+  const ready = programData !== undefined;
 
   return (
     <UnitShell unit={unit}>
@@ -186,7 +181,6 @@ export function UnitCalendarPage() {
               <ErrorNotice
                 message={dataError}
                 onRetry={() => {
-                  setDataError(null);
                   setAttempt((n) => n + 1);
                 }}
               />

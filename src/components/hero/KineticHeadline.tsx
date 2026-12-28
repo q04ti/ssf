@@ -54,6 +54,9 @@ export function KineticHeadline({ className = '' }: { className?: string }) {
       <img
         src="/ssf-wordmark.png"
         alt=""
+        width={208}
+        height={88}
+        decoding="async"
         className="inline-block h-[0.88em] w-auto align-[-0.08em]"
       />{' '}
       {WORDS.map((word, i) => (

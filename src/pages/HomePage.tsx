@@ -10,7 +10,9 @@ import { KineticHeadline } from '../components/hero/KineticHeadline';
 import { StatTilesSkeleton, UnitCardsSkeleton } from '../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
+import { seedUnitCache } from '../hooks/useUnit';
 import { api } from '../lib/api';
+import { unitIntentProps } from '../lib/prefetch';
 import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
 import { KERALA_DISTRICTS, type UnitSummary } from '../types';
@@ -52,13 +54,14 @@ export function HomePage() {
     setLoading(true);
     setLoadError(null);
     try {
-      const [list, registered] = await Promise.all([
+      const [list, registered, ranked] = await Promise.all([
         api.getPublicUnits(),
         api.getRegisteredUserCount().catch(() => null),
+        api.getTrendingUnits(),
       ]);
+      seedUnitCache(list);
       setUnits(list);
       setRegisteredCount(registered);
-      const ranked = await api.getTrendingUnits();
       setTrending(new Map(ranked.map((r, i) => [r.unit_id, { rank: i, programs_30d: r.programs_30d, points_30d: r.points_30d }])));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Unable to load units right now.');
@@ -389,6 +392,7 @@ export function HomePage() {
                   key={unit.id}
                   to={`/u/${unit.slug}`}
                   onClick={(e) => handleUnitLinkClick(e, `/u/${unit.slug}`, navigate)}
+                  {...unitIntentProps(unit.slug)}
                   className={`group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 ${ui.panelHover}`}
                 >
                   <div className="flex min-w-0 items-start gap-4">

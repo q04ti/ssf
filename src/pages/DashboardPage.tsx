@@ -14,6 +14,7 @@ import { CollapsibleRow } from '../components/CollapsibleRow';
 import { formatDate, formatDateShort, formatDateTime } from '../lib/format';
 import { isPastProgram } from '../lib/levels';
 import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
+import { unitIntentProps } from '../lib/prefetch';
 import { ui } from '../lib/ui';
 import type { Circular, Program, UnitUpdate } from '../types';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
@@ -243,6 +244,7 @@ export function DashboardPage() {
                 <div className="min-w-0 break-words">
                   <Link
                     to={`/u/${approvedMembership.unit.slug}`}
+                    {...unitIntentProps(approvedMembership.unit.slug)}
                     className="text-2xl font-bold text-white hover:underline after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     {approvedMembership.unit.name}

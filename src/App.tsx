@@ -3,33 +3,36 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react
 import { BackToTop } from './components/BackToTop';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
-import { PageSkeleton } from './components/Skeletons';
+import { PageSkeleton, UnitShellSkeleton } from './components/Skeletons';
 import { OfflineBanner } from './components/StateViews';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ConfirmProvider } from './components/ConfirmDialog';
 import { useUnit } from './hooks/useUnit';
 import { isTypingTarget, onOpenCommandSearch } from './lib/commandSearch';
+import { afterPaint } from './lib/idle';
+import { prefetchUnitRoutes, routeChunks } from './lib/prefetch';
 import { getSubdomainUnitSlug } from './lib/subdomain';
-import { CertificatePage } from './pages/CertificatePage';
-import { CreateUnitPage } from './pages/CreateUnitPage';
-import { DashboardPage } from './pages/DashboardPage';
 import { HomePage } from './pages/HomePage';
-import { PlatformAdminPage } from './pages/PlatformAdminPage';
-import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
-import { LoginPage } from './pages/auth/LoginPage';
-import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
-import { SignupPage } from './pages/auth/SignupPage';
-import { UnitAdminPage } from './pages/unit/UnitAdminPage';
-import { UnitCalendarPage } from './pages/unit/UnitCalendarPage';
-import { UnitCircularsPage } from './pages/unit/UnitCircularsPage';
-import { UnitHomePage } from './pages/unit/UnitHomePage';
-import { UnitLeaderboardPage } from './pages/unit/UnitLeaderboardPage';
-import { UnitMembersPage } from './pages/unit/UnitMembersPage';
-import { UnitProgramDetailPage } from './pages/unit/UnitProgramDetailPage';
 import { SiteLogo } from './components/SiteLogo';
-import { UnitProgramsPage } from './pages/unit/UnitProgramsPage';
 
 const CommandSearch = lazy(() => import('./components/CommandSearch'));
+
+const CertificatePage = lazy(() => routeChunks.certificate().then((m) => ({ default: m.CertificatePage })));
+const CreateUnitPage = lazy(() => routeChunks.createUnit().then((m) => ({ default: m.CreateUnitPage })));
+const DashboardPage = lazy(() => routeChunks.dashboard().then((m) => ({ default: m.DashboardPage })));
+const PlatformAdminPage = lazy(() => routeChunks.platformAdmin().then((m) => ({ default: m.PlatformAdminPage })));
+const ForgotPasswordPage = lazy(() => routeChunks.forgot().then((m) => ({ default: m.ForgotPasswordPage })));
+const LoginPage = lazy(() => routeChunks.login().then((m) => ({ default: m.LoginPage })));
+const ResetPasswordPage = lazy(() => routeChunks.reset().then((m) => ({ default: m.ResetPasswordPage })));
+const SignupPage = lazy(() => routeChunks.signup().then((m) => ({ default: m.SignupPage })));
+const UnitAdminPage = lazy(() => routeChunks.unitAdmin().then((m) => ({ default: m.UnitAdminPage })));
+const UnitCalendarPage = lazy(() => routeChunks.unitCalendar().then((m) => ({ default: m.UnitCalendarPage })));
+const UnitCircularsPage = lazy(() => routeChunks.unitCirculars().then((m) => ({ default: m.UnitCircularsPage })));
+const UnitHomePage = lazy(() => routeChunks.unitHome().then((m) => ({ default: m.UnitHomePage })));
+const UnitLeaderboardPage = lazy(() => routeChunks.unitLeaderboard().then((m) => ({ default: m.UnitLeaderboardPage })));
+const UnitMembersPage = lazy(() => routeChunks.unitMembers().then((m) => ({ default: m.UnitMembersPage })));
+const UnitProgramDetailPage = lazy(() => routeChunks.unitProgramDetail().then((m) => ({ default: m.UnitProgramDetailPage })));
+const UnitProgramsPage = lazy(() => routeChunks.unitPrograms().then((m) => ({ default: m.UnitProgramsPage })));
 
 function SubdomainVerifiedRedirect({ slug }: { slug: string }) {
   const { unit, loading } = useUnit(slug);
@@ -46,10 +49,17 @@ function SubdomainVerifiedRedirect({ slug }: { slug: string }) {
 }
 
 function ScrollToTop() {
+  // Pathname only: tab hashes and query changes keep their scroll position.
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+  return null;
+}
+
+/** Warm the unit chunks once the browser is idle after load, so the first unit click needs no download. */
+function IdlePrefetch() {
+  useEffect(() => afterPaint(() => prefetchUnitRoutes(), true), []);
   return null;
 }
 
@@ -109,6 +119,7 @@ function AppLayout() {
             tabIndex={-1}
             className={`flex-1 ${isUnitRoute ? '' : 'ssf-page-fade'}`}
           >
+            <Suspense fallback={isUnitRoute ? <UnitShellSkeleton /> : <PageSkeleton />}>
             <Routes>
               <Route path="/" element={<RootRoute />} />
               <Route path="/units" element={<HomePage />} />
@@ -169,6 +180,7 @@ function AppLayout() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </div>
           <BackToTop />
           {searchOpen && (
@@ -203,6 +215,7 @@ export function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <IdlePrefetch />
       <AuthProvider>
         <ConfirmProvider>
           <AppLayout />

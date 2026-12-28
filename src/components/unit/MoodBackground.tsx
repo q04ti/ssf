@@ -36,12 +36,16 @@ export function MoodBackground({ word }: { word: string }) {
       ref={rootRef}
       aria-hidden="true"
       data-motion={heavy && inView ? 'on' : 'off'}
-      className="ssf-mood pointer-events-none absolute inset-x-0 top-0 -z-10 h-[75vh] overflow-hidden"
+      style={{
+        WebkitMaskImage: 'linear-gradient(to bottom, black 45%, transparent 100%)',
+        maskImage: 'linear-gradient(to bottom, black 45%, transparent 100%)',
+      }}
+      className="ssf-mood pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(75vh+var(--nav-h,0px))] overflow-hidden"
     >
       <div className="ssf-mood-wash absolute -inset-[10%]" />
       <span
         ref={wordRef}
-        className="ssf-mood-word absolute -right-4 top-24 select-none whitespace-nowrap text-[28vw] font-extrabold leading-none sm:text-[18rem]"
+        className="ssf-mood-word absolute -right-4 top-[calc(6rem+var(--nav-h,0px))] select-none whitespace-nowrap text-[28vw] font-extrabold leading-none sm:text-[18rem]"
       >
         {word}
       </span>

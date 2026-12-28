@@ -16,6 +16,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useInView } from '../../hooks/useMotion';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
+import { useSwr } from '../../hooks/useSwr';
 import { canRunHeavyMotion, haptic, prefersReducedMotion } from '../../lib/motion';
 import { getTierProgress } from '../../lib/tier';
 import { useOnRefresh } from '../../lib/refresh';
@@ -25,15 +26,14 @@ import type { LeaderboardEntry } from '../../types';
 const Confetti = lazy(() => import('../../components/Confetti'));
 const MILESTONES = [100, 50, 25, 10];
 
+const EMPTY_ENTRIES: LeaderboardEntry[] = [];
+
 export function UnitLeaderboardPage() {
   const { slug } = useParams();
   const { unit, loading, error, reload } = useUnit(slug);
   const { user } = useAuth();
   const [scope, setScope] = useState<'month' | 'all'>('month');
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
-  const [dataError, setDataError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [loadedKey, setLoadedKey] = useState<string | null>(null);
   useOnRefresh(() => setAttempt((n) => n + 1));
   const [confetti, setConfetti] = useState(false);
   const [milestoneText, setMilestoneText] = useState('');
@@ -42,6 +42,15 @@ export function UnitLeaderboardPage() {
   const podiumInView = useInView(podiumRef);
   const lastTops = useRef(new Map<string, number>());
   const [sheen] = useState(canRunHeavyMotion);
+
+  const boardKey = unit ? `leaderboard:${unit.id}:${scope}` : null;
+  const { data: boardData, error: dataError } = useSwr(
+    boardKey,
+    () => api.getLeaderboard((unit as { id: string }).id, scope),
+    'Failed to load leaderboard',
+    attempt,
+  );
+  const entries = boardData ?? EMPTY_ENTRIES;
 
   // Milestone confetti: own programs_attended exactly at 10, 25, 50 or 100, once ever per milestone (localStorage).
   const celebrate = useCallback((list: LeaderboardEntry[]) => {
@@ -64,28 +73,13 @@ export function UnitLeaderboardPage() {
   // Re-evaluated from stored entries when the user arrives after the response, without refetching.
   // The localStorage key keeps it once per milestone.
   // Skipped while the stored entries belong to another unit (page kept mounted across a slug change).
-  const entriesUnitId = loadedKey?.split(':')[0];
+  const entriesUnitId = boardData && unit ? unit.id : undefined;
   useEffect(() => {
     if (!unit || entriesUnitId !== unit.id) return;
     const t = window.setTimeout(() => celebrate(entries), 0);
     return () => window.clearTimeout(t);
   }, [celebrate, entries, entriesUnitId, unit]);
 
-  useEffect(() => {
-    if (!unit) return;
-    let cancelled = false;
-    api.getLeaderboard(unit.id, scope).then((list) => {
-      if (cancelled) return;
-      setEntries(list);
-      setDataError(null);
-      setLoadedKey(`${unit.id}:${scope}`);
-    }).catch((err) => {
-      if (!cancelled) setDataError(err instanceof Error ? err.message : 'Failed to load leaderboard');
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [unit, scope, attempt]);
 
   // FLIP reorder: rows slide from their previous offset to the new one with transform only.
   // Offsets are kept in a ref so they survive the skeleton shown between scope changes.
@@ -108,7 +102,7 @@ export function UnitLeaderboardPage() {
       row.style.transform = '';
     }
     lastTops.current = next;
-  }, [entries, loadedKey]);
+  }, [entries, boardKey]);
 
   const endConfetti = useCallback(() => setConfetti(false), []);
 
@@ -123,7 +117,7 @@ export function UnitLeaderboardPage() {
       </UnitShellSkeleton>
     );
   }
-  const ready = loadedKey === `${unit.id}:${scope}`;
+  const ready = boardData !== undefined;
 
   return (
     <UnitShell unit={unit}>
@@ -167,7 +161,6 @@ export function UnitLeaderboardPage() {
           <ErrorNotice
             message={dataError}
             onRetry={() => {
-              setDataError(null);
               setAttempt((n) => n + 1);
             }}
           />

@@ -1,6 +1,6 @@
 import { TimelineRow } from '../../components/TimelineRow';
 import { FileText, Paperclip, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { SectionHero } from '../../components/PageHeader';
 import { CircularItemsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
@@ -8,6 +8,7 @@ import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateVi
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
+import { useSwr } from '../../hooks/useSwr';
 import { formatDate } from '../../lib/format';
 import { ui } from '../../lib/ui';
 import { useOnRefresh } from '../../lib/refresh';
@@ -42,32 +43,23 @@ function attachmentKind(url?: string | null): 'PDF' | 'Image' | null {
   return null;
 }
 
+const EMPTY_CIRCULARS: Circular[] = [];
+
 export function UnitCircularsPage() {
   const { slug } = useParams();
   const { unit, loading, error, reload } = useUnit(slug);
-  const [circulars, setCirculars] = useState<Circular[]>([]);
-  const [dataError, setDataError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   useOnRefresh(() => setAttempt((n) => n + 1));
   const [keyword, setKeyword] = useState('');
   const [monthFilter, setMonthFilter] = useState('all');
 
-  useEffect(() => {
-    if (!unit) return;
-    let cancelled = false;
-    api.getCircularsForUnit(unit.id).then((list) => {
-      if (cancelled) return;
-      setCirculars(list);
-      setDataError(null);
-      setLoadedFor(unit.id);
-    }).catch((err) => {
-      if (!cancelled) setDataError(err instanceof Error ? err.message : 'Failed to load circulars');
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [unit, attempt]);
+  const { data: circularData, error: dataError } = useSwr(
+    unit ? `circulars:${unit.id}` : null,
+    () => api.getCircularsForUnit((unit as { id: string }).id),
+    'Failed to load circulars',
+    attempt,
+  );
+  const circulars = circularData ?? EMPTY_CIRCULARS;
 
   const months = useMemo(() => {
     const set = new Set<string>();
@@ -99,7 +91,7 @@ export function UnitCircularsPage() {
       </UnitShellSkeleton>
     );
   }
-  const ready = loadedFor === unit.id;
+  const ready = circularData !== undefined;
 
   return (
     <UnitShell unit={unit}>
@@ -164,7 +156,6 @@ export function UnitCircularsPage() {
           <ErrorNotice
             message={dataError}
             onRetry={() => {
-              setDataError(null);
               setAttempt((n) => n + 1);
             }}
           />

@@ -1,5 +1,5 @@
 import { Calendar, Clock, MapPin, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { TimelineRow } from '../../components/TimelineRow';
 import { DateTile, DayPill } from '../../components/DayPill';
@@ -11,35 +11,29 @@ import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateVi
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext';
+import { useSwr } from '../../hooks/useSwr';
 import { formatDate, formatTime } from '../../lib/format';
 import { getPriorityReservedSeats, isPastProgram } from '../../lib/levels';
 import type { Program } from '../../types';
 
+const EMPTY_PROGRAMS: Program[] = [];
+
 export function UnitProgramsPage() {
   const { slug } = useParams();
   const { unit, loading, error, reload } = useUnit(slug);
-  const [programs, setPrograms] = useState<Program[]>([]);
-  const [loadedFor, setLoadedFor] = useState<string | null>(null);
-  const [dataError, setDataError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useOnRefresh(() => setAttempt((n) => n + 1));
   const [filter, setFilter] = useState<'upcoming' | 'past' | 'all'>('upcoming');
 
-  useEffect(() => {
-    if (!unit) return;
-    let cancelled = false;
-    api.getProgramsForUnit(unit.id).then((list) => {
-      if (cancelled) return;
-      setPrograms(list);
-      setDataError(null);
-      setLoadedFor(unit.id);
-    }).catch((err) => {
-      if (!cancelled) setDataError(err instanceof Error ? err.message : 'Failed to load programs');
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [unit, attempt]);
+  const { user } = useAuth();
+  const { data: programData, error: dataError } = useSwr(
+    unit ? `programs:${user?.id ?? 'anon'}:${unit.id}` : null,
+    () => api.getProgramsForUnit((unit as { id: string }).id),
+    'Failed to load programs',
+    attempt,
+  );
+  const programs = programData ?? EMPTY_PROGRAMS;
 
   if (error || (!loading && !unit)) {
     return <UnitLoadError message={error || 'Unit not found.'} onRetry={() => void reload()} />;
@@ -52,7 +46,7 @@ export function UnitProgramsPage() {
       </UnitShellSkeleton>
     );
   }
-  const ready = loadedFor === unit.id;
+  const ready = programData !== undefined;
 
   const visible = programs.filter((p) => {
     if (filter === 'upcoming') return !isPastProgram(p);
@@ -92,7 +86,6 @@ export function UnitProgramsPage() {
           <ErrorNotice
             message={dataError}
             onRetry={() => {
-              setDataError(null);
               setAttempt((n) => n + 1);
             }}
           />

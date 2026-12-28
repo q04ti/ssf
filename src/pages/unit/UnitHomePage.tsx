@@ -25,6 +25,7 @@ import type { StorySlide } from '../../components/unit/StoryCards';
 import { UnitIdCard } from '../../components/unit/UnitIdCard';
 import { UnitRace } from '../../components/unit/UnitRace';
 import { useAuth } from '../../context/AuthContext';
+import { useSwr } from '../../hooks/useSwr';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatDateShort, formatDateTime, formatTime } from '../../lib/format';
@@ -32,7 +33,7 @@ import { isPastProgram } from '../../lib/levels';
 import { haptic } from '../../lib/motion';
 import { useOnRefresh } from '../../lib/refresh';
 import { ui } from '../../lib/ui';
-import type { Circular, LeaderboardEntry, Program, RewardItem, UnitSummary, UnitUpdate } from '../../types';
+import type { Circular, LeaderboardEntry, Program, RewardItem, UnitUpdate } from '../../types';
 
 interface FeedItem {
   id: string;
@@ -62,16 +63,37 @@ const istDay = (ts: string) => {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 };
 
+const EMPTY_PROGRAMS: Program[] = [];
+const EMPTY_CIRCULARS: Circular[] = [];
+const EMPTY_UPDATES: UnitUpdate[] = [];
+const EMPTY_LEADERBOARD: LeaderboardEntry[] = [];
+
 export function UnitHomePage() {
   const { slug } = useParams();
   const { unit, loading, error, reload } = useUnit(slug);
   const confirm = useConfirm();
-  const [programs, setPrograms] = useState<Program[]>([]);
-  const [circulars, setCirculars] = useState<Circular[]>([]);
-  const [updates, setUpdates] = useState<UnitUpdate[]>([]);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
-  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const { user, getMembershipForUnit } = useAuth();
+  // All four lists start together as soon as the unit is known, and the last result paints instantly on revisit.
+  const { data: content, error: contentError } = useSwr(
+    unit ? `home:${user?.id ?? 'anon'}:${unit.id}` : null,
+    async () => {
+      const id = (unit as { id: string }).id;
+      const [programs, circulars, updates, leaderboard] = await Promise.all([
+        api.getProgramsForUnit(id),
+        api.getCircularsForUnit(id),
+        api.getUpdatesForUnit(id),
+        api.getLeaderboard(id, 'month'),
+      ]);
+      return { programs, circulars, updates, leaderboard };
+    },
+    'Failed to load unit content',
+    attempt,
+  );
+  const programs = content?.programs ?? EMPTY_PROGRAMS;
+  const circulars = content?.circulars ?? EMPTY_CIRCULARS;
+  const updates = content?.updates ?? EMPTY_UPDATES;
+  const leaderboard = content?.leaderboard ?? EMPTY_LEADERBOARD;
   const [rewards, setRewards] = useState<RewardItem[]>([]);
   const [balance, setBalance] = useState(0);
   const [rewardsLoadedFor, setRewardsLoadedFor] = useState<string | null>(null);
@@ -80,23 +102,8 @@ export function UnitHomePage() {
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
   const [redeemMsg, setRedeemMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
-  const [allUnits, setAllUnits] = useState<UnitSummary[] | null>(null);
-
   // Read-only list used for the unit race and rank. A failure simply hides those parts.
-  useEffect(() => {
-    let cancelled = false;
-    api
-      .getPublicUnits()
-      .then((list) => {
-        if (!cancelled) setAllUnits(list);
-      })
-      .catch(() => {
-        // Leave the list empty so the race and rank stay hidden.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data: allUnits = null } = useSwr('public-units', () => api.getPublicUnits(), 'Failed to load units');
 
   const membership = unit ? getMembershipForUnit(unit.id) : undefined;
   const isApprovedMember = membership?.status === 'approved';
@@ -104,9 +111,11 @@ export function UnitHomePage() {
 
   const fetchRewards = useCallback(async () => {
     if (!unitId) return null;
-    const items = await api.getRewardItems(unitId);
-    const spendable = isApprovedMember ? (await api.getMyRewardBalance(unitId)).spendable : 0;
-    return { items: items.filter((i) => i.is_active), spendable };
+    const [items, balanceRes] = await Promise.all([
+      api.getRewardItems(unitId),
+      isApprovedMember ? api.getMyRewardBalance(unitId) : Promise.resolve({ spendable: 0 }),
+    ]);
+    return { items: items.filter((i) => i.is_active), spendable: balanceRes.spendable };
   }, [unitId, isApprovedMember]);
 
   const loadRewards = useCallback(async () => {
@@ -165,31 +174,7 @@ export function UnitHomePage() {
     }
   };
 
-  const loadContent = useCallback(async () => {
-    if (!unit) return;
-    try {
-      const [p, c, u, lb] = await Promise.all([
-        api.getProgramsForUnit(unit.id),
-        api.getCircularsForUnit(unit.id),
-        api.getUpdatesForUnit(unit.id),
-        api.getLeaderboard(unit.id, 'month'),
-      ]);
-      setPrograms(p);
-      setCirculars(c);
-      setUpdates(u);
-      setLeaderboard(lb);
-    } finally {
-      setLoadedFor(unit.id);
-    }
-  }, [unit]);
-
-  useEffect(() => {
-    void loadContent();
-  }, [loadContent]);
-
-  useOnRefresh(() => {
-    void loadContent().catch(() => undefined);
-  });
+  useOnRefresh(() => setAttempt((n) => n + 1));
 
   const upcomingPrograms = useMemo(
     () => programs.filter((p) => !isPastProgram(p)).slice(0, 3),
@@ -448,7 +433,7 @@ export function UnitHomePage() {
     );
   }
 
-  const ready = loadedFor === unit.id;
+  const ready = content !== undefined || contentError !== null;
   const rank = (() => {
     if (!allUnits || allUnits.length < 2) return null;
     const sorted = [...allUnits].sort((a, b) => b.activity_score - a.activity_score);

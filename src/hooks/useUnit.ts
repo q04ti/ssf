@@ -6,6 +6,39 @@ import type { UnitSummary } from '../types';
 // while a background refresh keeps data current.
 const unitCache = new Map<string, UnitSummary>();
 
+// In-flight loads per slug, so a hover prefetch and the page mount share one request.
+const inflight = new Map<string, Promise<UnitSummary | null>>();
+
+function loadUnit(slug: string): Promise<UnitSummary | null> {
+  const existing = inflight.get(slug);
+  if (existing) return existing;
+  const p = api
+    .getUnitBySlug(slug)
+    .then((data) => {
+      if (data) unitCache.set(slug, data);
+      else unitCache.delete(slug);
+      return data;
+    })
+    .finally(() => {
+      inflight.delete(slug);
+    });
+  inflight.set(slug, p);
+  return p;
+}
+
+/** Warm the unit cache ahead of navigation. Errors are swallowed; the page load reports them. */
+export function prefetchUnit(slug: string) {
+  if (unitCache.has(slug) || inflight.has(slug)) return;
+  loadUnit(slug).catch(() => undefined);
+}
+
+/** Seed the cache from the public directory list (same summary rows getUnitBySlug returns). */
+export function seedUnitCache(units: UnitSummary[]) {
+  for (const u of units) {
+    if (u.slug && !unitCache.has(u.slug)) unitCache.set(u.slug, u);
+  }
+}
+
 /** Drop cached unit data (all units, or one slug) so the next load refetches counts and status. */
 export function invalidateUnitCache(slug?: string) {
   if (slug) unitCache.delete(slug);
@@ -29,12 +62,10 @@ export function useUnit(slug: string | undefined) {
     if (!unitCache.has(slug)) setLoading(true);
     setError(null);
     try {
-      const data = await api.getUnitBySlug(slug);
+      const data = await loadUnit(slug);
       if (!data) {
         setError('Unit not found or not yet approved.');
       }
-      if (data) unitCache.set(slug, data);
-      else unitCache.delete(slug);
       setUnit(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load unit');

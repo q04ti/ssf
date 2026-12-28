@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGlassGlow } from '../hooks/useGlassGlow';
 import { api } from '../lib/api';
+import { prefetchUnitRoutes } from '../lib/prefetch';
 import { addRecentSearch, getRecentSearches } from '../lib/commandSearch';
 import type { Circular, Program, UnitSummary } from '../types';
 
@@ -308,7 +309,11 @@ export default function CommandSearch({ onClose }: { onClose: () => void }) {
                       aria-selected={isActive}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => choose(item)}
-                      onMouseMove={() => setActive(index)}
+                      onMouseMove={() => {
+                        setActive(index);
+                        const m = /^\/u\/([^/]+)/.exec(item.to);
+                        if (m) prefetchUnitRoutes(m[1]);
+                      }}
                       className={
                         item.chip
                           ? `inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold text-ssf-green ${
