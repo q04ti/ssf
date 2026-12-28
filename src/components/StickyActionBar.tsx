@@ -15,7 +15,17 @@ export function StickyActionBar({ label, children }: { label: string; children: 
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.actionbar = '1';
+    // The bar grows with status or error lines, so publish its real height (CSS keeps 68px as the first-paint value).
+    const el = ref.current;
+    const publish = () => {
+      if (el) root.style.setProperty('--actionbar-offset', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    };
+    publish();
+    const ro = el ? new ResizeObserver(publish) : null;
+    if (el) ro?.observe(el);
     return () => {
+      ro?.disconnect();
+      root.style.removeProperty('--actionbar-offset');
       delete root.dataset.actionbar;
     };
   }, []);

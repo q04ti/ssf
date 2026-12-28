@@ -212,6 +212,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h1
+                    data-unit-title
                     className="break-words text-3xl font-bold text-ssf-ink sm:text-5xl"
                     style={{ viewTransitionName: UNIT_TITLE_TRANSITION } as React.CSSProperties}
                   >
@@ -233,11 +234,11 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                   </span>
                   <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 tabular-nums">
                     <Users className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
-                    <CountUp value={unit.member_count} /> members
+                    <CountUp value={unit.member_count} playKey={`${unit.id}:members`} /> members
                   </span>
                   <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ssf-border bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-semibold tabular-nums text-ssf-green">
                     <Award className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
-                    <CountUp value={unit.total_points} /> points awarded
+                    <CountUp value={unit.total_points} playKey={`${unit.id}:points`} /> points awarded
                   </span>
                 </div>
               </div>

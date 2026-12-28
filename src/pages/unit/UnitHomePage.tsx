@@ -266,20 +266,27 @@ export function UnitHomePage() {
   const regularItems = useMemo(() => feedItems.filter((i) => !i.pinned), [feedItems]);
   // Upcoming = programs that have not ended; soonest first. Everything else (past programs,
   // circulars, updates) is "Earlier", newest first.
-  const comingUp = useMemo(
-    () => regularItems.filter((i) => i.upcoming).sort((a, b) => a.sortKey.localeCompare(b.sortKey)),
+  // Recent updates shown in the Announcements carousel are left out of the feed so nothing appears twice.
+  const announcementItems = useMemo(
+    () => regularItems.filter((i) => i.kind === 'update').slice(0, 6),
     [regularItems]
   );
+  const feedList = useMemo(() => {
+    const shown = new Set(announcementItems.map((i) => i.id));
+    return regularItems.filter((i) => !shown.has(i.id));
+  }, [regularItems, announcementItems]);
+  const comingUp = useMemo(
+    () => feedList.filter((i) => i.upcoming).sort((a, b) => a.sortKey.localeCompare(b.sortKey)),
+    [feedList]
+  );
   const earlier = useMemo(
-    () => regularItems.filter((i) => !i.upcoming).sort((a, b) => b.sortKey.localeCompare(a.sortKey)),
-    [regularItems]
+    () => feedList.filter((i) => !i.upcoming).sort((a, b) => b.sortKey.localeCompare(a.sortKey)),
+    [feedList]
   );
 
   const announcementSlides = useMemo<StorySlide[]>(
     () =>
-      regularItems
-        .filter((i) => i.kind === 'update')
-        .slice(0, 6)
+      announcementItems
         .map((item) => ({
           id: item.id,
           label: item.title,
@@ -306,7 +313,7 @@ export function UnitHomePage() {
             </article>
           ),
         })),
-    [regularItems]
+    [announcementItems]
   );
 
   const topSlides = useMemo<StorySlide[]>(
@@ -714,7 +721,7 @@ export function UnitHomePage() {
             </h2>
             {!ready ? (
               <FeedSkeleton count={2} />
-            ) : regularItems.length === 0 && !pinnedItem ? (
+            ) : feedList.length === 0 && !pinnedItem ? (
               <div className="mt-4">
                 <EmptyState
                   icon={Newspaper}
@@ -766,7 +773,38 @@ export function UnitHomePage() {
               </div>
             ) : (
             <div className="mt-4">
-              {topSlides.length > 0 && <StoryCards label="Monthly Top 5" slides={topSlides} />}
+              {topSlides.length > 0 && (
+                <div className="lg:hidden">
+                  <StoryCards label="Monthly Top 5" slides={topSlides} />
+                </div>
+              )}
+              {/* Desktop keeps the glanceable five-row list. */}
+              <div className="hidden divide-y divide-ssf-border lg:block">
+                {leaderboard.slice(0, 5).map((entry) => (
+                  <div
+                    key={entry.user_id}
+                    className={`flex items-center justify-between gap-3 py-3 ${entry.user_id === user?.id ? '-mx-2 rounded-lg bg-ssf-green/10 px-2' : ''}`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="w-4 shrink-0 text-center text-xs font-semibold tabular-nums text-ssf-muted">
+                        {entry.rank}
+                      </span>
+                      <Avatar name={entry.display_name} />
+                      <div className="min-w-0">
+                        <p className={`truncate text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
+                          {entry.display_name}
+                          {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
+                        </p>
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ssf-muted">
+                          <LevelBadge level={entry.level} />
+                          {!!entry.streak && <StreakBadge weeks={entry.streak} className="text-ssf-green" />}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-sm font-bold tabular-nums text-ssf-green">{entry.points} pts</span>
+                  </div>
+                ))}
+              </div>
               {leaderboard.length === 0 && (
                 <EmptyState
                   compact

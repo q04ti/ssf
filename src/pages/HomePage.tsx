@@ -229,15 +229,17 @@ export function HomePage() {
 
               {/* Right column: Generic Platform How-It-Works Card */}
               <div className="relative space-y-6 lg:col-span-5">
-                {(loading || units.length > 0) && (
-                  <MapSlot>
-                    {!loading && (
-                      <Suspense fallback={<MapSlot />}>
-                        <KeralaMap units={units} />
-                      </Suspense>
-                    )}
-                  </MapSlot>
-                )}
+                <MapSlot>
+                  {loading ? null : units.length > 0 ? (
+                    <Suspense fallback={<MapSlot />}>
+                      <KeralaMap units={units} />
+                    </Suspense>
+                  ) : (
+                    <div className="flex h-full items-center justify-center rounded-2xl border border-ssf-border bg-ssf-subtle/60 p-6 text-center text-sm text-ssf-muted">
+                      Units will appear on the map once they are approved.
+                    </div>
+                  )}
+                </MapSlot>
                 <div className={`${ui.panel} relative`}>
                   <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
                     <IconTile icon={Info} tone="blue" />
@@ -386,7 +388,7 @@ export function HomePage() {
                 <Link
                   key={unit.id}
                   to={`/u/${unit.slug}`}
-                  onClick={(e) => handleUnitLinkClick(e, `/u/${unit.slug}`, navigate)}
+                  onClick={(e) => handleUnitLinkClick(e, `/u/${unit.slug}`, unit.slug, navigate)}
                   className={`group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 ${ui.panelHover}`}
                 >
                   <div className="flex min-w-0 items-start gap-4">

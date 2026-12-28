@@ -43,7 +43,7 @@ export function UnitLeaderboardPage() {
   const lastTops = useRef(new Map<string, number>());
   const [sheen] = useState(canRunHeavyMotion);
 
-  // Milestone confetti: own programs_attended exactly at 10, 25, 50 or 100, once per session.
+  // Milestone confetti: own programs_attended exactly at 10, 25, 50 or 100, once ever per milestone (localStorage).
   const celebrate = useCallback((list: LeaderboardEntry[]) => {
     if (!unit || !user) return;
     const mine = list.find((e) => e.user_id === user.id);
@@ -51,8 +51,8 @@ export function UnitLeaderboardPage() {
     if (!hit) return;
     const key = `ssf-milestone:${unit.id}:${user.id}:${hit}`;
     try {
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, '1');
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, '1');
     } catch {
       // Storage can be blocked. Skip the celebration rather than repeat it on every visit.
       return;
@@ -61,6 +61,11 @@ export function UnitLeaderboardPage() {
     setConfetti(true);
     haptic([10, 40, 10]);
   }, [unit, user]);
+  // Kept in a ref so an auth event that swaps the user object does not refetch the leaderboard.
+  const celebrateRef = useRef(celebrate);
+  useEffect(() => {
+    celebrateRef.current = celebrate;
+  }, [celebrate]);
 
   useEffect(() => {
     if (!unit) return;
@@ -68,7 +73,7 @@ export function UnitLeaderboardPage() {
     api.getLeaderboard(unit.id, scope).then((list) => {
       if (cancelled) return;
       setEntries(list);
-      celebrate(list);
+      celebrateRef.current(list);
       setDataError(null);
       setLoadedKey(`${unit.id}:${scope}`);
     }).catch((err) => {
@@ -77,7 +82,7 @@ export function UnitLeaderboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [unit, scope, attempt, celebrate]);
+  }, [unit, scope, attempt]);
 
   // FLIP reorder: rows slide from their previous offset to the new one with transform only.
   // Offsets are kept in a ref so they survive the skeleton shown between scope changes.

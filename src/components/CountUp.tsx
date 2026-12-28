@@ -12,9 +12,12 @@ function canAnimate() {
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
-/** Counts from 0 to `value` once, when first scrolled into view. */
-export function CountUp({ value }: { value: number }) {
-  const [animate] = useState(canAnimate);
+// Play keys that already ran this session, so remounting components (unit tab changes) show the value directly.
+const played = new Set<string>();
+
+/** Counts from 0 to `value` once, when first scrolled into view. With `playKey`, only the first mount per session animates. */
+export function CountUp({ value, playKey }: { value: number; playKey?: string }) {
+  const [animate] = useState(() => canAnimate() && !(playKey && played.has(playKey)));
   const [shown, setShown] = useState(0);
   const [visible, setVisible] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
@@ -36,6 +39,7 @@ export function CountUp({ value }: { value: number }) {
 
   useEffect(() => {
     if (!animate || !visible) return;
+    if (playKey) played.add(playKey);
     const from = startedRef.current ? shownRef.current : 0;
     const full = !startedRef.current;
     startedRef.current = true;
@@ -51,7 +55,7 @@ export function CountUp({ value }: { value: number }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [animate, visible, value]);
+  }, [animate, visible, value, playKey]);
 
   return (
     <span ref={rootRef} className="inline-grid">

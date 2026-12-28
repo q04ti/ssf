@@ -12,6 +12,11 @@ export function invalidateUnitCache(slug?: string) {
   else unitCache.clear();
 }
 
+/** True when the unit page can render its header immediately (no skeleton). */
+export function hasCachedUnit(slug: string) {
+  return unitCache.has(slug);
+}
+
 export function useUnit(slug: string | undefined) {
   const [unit, setUnit] = useState<UnitSummary | null>(
     slug ? (unitCache.get(slug) ?? null) : null
