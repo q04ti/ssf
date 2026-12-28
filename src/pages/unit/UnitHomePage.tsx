@@ -87,13 +87,24 @@ export function UnitHomePage() {
   const { data: circularData, error: circularsError } = useSwr(q?.circulars.key ?? null, () => (q as NonNullable<typeof q>).circulars.fetch(), 'Failed to load circulars', attempt);
   const { data: updateData, error: updatesError } = useSwr(q?.updates.key ?? null, () => (q as NonNullable<typeof q>).updates.fetch(), 'Failed to load updates', attempt);
   const { data: leaderboardData, error: leaderboardError } = useSwr(q?.leaderboard.key ?? null, () => (q as NonNullable<typeof q>).leaderboard.fetch(), 'Failed to load leaderboard', attempt);
-  const contentError = programsError ?? circularsError ?? updatesError ?? leaderboardError;
-  const allLoaded =
-    programData !== undefined && circularData !== undefined && updateData !== undefined && leaderboardData !== undefined;
-  const homeSettled = allLoaded || Boolean(contentError);
+  // Each section is ready as soon as the data it renders has arrived (or failed), not when everything has.
+  const programsReady = programData !== undefined || programsError !== null;
+  const leaderboardReady = leaderboardData !== undefined || leaderboardError !== null;
+  const feedReady =
+    programsReady && (circularData !== undefined || circularsError !== null) && (updateData !== undefined || updatesError !== null);
+  const feedError = programsError ?? circularsError ?? updatesError;
   useEffect(() => {
-    if (homeSettled) markUnitSection('home', 1);
-  }, [homeSettled]);
+    if (programsReady) markUnitSection('programs', 4);
+  }, [programsReady]);
+  useEffect(() => {
+    if (circularData !== undefined || circularsError !== null) markUnitSection('circulars', 4);
+  }, [circularData, circularsError]);
+  useEffect(() => {
+    if (updateData !== undefined || updatesError !== null) markUnitSection('updates', 4);
+  }, [updateData, updatesError]);
+  useEffect(() => {
+    if (leaderboardReady) markUnitSection('leaderboard', 4);
+  }, [leaderboardReady]);
   const programs = programData ?? EMPTY_PROGRAMS;
   const circulars = circularData ?? EMPTY_CIRCULARS;
   const updates = updateData ?? EMPTY_UPDATES;
@@ -442,7 +453,6 @@ export function UnitHomePage() {
     );
   }
 
-  const ready = allLoaded || contentError !== null;
   const rank = (() => {
     if (!allUnits || allUnits.length < 2) return null;
     const sorted = [...allUnits].sort((a, b) => b.activity_score - a.activity_score);
@@ -456,7 +466,9 @@ export function UnitHomePage() {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         {/* Main column */}
         <div className="min-w-0 space-y-10 lg:col-span-8">
-          {ready && pinnedItem && renderFeedItem(pinnedItem, true)}
+          {!feedReady && <div aria-hidden="true" className="h-28 animate-pulse rounded-2xl bg-ssf-subtle motion-reduce:animate-none" />}
+          {feedReady && pinnedItem && renderFeedItem(pinnedItem, true)}
+          {!leaderboardReady && <div aria-hidden="true" className="h-28 animate-pulse rounded-2xl bg-ssf-subtle motion-reduce:animate-none" />}
           {memberOfMonth && (
             <Reveal className="rounded-2xl border border-ssf-border bg-white p-5 sm:p-6">
               <div className="relative flex flex-wrap items-center justify-between gap-3">
@@ -483,7 +495,7 @@ export function UnitHomePage() {
             </Reveal>
           )}
 
-          {ready && announcementSlides.length > 0 && (
+          {feedReady && announcementSlides.length > 0 && (
             <Reveal>
               <section className={ui.panel} aria-labelledby="announcements-heading">
                 <h2 id="announcements-heading" className={`flex items-center gap-2.5 text-xl font-bold text-ssf-ink ${ui.sectionHeader}`}>
@@ -506,8 +518,10 @@ export function UnitHomePage() {
                 View all
               </Link>
             </div>
-            {!ready ? (
+            {!programsReady ? (
               <ProgramRowsSkeleton count={3} />
+            ) : programsError && programData === undefined ? (
+              <ErrorNotice message={programsError} onRetry={() => setAttempt((n) => n + 1)} />
             ) : upcomingPrograms.length === 0 ? (
               <EmptyState
                 compact
@@ -715,14 +729,18 @@ export function UnitHomePage() {
           </Reveal>
 
           {/* Unit Feed / Timeline */}
-          {ready && feedList.length === 0 && !pinnedItem && announcementItems.length > 0 ? null : (
+          {feedReady && feedList.length === 0 && !pinnedItem && announcementItems.length > 0 ? null : (
           <Reveal as="section">
             <h2 className={`flex items-center gap-2.5 text-xl font-bold text-ssf-ink ${ui.sectionHeader}`}>
               <IconTile icon={Newspaper} />
               Unit Feed and Timeline
             </h2>
-            {!ready ? (
+            {!feedReady ? (
               <FeedSkeleton count={2} />
+            ) : feedError && feedItems.length === 0 ? (
+              <div className="mt-4">
+                <ErrorNotice message={feedError} onRetry={() => setAttempt((n) => n + 1)} />
+              </div>
             ) : feedList.length === 0 && !pinnedItem ? (
               <div className="mt-4">
                 <EmptyState
@@ -770,9 +788,13 @@ export function UnitHomePage() {
                 Full board
               </Link>
             </div>
-            {!ready ? (
+            {!leaderboardReady ? (
               <div className="mt-4">
                 <ProgramRowsSkeleton count={5} />
+              </div>
+            ) : leaderboardError && leaderboardData === undefined ? (
+              <div className="mt-4">
+                <ErrorNotice message={leaderboardError} onRetry={() => setAttempt((n) => n + 1)} />
               </div>
             ) : (
             <div className="mt-4">

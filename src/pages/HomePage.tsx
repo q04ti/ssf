@@ -394,7 +394,7 @@ export function HomePage() {
                   onClick={(e) => handleUnitLinkClick(e, `/u/${unit.slug}`, navigate)}
                   {...unitIntentProps(unit.slug)}
                   ref={(el) => (el ? observeUnitCardPrefetch(el, unit.slug) : undefined)}
-                  className={`group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 ${ui.panelHover}`}
+                  className={`group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 touch-manipulation active:opacity-90 active:duration-100 ${ui.panelHover}`}
                 >
                   <div className="flex min-w-0 items-start gap-4">
                     <div className="min-w-0">

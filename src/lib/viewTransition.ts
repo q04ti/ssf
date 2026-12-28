@@ -1,20 +1,26 @@
 import type { MouseEvent } from 'react';
 import { hasCachedUnit } from '../hooks/useUnit';
-import { prefersReducedMotion } from './motion';
+import { flushSync } from 'react-dom';
+import { isLowEnd, prefersReducedMotion } from './motion';
 import { prefetchUnitRoutes } from './prefetch';
 import { markUnitClick } from './perfMarks';
 
 /** Name shared by the HomePage card title and the unit page h1. Only one element holds it at a time. */
 export const UNIT_TITLE_TRANSITION = 'unit-title';
 
-/** Longest the old page is held for the shared-title morph. Only used when the unit is already cached. */
-const MAX_HOLD_MS = 80;
+/** True on a device where the shared-title morph is cheap enough and expected: fine pointer, wide screen, not low end. */
+function canMorph(): boolean {
+  if (typeof matchMedia !== 'function') return false;
+  if (prefersReducedMotion() || isLowEnd()) return false;
+  if (matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches) return false;
+  return window.innerWidth >= 768;
+}
 
 /**
- * Click handler for a Link. For a plain left click in a browser with View Transitions it
- * morphs the clicked card title into the unit page header. Anything else (modifier keys,
- * middle click, target, reduced motion, no support) is left to the Link's normal navigation.
- * A unit that is not cached navigates immediately with no hold, so the unit skeleton paints at once.
+ * Click handler for a Link. On desktop (fine pointer, 768px or wider, not low end, motion allowed) it morphs the
+ * clicked card title into the unit page header. Everywhere else, and for modifier keys, middle click, target or
+ * browsers without View Transitions, it does nothing and the Link navigates at once. Touch and narrow screens never
+ * call startViewTransition, because snapshotting the old page freezes it before the tap shows any result.
  */
 export function handleUnitLinkClick(
   e: MouseEvent<HTMLAnchorElement>,
@@ -28,11 +34,11 @@ export function handleUnitLinkClick(
   markUnitClick(slug);
   if (slug) prefetchUnitRoutes(slug);
   // Nothing to morph into yet: do not freeze the old page waiting for the new header.
-  if (!slug || !hasCachedUnit(slug)) return;
+  if (!slug || !hasCachedUnit(slug) || !canMorph()) return;
   // Older browsers lack the API even though the DOM typings declare it.
   const doc: Partial<Pick<Document, 'startViewTransition'>> = document;
   const start = doc.startViewTransition?.bind(document);
-  if (!start || prefersReducedMotion()) return;
+  if (!start) return;
 
   e.preventDefault();
   const title = e.currentTarget.querySelector<HTMLElement>('[data-vt-title]');
@@ -40,18 +46,9 @@ export function handleUnitLinkClick(
   const clear = () => title?.style.removeProperty('view-transition-name');
   try {
     const transition = start(() => {
-      navigate(to);
-      // React Router commits navigation in a transition, so wait briefly for the new header to be in the DOM
-      // before the browser captures the new snapshot (hard cap, the unit is cached so it is normally there at once).
-      return new Promise<void>((resolve) => {
-        const t0 = performance.now();
-        const check = () => {
-          const arrived = document.querySelector('[data-unit-title]');
-          if (arrived || performance.now() - t0 > MAX_HOLD_MS) resolve();
-          else requestAnimationFrame(check);
-        };
-        requestAnimationFrame(check);
-      });
+      // Commit the route synchronously, so the new header is in the DOM when the browser captures the new
+      // snapshot. No polling and no hold.
+      flushSync(() => navigate(to));
     });
     transition.finished.then(clear, clear);
   } catch {

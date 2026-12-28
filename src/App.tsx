@@ -216,7 +216,9 @@ function AppLayout() {
 
 export function App() {
   return (
-    <BrowserRouter>
+    // Navigation is not a React transition: a lazy route that is still loading shows its skeleton at once
+    // instead of keeping the old page on screen until the chunk arrives.
+    <BrowserRouter useTransitions={false}>
       <ScrollToTop />
       <IdlePrefetch />
       <AuthProvider>
