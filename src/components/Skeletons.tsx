@@ -419,7 +419,17 @@ export function ProgramDetailSkeleton() {
 /** Unit page shell: header block and tab bar. Content goes in children. */
 export function UnitShellSkeleton({ children }: { children?: ReactNode }) {
   return (
-    <div className="min-h-screen pb-16">
+    <div className="relative isolate -mt-[var(--nav-h,0px)] min-h-screen overflow-x-clip pb-16 pt-[var(--nav-h,0px)]">
+      <div
+        aria-hidden="true"
+        style={{
+          WebkitMaskImage: 'linear-gradient(to bottom, black 45%, transparent 100%)',
+          maskImage: 'linear-gradient(to bottom, black 45%, transparent 100%)',
+        }}
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(75vh+var(--nav-h,0px))] overflow-hidden"
+      >
+        <div className="ssf-mood-wash absolute -inset-[10%]" />
+      </div>
       <section className="border-b border-ssf-border">
         <div className="mx-auto max-w-6xl px-4 pt-10" aria-busy="true">
           <Skeleton className="mb-5 h-1.5 w-48" />

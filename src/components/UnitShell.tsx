@@ -21,7 +21,6 @@ import { useConfirm } from './ConfirmDialog';
 import { BottomTabBar } from './BottomTabBar';
 import type { TabItem } from './BottomTabBar';
 import { StickyActionBar } from './StickyActionBar';
-import { useAfterPaint } from '../hooks/useAfterPaint';
 import { useSwipeTabs } from '../hooks/useSwipeTabs';
 import { api } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
@@ -57,8 +56,6 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     admin: 'Committee panel',
   };
   useDocumentTitle(`${sectionTitles[sectionPath] ?? 'Unit'} \u00b7 ${unit.name} | SSF Unit Hub`);
-  // Decorative wash and drifting word mount after the first paint so the header and content render first.
-  const moodReady = useAfterPaint(true);
   const navRef = useRef<HTMLElement | null>(null);
   const stickyRef = useRef<HTMLDivElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
@@ -207,7 +204,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
 
   return (
     <div className={`relative isolate -mt-[var(--nav-h,0px)] min-h-screen overflow-x-clip pb-16 pt-[var(--nav-h,0px)] ${unitThemeClass(accentStyle)}`} style={accentStyle}>
-      {moodReady && sectionPath !== 'admin' && <MoodBackground word={unit.name.split(/\s+/)[0] || unit.name} />}
+      {sectionPath !== 'admin' && <MoodBackground word={unit.name.split(/\s+/)[0] || unit.name} />}
       <section>
         <HeroSurface>
         <div className="mx-auto max-w-6xl px-4 pt-10">

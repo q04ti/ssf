@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BottomSheet } from '../BottomSheet';
 import { DayPill } from '../DayPill';
 import { useAuth } from '../../context/AuthContext';
+import { clearSwr } from '../../hooks/useSwr';
 import { api } from '../../lib/api';
 import { formatDate, formatTime } from '../../lib/format';
 import { getPriorityReservedSeats } from '../../lib/levels';
@@ -55,6 +56,7 @@ export function ProgramQuickView({ program, unit, onChanged, className = '' }: P
     const wasGoing = going;
     try {
       await api.toggleRsvp(program.id);
+      clearSwr();
       haptic(10);
       setOverride({ from: program.user_rsvp_status, going: !wasGoing });
       setNote(wasGoing ? 'Your RSVP is cancelled.' : "You're marked as coming.");

@@ -1,3 +1,4 @@
+import { clearSwr } from './useSwr';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import type { UnitSummary } from '../types';
@@ -43,6 +44,8 @@ export function seedUnitCache(units: UnitSummary[]) {
 export function invalidateUnitCache(slug?: string) {
   if (slug) unitCache.delete(slug);
   else unitCache.clear();
+  // Writes that change a unit also change its lists and points, so forget the stale-while-revalidate rows.
+  clearSwr();
 }
 
 /** True when the unit page can render its header immediately (no skeleton). */

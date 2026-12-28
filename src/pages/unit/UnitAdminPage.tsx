@@ -18,6 +18,7 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { DissolveUnitDialog } from '../../components/DissolveUnitDialog';
 import { supabase } from '../../lib/supabase';
 import { invalidateUnitCache, useUnit } from '../../hooks/useUnit';
+import { clearSwr } from '../../hooks/useSwr';
 import { api } from '../../lib/api';
 import { ACCEPTED_TYPES, uploadUnitImage } from '../../lib/uploads';
 import { formatDate, formatDateShort, formatDateTime, formatTime } from '../../lib/format';
@@ -190,6 +191,8 @@ export function UnitAdminPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!unit || !authorized) return;
+    // Every admin write reloads through here, so cached lists elsewhere are stale from this point.
+    clearSwr();
     const [progs, circs, upds, mems, logs, rItems, rReds] = await Promise.all([
       api.getProgramsForUnit(unit.id),
       api.getCircularsForUnit(unit.id),

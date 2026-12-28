@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useInView } from '../../hooks/useMotion';
+import { useAfterPaint } from '../../hooks/useAfterPaint';
 import { useCanRunHeavyMotion } from '../../lib/motion';
 
 /**
@@ -11,7 +12,9 @@ export function MoodBackground({ word }: { word: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(rootRef);
-  const heavy = useCanRunHeavyMotion();
+  // The static tint renders at once; the outline word and its scroll drift wait until the page is idle.
+  const idle = useAfterPaint(true);
+  const heavy = useCanRunHeavyMotion() && idle;
 
   useEffect(() => {
     const el = wordRef.current;
@@ -43,12 +46,14 @@ export function MoodBackground({ word }: { word: string }) {
       className="ssf-mood pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(75vh+var(--nav-h,0px))] overflow-hidden"
     >
       <div className="ssf-mood-wash absolute -inset-[10%]" />
-      <span
-        ref={wordRef}
-        className="ssf-mood-word absolute -right-4 top-[calc(6rem+var(--nav-h,0px))] select-none whitespace-nowrap text-[28vw] font-extrabold leading-none sm:text-[18rem]"
-      >
-        {word}
-      </span>
+      {idle && (
+        <span
+          ref={wordRef}
+          className="ssf-mood-word absolute -right-4 top-[calc(6rem+var(--nav-h,0px))] select-none whitespace-nowrap text-[28vw] font-extrabold leading-none sm:text-[18rem]"
+        >
+          {word}
+        </span>
+      )}
     </div>
   );
 }

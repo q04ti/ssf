@@ -41,26 +41,22 @@ export function UnitCalendarPage() {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   });
-  const [selectedDate, setSelectedDate] = useState<string>(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  });
+  // Until the user taps a day, the selection follows the first upcoming program (or today). Refreshes never reset a tap.
+  const [pickedDate, setSelectedDate] = useState<string | null>(null);
 
   const { user } = useAuth();
   const { data: programData, error: dataError } = useSwr(
     unit ? `programs:${user?.id ?? 'anon'}:${unit.id}` : null,
     async () => {
-      const list = await api.getProgramsForUnit((unit as { id: string }).id);
-      const now = new Date();
-      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const next = list.find((p) => p.date >= todayStr) || list[0];
-      if (next) setSelectedDate(next.date);
-      return list;
+      return api.getProgramsForUnit((unit as { id: string }).id);
     },
     'Failed to load programs',
     attempt,
   );
   const programs = programData ?? EMPTY_PROGRAMS;
+  const selectedDate =
+    pickedDate ?? (programs.find((p) => p.date >= todayIso) ?? programs[0])?.date ?? todayIso;
+
 
   const year = cursor.getFullYear();
   const month = cursor.getMonth();

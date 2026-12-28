@@ -329,8 +329,14 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
     const ranked = [...units].sort((a, b) => b.activity_score - a.activity_score);
     const mapped = ranked.flatMap((u, i) => {
       const pos = positions.get(u.id);
-      return pos ? [{ unit: u, ...pos, tabbable: i < TABBABLE_DOTS, rank: i }] : [];
+      return pos ? [{ unit: u, ...pos, tabbable: i < TABBABLE_DOTS, rank: i, nearest: Infinity }] : [];
     });
+    // Distance to the closest other dot, so transparent hit circles never swallow a neighbour.
+    for (const a of mapped) {
+      for (const b of mapped) {
+        if (a !== b) a.nearest = Math.min(a.nearest, Math.hypot(a.x - b.x, a.y - b.y));
+      }
+    }
     const ids = new Set(mapped.map((d) => d.unit.id));
     return { dots: mapped, unmapped: ranked.filter((u) => !ids.has(u.id)) };
   }, [units]);
@@ -436,7 +442,7 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
               ))}
             </g>
 
-            {dots.map(({ unit, x, y, tabbable, rank }, i) => {
+            {dots.map(({ unit, x, y, tabbable, rank, nearest }, i) => {
               const active = unit.id === selectedId;
               const fill = active ? selectedColour : i % 2 ? SSF_BLUE : SSF_GREEN;
               return (
@@ -451,7 +457,7 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
                   onClick={() => select(unit.id)}
                   onKeyDown={(e) => onDotKey(e, unit.id)}
                 >
-                  <circle cx={x} cy={y} r={Math.max(20 / s, dotR * 2)} fill="transparent" stroke="transparent" />
+                  <circle cx={x} cy={y} r={Math.max(Math.min(20 / s, nearest / 2), dotR * 1.2)} fill="transparent" stroke="transparent" />
                   {smooth && (active || rank < PULSING_DOTS) ? (
                     <circle className="ssf-map-pulse" cx={x} cy={y} r={dotR * 1.6} fill={fill} pointerEvents="none" />
                   ) : (

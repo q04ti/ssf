@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BackToTop } from './components/BackToTop';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { RequireAuth, RequirePlatformAdmin } from './components/ProtectedRoute';
 import { PageSkeleton, UnitShellSkeleton } from './components/Skeletons';
@@ -119,6 +120,7 @@ function AppLayout() {
             tabIndex={-1}
             className={`flex-1 ${isUnitRoute ? '' : 'ssf-page-fade'}`}
           >
+            <ErrorBoundary resetKey={pathname}>
             <Suspense fallback={isUnitRoute ? <UnitShellSkeleton /> : <PageSkeleton />}>
             <Routes>
               <Route path="/" element={<RootRoute />} />
@@ -181,6 +183,7 @@ function AppLayout() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </Suspense>
+            </ErrorBoundary>
           </div>
           <BackToTop />
           {searchOpen && (

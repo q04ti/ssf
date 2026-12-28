@@ -7,6 +7,7 @@ import { ProgramDetailSkeleton, UnitShellSkeleton } from '../../components/Skele
 import { ErrorNotice } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
+import { clearSwr } from '../../hooks/useSwr';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { DayPill } from '../../components/DayPill';
@@ -102,6 +103,7 @@ export function UnitProgramDetailPage() {
     setRsvpError(null);
     try {
       await api.toggleRsvp(program.id);
+      clearSwr();
       await loadData();
       if (!mounted.current) return;
       haptic(10);
@@ -133,6 +135,7 @@ export function UnitProgramDetailPage() {
     setCheckInMsg(null);
     try {
       const res = await api.submitCheckInCode(program.id, checkInCode);
+      clearSwr();
       setSubmission(res);
       setCheckInMsg('Check-in code accepted. Waiting for Unit Admin confirmation at the venue.');
       setCheckInCode('');

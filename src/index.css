@@ -358,8 +358,6 @@
   background:
     radial-gradient(60% 55% at 20% 15%, color-mix(in srgb, var(--color-unit-accent, var(--color-ssf-green)) 14%, transparent), transparent 70%),
     radial-gradient(50% 50% at 85% 30%, color-mix(in srgb, var(--color-unit-accent, var(--color-ssf-green)) 9%, transparent), transparent 70%);
-  opacity: 0;
-  animation: ssf-fade-in 900ms ease-out 120ms forwards;
 }
 
 .ssf-mood-word {
@@ -378,9 +376,7 @@
 }
 
 .ssf-mood[data-motion='on'] .ssf-mood-wash {
-  animation:
-    ssf-fade-in 900ms ease-out 120ms forwards,
-    ssf-mood-drift 18s ease-in-out 1s infinite alternate;
+  animation: ssf-mood-drift 18s ease-in-out 1s infinite alternate;
 }
 
 .ssf-flip {
@@ -423,7 +419,6 @@
   .ssf-mood-wash,
   .ssf-mood[data-motion='on'] .ssf-mood-wash {
     animation: none;
-    opacity: 1;
   }
   .ssf-flip-inner,
   .ssf-race-bar,
