@@ -1,6 +1,7 @@
 import { Calendar, Clock, MapPin, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ProgramQuickView } from '../../components/unit/ProgramQuickView';
 import { TimelineRow } from '../../components/TimelineRow';
 import { DateTile, DayPill } from '../../components/DayPill';
 import { SectionHero } from '../../components/PageHeader';
@@ -107,9 +108,8 @@ export function UnitProgramsPage() {
             const seatsLeft = p.max_seats !== null ? Math.max(0, p.max_seats - rsvps) : null;
             const priorityReserved = getPriorityReservedSeats(p.max_seats);
             return (
-              <Link
+              <div
                 key={p.id}
-                to={`/u/${unit.slug}/programs/${p.id}`}
                 className={`${ui.panel} ${ui.panelHover} group relative flex flex-col justify-between gap-4 overflow-hidden border-l-2 border-ssf-blue hover:border-l-ssf-blue sm:flex-row sm:items-center`}
               >
                 <div className="flex min-w-0 flex-1 items-start gap-3.5">
@@ -125,7 +125,14 @@ export function UnitProgramsPage() {
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-1 break-words text-lg font-bold text-ssf-ink">{p.title}</h3>
+                  <h3 className="mt-1 break-words text-lg font-bold text-ssf-ink">
+                    <Link
+                      to={`/u/${unit.slug}/programs/${p.id}`}
+                      className="rounded-md after:absolute after:inset-0 after:z-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ssf-green focus-visible:after:ring-inset"
+                    >
+                      {p.title}
+                    </Link>
+                  </h3>
                   <p className="mt-1 line-clamp-2 break-words text-sm text-ssf-muted">{p.description}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ssf-muted">
                     <span className="inline-flex items-center gap-1.5">
@@ -145,7 +152,7 @@ export function UnitProgramsPage() {
                 </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-4 text-xs font-semibold">
+                <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold">
                   <span className="inline-flex items-center gap-1.5 tabular-nums text-ssf-muted">
                     <Users className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                     {rsvps} RSVP{rsvps === 1 ? '' : 's'}
@@ -153,8 +160,13 @@ export function UnitProgramsPage() {
                   <span className="rounded-full border border-ssf-green-border px-3 py-1 text-ssf-green">
                     {p.user_rsvp_status === 'going' ? 'Going' : 'View and RSVP'}
                   </span>
+                  <ProgramQuickView
+                    program={p}
+                    unit={unit}
+                    onChanged={() => setAttempt((n) => n + 1)}
+                  />
                 </div>
-              </Link>
+              </div>
             );
           })}
           {pastVisible.length > 0 && (

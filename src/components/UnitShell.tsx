@@ -193,8 +193,9 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   useSwipeTabs(mainRef, navItems.map((item) => item.to), swipeIndex);
 
   // Pull to refresh only where the page listens for refresh requests.
+  // Program detail listens too, but it shows a check-in code form, so the pull is ignored while typing (PullToRefresh skips inputs).
   const isProgramDetail = sectionPath === 'programs' && location.pathname.split('/').length > 4;
-  const refreshable = ['', 'programs', 'circulars', 'calendar', 'leaderboard'].includes(sectionPath) && !isProgramDetail;
+  const refreshable = ['', 'programs', 'circulars', 'calendar', 'leaderboard', 'members'].includes(sectionPath);
   const showJoinBar = !isProgramDetail && sectionPath !== 'admin' && ((!membership && !inAnotherUnit) || Boolean(joinMsg));
 
   const accentStyle = getUnitAccentStyle(unit.theme_colour);

@@ -13,6 +13,7 @@ import { DayPill } from '../../components/DayPill';
 import { Stamp } from '../../components/Stamp';
 import { StickyActionBar } from '../../components/StickyActionBar';
 import { haptic } from '../../lib/motion';
+import { useOnRefresh } from '../../lib/refresh';
 import { formatDate, formatTime } from '../../lib/format';
 import {
   getPriorityReservedSeats,
@@ -76,6 +77,10 @@ export function UnitProgramDetailPage() {
   useEffect(() => {
     void loadData();
   }, [loadData]);
+  // Pull to refresh re-runs the same loader. Skip it while an RSVP or check-in is in flight.
+  useOnRefresh(() => {
+    if (!rsvpLoading && !checkingIn) void loadData();
+  });
 
   const mounted = useRef(true);
   useEffect(() => {

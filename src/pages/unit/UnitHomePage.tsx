@@ -22,6 +22,7 @@ import { TiltCard } from '../../components/TiltCard';
 import { canTiltPhone, requestTiltPermission } from '../../lib/tilt';
 import { StoryCards } from '../../components/unit/StoryCards';
 import type { StorySlide } from '../../components/unit/StoryCards';
+import { ProgramQuickView } from '../../components/unit/ProgramQuickView';
 import { UnitIdCard } from '../../components/unit/UnitIdCard';
 import { UnitRace } from '../../components/unit/UnitRace';
 import { useAuth } from '../../context/AuthContext';
@@ -521,10 +522,9 @@ export function UnitHomePage() {
             ) : (
               <div className="divide-y divide-ssf-border">
                 {upcomingPrograms.map((p) => (
-                  <Link
+                  <div
                     key={p.id}
-                    to={`/u/${unit.slug}/programs/${p.id}`}
-                    className="flex flex-col justify-between gap-3 py-3 transition-colors hover:bg-ssf-subtle sm:flex-row sm:items-center"
+                    className="relative flex flex-col justify-between gap-3 py-3 transition-colors hover:bg-ssf-subtle sm:flex-row sm:items-center"
                   >
                     <div className="flex min-w-0 items-start gap-3">
                     <DateTile date={p.date} />
@@ -532,7 +532,14 @@ export function UnitHomePage() {
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-ssf-muted">
                         {p.category}
                       </span>
-                      <h3 className="mt-0.5 break-words text-base font-bold text-ssf-ink">{p.title}</h3>
+                      <h3 className="mt-0.5 break-words text-base font-bold text-ssf-ink">
+                        <Link
+                          to={`/u/${unit.slug}/programs/${p.id}`}
+                          className="rounded-md after:absolute after:inset-0 after:z-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ssf-green focus-visible:after:ring-inset"
+                        >
+                          {p.title}
+                        </Link>
+                      </h3>
                       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ssf-muted">
                         <span className="inline-flex items-center gap-1.5">
                           <Calendar className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
@@ -546,7 +553,7 @@ export function UnitHomePage() {
                       </div>
                     </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-4">
+                    <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-ssf-muted">
                         <Users className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                         {p.rsvp_count ?? 0} going
@@ -555,8 +562,9 @@ export function UnitHomePage() {
                         View
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
+                      <ProgramQuickView program={p} unit={unit} onChanged={() => setAttempt((n) => n + 1)} />
                     </div>
-                  </Link>
+                  </div>
                 ))}
               </div>
             )}

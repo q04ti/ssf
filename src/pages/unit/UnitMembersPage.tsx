@@ -7,6 +7,7 @@ import { SectionHero } from '../../components/PageHeader';
 import { SectionHeroSkeleton, MemberCardsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
+import { useOnRefresh } from '../../lib/refresh';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { useSwr } from '../../hooks/useSwr';
@@ -18,6 +19,7 @@ export function UnitMembersPage() {
   const { slug } = useParams();
   const { unit, loading, error, reload } = useUnit(slug);
   const [attempt, setAttempt] = useState(0);
+  useOnRefresh(() => setAttempt((n) => n + 1));
 
   const { data: memberData, error: dataError } = useSwr(
     unit ? `members:${unit.id}` : null,
