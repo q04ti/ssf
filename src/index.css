@@ -645,6 +645,13 @@ html[data-ptr] {
     background-color 200ms ease-out;
 }
 
+/* Unlayered rule above also beats motion-reduce:transition-none, so opt out here. */
+@media (prefers-reduced-motion: reduce) {
+  .ssf-nav-scrolled {
+    transition: none;
+  }
+}
+
 /* Only on unit pages with a custom accent (UnitShell sets the attribute); everything else keeps bg-white/90. */
 html[data-unit-surface] .ssf-nav-scrolled {
   background-color: color-mix(in srgb, var(--unit-surface) 90%, transparent);
