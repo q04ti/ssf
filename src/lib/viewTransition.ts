@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import { hasCachedUnit } from '../hooks/useUnit';
 import { prefersReducedMotion } from './motion';
 import { prefetchUnitRoutes } from './prefetch';
+import { markUnitClick } from './perfMarks';
 
 /** Name shared by the HomePage card title and the unit page h1. Only one element holds it at a time. */
 export const UNIT_TITLE_TRANSITION = 'unit-title';
@@ -24,6 +25,7 @@ export function handleUnitLinkClick(
   const target = e.currentTarget.getAttribute('target');
   if (target && target !== '_self') return;
   const slug = to.split('/')[2]?.split(/[?#]/)[0];
+  markUnitClick(slug);
   if (slug) prefetchUnitRoutes(slug);
   // Nothing to morph into yet: do not freeze the old page waiting for the new header.
   if (!slug || !hasCachedUnit(slug)) return;

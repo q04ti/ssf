@@ -32,6 +32,7 @@ import { HeroSurface } from './Assets';
 import { CountUp } from './CountUp';
 import { MoodBackground } from './unit/MoodBackground';
 import { UNIT_TITLE_TRANSITION } from '../lib/viewTransition';
+import { markUnitShellPainted } from '../lib/perfMarks';
 
 const PullToRefresh = lazy(() => import('./PullToRefresh').then((m) => ({ default: m.PullToRefresh })));
 
@@ -126,6 +127,8 @@ export function UnitShell({ unit, children }: UnitShellProps) {
       setAtStart(el.scrollLeft <= 4);
     }
   };
+
+  useEffect(() => markUnitShellPainted(), [unit.id]);
 
   useEffect(() => {
     const el = navRef.current;

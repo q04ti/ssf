@@ -34,6 +34,7 @@ import { isPastProgram } from '../../lib/levels';
 import { PointsTicker } from '../../components/PointsTicker';
 import { usePointsDelta } from '../../hooks/usePointsDelta';
 import { haptic } from '../../lib/motion';
+import { markUnitSection } from '../../lib/perfMarks';
 import { useOnRefresh } from '../../lib/refresh';
 import { ui } from '../../lib/ui';
 import type { Circular, LeaderboardEntry, Program, RewardItem, UnitUpdate } from '../../types';
@@ -93,6 +94,10 @@ export function UnitHomePage() {
     'Failed to load unit content',
     attempt,
   );
+  const homeSettled = content !== undefined || Boolean(contentError);
+  useEffect(() => {
+    if (homeSettled) markUnitSection('home', 1);
+  }, [homeSettled]);
   const programs = content?.programs ?? EMPTY_PROGRAMS;
   const circulars = content?.circulars ?? EMPTY_CIRCULARS;
   const updates = content?.updates ?? EMPTY_UPDATES;
