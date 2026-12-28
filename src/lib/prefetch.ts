@@ -55,10 +55,37 @@ export function prefetchUnitContent(slug: string): Promise<void> {
     .catch(() => undefined);
 }
 
-/** Props that warm a unit on pointer, touch or keyboard intent. */
+const INTENT_DWELL_MS = 120;
+const MAX_INTENT_PREFETCH = 8;
+let intentStarted = 0;
+const intentDone = new Set<string>();
+
+/**
+ * Props that warm a unit on pointer or keyboard intent. Hover waits 120ms so a sweep over cards starts nothing,
+ * each unit is warmed once, at most 8 units per page load, and never on data saver or slow connections.
+ * There is no touchstart or pointerdown trigger: those fire when a scroll begins (touch devices use viewport prefetch).
+ */
 export function unitIntentProps(slug: string) {
-  const warm = () => prefetchUnitRoutes(slug);
-  return { onPointerEnter: warm, onPointerDown: warm, onTouchStart: warm, onFocus: warm };
+  let timer = 0;
+  const cancel = () => window.clearTimeout(timer);
+  const start = () => {
+    cancel();
+    if (intentDone.has(slug) || intentStarted >= MAX_INTENT_PREFETCH || slowConnection()) return;
+    timer = window.setTimeout(() => {
+      if (intentDone.has(slug) || intentStarted >= MAX_INTENT_PREFETCH) return;
+      intentDone.add(slug);
+      intentStarted += 1;
+      prefetchUnitRoutes(slug);
+    }, INTENT_DWELL_MS);
+  };
+  return {
+    onPointerEnter: (e: { pointerType?: string }) => {
+      if (e.pointerType !== 'touch') start();
+    },
+    onPointerLeave: cancel,
+    onFocus: start,
+    onBlur: cancel,
+  };
 }
 
 // Viewport prefetch for touch devices, where there is no hover. At most 2 units load at once and 6 per page load.

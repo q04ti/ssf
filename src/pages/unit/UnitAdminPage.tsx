@@ -190,11 +190,12 @@ export function UnitAdminPage() {
     }
   };
 
-  const loadAdminData = useCallback(async () => {
+  // `afterWrite` is false for the first load and retries, which only read, so the cached unit stays usable.
+  const loadAdminData = useCallback(async (afterWrite = true) => {
     if (!unit || !authorized) return;
     // Every admin write reloads through here, so cached lists elsewhere are stale from this point.
     // invalidateUnitCache also clears the shared public-units result, saved unit payloads and RSVP counts.
-    invalidateUnitCache(unit.slug);
+    if (afterWrite) invalidateUnitCache(unit.slug);
     const [progs, circs, upds, mems, logs, rItems, rReds] = await Promise.all([
       api.getProgramsForUnit(unit.id),
       api.getCircularsForUnit(unit.id),
@@ -238,7 +239,7 @@ export function UnitAdminPage() {
   useEffect(() => {
     const id = unit?.id;
     let cancelled = false;
-    loadAdminData().then(() => {
+    loadAdminData(false).then(() => {
       if (cancelled) return;
       setAdminError(null);
       if (id) setAdminLoadedFor(id);
@@ -784,7 +785,7 @@ export function UnitAdminPage() {
             message={adminError}
             onRetry={() => {
               setAdminError(null);
-              loadAdminData().then(() => {
+              loadAdminData(false).then(() => {
                 setAdminLoadedFor(unit.id);
               }).catch((err) => {
                 setAdminError(err instanceof Error ? err.message : 'Failed to load admin data');
@@ -1732,7 +1733,7 @@ export function UnitAdminPage() {
 
         {/* REWARDS TAB */}
         {adminReady && tab === 'rewards' && rewardsError && (
-          <ErrorNotice message={`Could not load rewards: ${rewardsError}`} onRetry={() => void loadAdminData()} />
+          <ErrorNotice message={`Could not load rewards: ${rewardsError}`} onRetry={() => void loadAdminData(false)} />
         )}
         {adminReady && tab === 'rewards' && !rewardsError && (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">

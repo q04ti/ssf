@@ -78,5 +78,7 @@ export function markUnitSection(name: string, total = 1) {
   if (!allDone && sections.size >= total) {
     allDone = true;
     finish(ALL, 'all-sections');
+    // Later navigations that are not unit-link clicks must not measure against this click.
+    clicked = false;
   }
 }

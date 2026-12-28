@@ -91,11 +91,13 @@ interface Options {
   enabled?: boolean;
   /** Wait until the element given to `ref` is on screen before fetching. */
   gated?: boolean;
+  /** Request as soon as possible instead of waiting for idle time (for a sheet the user just opened). */
+  immediate?: boolean;
 }
 
 /** RSVP count and own status for one program. `info` is undefined until the first result. */
-export function useProgramRsvp(programId: string | undefined, { enabled = true, gated = false }: Options = {}) {
-  const { user } = useAuth();
+export function useProgramRsvp(programId: string | undefined, { enabled = true, gated = false, immediate = false }: Options = {}) {
+  const { user, loading: authLoading } = useAuth();
   const key = programId ? keyFor(user?.id, programId) : null;
   const entry = useSyncExternalStore(
     subscribe,
@@ -114,9 +116,13 @@ export function useProgramRsvp(programId: string | undefined, { enabled = true, 
   const needs = !entry || entry.stale;
   const idle = !entry?.loading;
   useEffect(() => {
-    if (!key || !programId || !enabled || !seen || !needs || !idle) return;
+    if (!key || !programId || !enabled || authLoading || !seen || !needs || !idle) return;
+    if (immediate) {
+      request(key, programId);
+      return;
+    }
     return afterPaint(() => request(key, programId), true);
-  }, [key, programId, enabled, seen, needs, idle]);
+  }, [key, programId, enabled, authLoading, immediate, seen, needs, idle]);
 
   return { info: entry?.info, loading: entry?.info === undefined, ref };
 }
