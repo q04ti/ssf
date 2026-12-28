@@ -32,6 +32,7 @@ function chunk<M>(load: () => Promise<M>): Chunk<M> {
 
 /** Dynamic imports for every route chunk. App.tsx lazy-loads through these, so a prefetch and a render share one request. */
 export const routeChunks = {
+  unitLayout: chunk(() => import('../components/UnitLayout')),
   unitHome: chunk(() => import('../pages/unit/UnitHomePage')),
   unitPrograms: chunk(() => import('../pages/unit/UnitProgramsPage')),
   unitProgramDetail: chunk(() => import('../pages/unit/UnitProgramDetailPage')),
@@ -82,6 +83,7 @@ export function prefetchUnitRoutes(slug?: string, content = true) {
   }
   if (warmed) return;
   warmed = true;
+  void routeChunks.unitLayout().catch(() => undefined);
   void routeChunks.unitHome().catch(() => {
     warmed = false;
   });

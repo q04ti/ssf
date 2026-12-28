@@ -42,6 +42,7 @@ const ForgotPasswordPage = lazyRoute(routeChunks.forgot, (m) => m.ForgotPassword
 const LoginPage = lazyRoute(routeChunks.login, (m) => m.LoginPage);
 const ResetPasswordPage = lazyRoute(routeChunks.reset, (m) => m.ResetPasswordPage);
 const SignupPage = lazyRoute(routeChunks.signup, (m) => m.SignupPage);
+const UnitLayout = lazyRoute(routeChunks.unitLayout, (m) => m.UnitLayout);
 const UnitAdminPage = lazyRoute(routeChunks.unitAdmin, (m) => m.UnitAdminPage);
 const UnitCalendarPage = lazyRoute(routeChunks.unitCalendar, (m) => m.UnitCalendarPage);
 const UnitCircularsPage = lazyRoute(routeChunks.unitCirculars, (m) => m.UnitCircularsPage);
@@ -180,21 +181,23 @@ function AppLayout() {
               />
 
               {/* Unit-scoped multi-tenant routes */}
-              <Route path="/u/:slug" element={<UnitHomePage />} />
-              <Route path="/u/:slug/programs" element={<UnitProgramsPage />} />
-              <Route path="/u/:slug/programs/:id" element={<UnitProgramDetailPage />} />
-              <Route path="/u/:slug/circulars" element={<UnitCircularsPage />} />
-              <Route path="/u/:slug/calendar" element={<UnitCalendarPage />} />
-              <Route path="/u/:slug/leaderboard" element={<UnitLeaderboardPage />} />
-              <Route path="/u/:slug/members" element={<UnitMembersPage />} />
-              <Route
-                path="/u/:slug/admin"
-                element={
-                  <RequireAuth>
-                    <UnitAdminPage />
-                  </RequireAuth>
-                }
-              />
+              <Route path="/u/:slug" element={<UnitLayout />}>
+                <Route index element={<UnitHomePage />} />
+                <Route path="programs" element={<UnitProgramsPage />} />
+                <Route path="programs/:id" element={<UnitProgramDetailPage />} />
+                <Route path="circulars" element={<UnitCircularsPage />} />
+                <Route path="calendar" element={<UnitCalendarPage />} />
+                <Route path="leaderboard" element={<UnitLeaderboardPage />} />
+                <Route path="members" element={<UnitMembersPage />} />
+                <Route
+                  path="admin"
+                  element={
+                    <RequireAuth>
+                      <UnitAdminPage />
+                    </RequireAuth>
+                  }
+                />
+              </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

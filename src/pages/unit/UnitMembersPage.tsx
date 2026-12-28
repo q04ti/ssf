@@ -6,7 +6,7 @@ import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
 import { SectionHero } from '../../components/PageHeader';
 import { SectionHeroSkeleton, MemberCardsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
-import { UnitShell } from '../../components/UnitShell';
+import { UnitSection } from '../../components/UnitLayout';
 import { useOnRefresh } from '../../lib/refresh';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -43,7 +43,7 @@ export function UnitMembersPage() {
   const ready = memberData !== undefined;
 
   return (
-    <UnitShell unit={unit}>
+    <UnitSection>
       <SectionHero
         variant="daisy"
         title="Unit Members"
@@ -95,6 +95,6 @@ export function UnitMembersPage() {
           ))}
         </div>
       )}
-    </UnitShell>
+    </UnitSection>
   );
 }

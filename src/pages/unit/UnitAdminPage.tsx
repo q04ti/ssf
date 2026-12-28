@@ -12,7 +12,7 @@ import { LevelBadge } from '../../components/LevelBadge';
 import { AdminPanelSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { SectionHero } from '../../components/PageHeader';
-import { UnitShell } from '../../components/UnitShell';
+import { UnitSection } from '../../components/UnitLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { DissolveUnitDialog } from '../../components/DissolveUnitDialog';
@@ -304,7 +304,7 @@ export function UnitAdminPage() {
 
   if (!authorized) {
     return (
-      <UnitShell unit={unit}>
+      <UnitSection>
         <div className="mx-auto max-w-lg rounded-xl border border-ssf-danger-border bg-ssf-card p-6 text-center">
           <ShieldAlert className="mx-auto h-10 w-10 text-ssf-danger" aria-hidden="true" />
           <h2 className="mt-3 text-xl font-bold text-ssf-ink">Unit Admin Access Only</h2>
@@ -316,7 +316,7 @@ export function UnitAdminPage() {
             Back to {unit.name}
           </Link>
         </div>
-      </UnitShell>
+      </UnitSection>
     );
   }
 
@@ -735,7 +735,7 @@ export function UnitAdminPage() {
   ];
 
   return (
-    <UnitShell unit={unit}>
+    <UnitSection>
       <div className="space-y-8">
         <div className="space-y-4">
           <SectionHero
@@ -2006,6 +2006,6 @@ export function UnitAdminPage() {
           />
         )}
       </div>
-    </UnitShell>
+    </UnitSection>
   );
 }

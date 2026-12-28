@@ -16,7 +16,7 @@ import { TimelineRow } from '../../components/TimelineRow';
 import { DateTile, DayPill, YouTag } from '../../components/DayPill';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { useConfirm } from '../../components/ConfirmDialog';
-import { UnitShell } from '../../components/UnitShell';
+import { UnitSection } from '../../components/UnitLayout';
 import { Reveal } from '../../components/Reveal';
 import { TiltCard } from '../../components/TiltCard';
 import { canTiltPhone, requestTiltPermission } from '../../lib/tilt';
@@ -348,7 +348,7 @@ export function UnitHomePage() {
             </span>
             <Avatar name={entry.display_name} />
             <div className="min-w-0 flex-1">
-              <p className={`truncate text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
+              <p className={`line-clamp-2 break-words text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
                 {entry.display_name}
                 {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
               </p>
@@ -473,7 +473,7 @@ export function UnitHomePage() {
   const memberOfMonth = leaderboard[0] && leaderboard[0].points > 0 ? leaderboard[0] : null;
 
   return (
-    <UnitShell unit={unit}>
+    <UnitSection>
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         {/* Main column */}
         <div className="min-w-0 space-y-10 lg:col-span-8">
@@ -827,7 +827,7 @@ export function UnitHomePage() {
                       </span>
                       <Avatar name={entry.display_name} />
                       <div className="min-w-0">
-                        <p className={`truncate text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
+                        <p className={`line-clamp-2 break-words text-ssf-ink ${entry.rank === 1 ? 'text-base font-extrabold' : 'text-sm font-semibold'}`}>
                           {entry.display_name}
                           {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
                         </p>
@@ -904,6 +904,6 @@ export function UnitHomePage() {
           </section>
         </aside>
       </div>
-    </UnitShell>
+    </UnitSection>
   );
 }

@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ProgramDetailSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { ErrorNotice } from '../../components/StateViews';
-import { UnitShell } from '../../components/UnitShell';
+import { UnitSection } from '../../components/UnitLayout';
 import { useAuth } from '../../context/AuthContext';
 import { invalidateProgramRsvp } from '../../hooks/useProgramRsvp';
 import { clearSwr } from '../../hooks/useSwr';
@@ -157,9 +157,9 @@ export function UnitProgramDetailPage() {
   }
   if (unit && loading && program?.id !== id) {
     return (
-      <UnitShell unit={unit}>
+      <UnitSection>
         <ProgramDetailSkeleton />
-      </UnitShell>
+      </UnitSection>
     );
   }
   if (unitError || loadError) {
@@ -218,7 +218,7 @@ export function UnitProgramDetailPage() {
     ) : undefined;
 
   return (
-    <UnitShell unit={unit} dockAction={dockAction} dockStatus={rsvpError}>
+    <UnitSection dockAction={dockAction} dockStatus={rsvpError}>
       <div className="mb-4">
         <Link to={`/u/${unit.slug}/programs`} className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
           Back to all programs
@@ -402,6 +402,6 @@ export function UnitProgramDetailPage() {
           </section>
         </aside>
       </div>
-    </UnitShell>
+    </UnitSection>
   );
 }

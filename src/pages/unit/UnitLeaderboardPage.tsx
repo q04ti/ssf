@@ -11,7 +11,7 @@ import { YouTag } from '../../components/DayPill';
 import { SectionHero } from '../../components/PageHeader';
 import { LeaderboardSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
-import { UnitShell } from '../../components/UnitShell';
+import { UnitSection } from '../../components/UnitLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useInView } from '../../hooks/useMotion';
 import { useUnit } from '../../hooks/useUnit';
@@ -51,7 +51,13 @@ export function UnitLeaderboardPage() {
     'Failed to load leaderboard',
     attempt,
   );
-  const entries = boardData ?? EMPTY_ENTRIES;
+  // Keep the previous scope's rows on screen while the other scope loads (no skeleton flash on toggle).
+  const [lastBoard, setLastBoard] = useState<{ unitId: string; data: LeaderboardEntry[] } | null>(null);
+  if (boardData && unit && (lastBoard?.data !== boardData || lastBoard.unitId !== unit.id)) {
+    setLastBoard({ unitId: unit.id, data: boardData });
+  }
+  const shown = boardData ?? (lastBoard && unit && lastBoard.unitId === unit.id ? lastBoard.data : undefined);
+  const entries = shown ?? EMPTY_ENTRIES;
 
   // Milestone confetti: own programs_attended exactly at 10, 25, 50 or 100, once ever per milestone (localStorage).
   const celebrate = useCallback((list: LeaderboardEntry[]) => {
@@ -118,10 +124,10 @@ export function UnitLeaderboardPage() {
       </UnitShellSkeleton>
     );
   }
-  const ready = boardData !== undefined;
+  const ready = shown !== undefined;
 
   return (
-    <UnitShell unit={unit}>
+    <UnitSection>
       <SectionHero
         variant="sun"
         title={`${unit.name} Leaderboard`}
@@ -196,7 +202,7 @@ export function UnitLeaderboardPage() {
                     <Avatar name={entry.display_name} />
                   </TierRing>
                 </div>
-                <p className="mt-2 truncate text-base font-bold text-ssf-ink">
+                <p className="mt-2 break-words text-base font-bold text-ssf-ink">
                   {entry.display_name}
                   {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
                 </p>
@@ -233,7 +239,7 @@ export function UnitLeaderboardPage() {
                     <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-2 sm:flex-wrap sm:gap-2.5">
                       <span
-                        className={`min-w-0 truncate text-ssf-ink sm:whitespace-normal sm:break-words ${
+                        className={`min-w-0 line-clamp-2 break-words text-ssf-ink sm:line-clamp-none ${
                           entry.rank === 1 ? 'text-base font-extrabold sm:text-lg' : 'text-sm font-bold sm:text-base'
                         }`}
                       >
@@ -276,6 +282,6 @@ export function UnitLeaderboardPage() {
         </div>
         </>
       )}
-    </UnitShell>
+    </UnitSection>
   );
 }

@@ -6,7 +6,7 @@ import { TimelineRow } from '../../components/TimelineRow';
 import { DayPill } from '../../components/DayPill';
 import { CalendarSkeleton, ProgramRowsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
-import { UnitShell } from '../../components/UnitShell';
+import { UnitSection } from '../../components/UnitLayout';
 import { useUnit } from '../../hooks/useUnit';
 import { unitHomeQueries, unitKeys } from '../../lib/unitQueries';
 import { useSwr } from '../../hooks/useSwr';
@@ -85,7 +85,7 @@ export function UnitCalendarPage() {
   const ready = programData !== undefined;
 
   return (
-    <UnitShell unit={unit}>
+    <UnitSection>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="relative min-w-0 overflow-hidden rounded-2xl bg-ssf-subtle p-5  sm:p-6 lg:col-span-7">
           <div className="flex items-center justify-between">
@@ -232,6 +232,6 @@ export function UnitCalendarPage() {
           )}
         </div>
       </div>
-    </UnitShell>
+    </UnitSection>
   );
 }

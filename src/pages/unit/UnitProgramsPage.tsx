@@ -9,7 +9,7 @@ import { ui } from '../../lib/ui';
 import { useOnRefresh } from '../../lib/refresh';
 import { ProgramCardsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
-import { UnitShell } from '../../components/UnitShell';
+import { UnitSection } from '../../components/UnitLayout';
 import { useUnit } from '../../hooks/useUnit';
 import { ProgramRsvp, RsvpCountSkeleton } from '../../components/unit/ProgramRsvp';
 import { unitHomeQueries, unitKeys } from '../../lib/unitQueries';
@@ -58,7 +58,7 @@ export function UnitProgramsPage() {
   const upcomingVisible = visible.filter((p) => !isPastProgram(p));
 
   return (
-    <UnitShell unit={unit}>
+    <UnitSection>
       <SectionHero
         variant="arches"
         title="Programs and Events"
@@ -204,6 +204,6 @@ export function UnitProgramsPage() {
           )}
         </div>
       )}
-    </UnitShell>
+    </UnitSection>
   );
 }

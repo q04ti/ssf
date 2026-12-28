@@ -6,7 +6,7 @@ import { useParams } from 'react-router-dom';
 import { SectionHero } from '../../components/PageHeader';
 import { CircularItemsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
-import { UnitShell } from '../../components/UnitShell';
+import { UnitSection } from '../../components/UnitLayout';
 import { useUnit } from '../../hooks/useUnit';
 import { useSwr } from '../../hooks/useSwr';
 import { unitHomeQueries, unitKeys } from '../../lib/unitQueries';
@@ -86,7 +86,7 @@ export function UnitCircularsPage() {
   const ready = circularData !== undefined;
 
   return (
-    <UnitShell unit={unit}>
+    <UnitSection>
       <SectionHero
         variant="mosaic"
         title="Circulars and Notices"
@@ -230,6 +230,6 @@ export function UnitCircularsPage() {
           ))}
         </div>
       )}
-    </UnitShell>
+    </UnitSection>
   );
 }
