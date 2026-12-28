@@ -1,18 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
-import { prefersReducedMotion } from '../lib/motion';
+import { useReducedMotionLive } from '../lib/motion';
 
 /** Tracks the prefers-reduced-motion media query, including live changes. */
 export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(prefersReducedMotion);
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-  return reduced;
+  return useReducedMotionLive();
 }
 
 /** True while the tab is visible. */

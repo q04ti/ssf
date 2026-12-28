@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { canRunHeavyMotion } from "../lib/motion";
+import { useCanRunHeavyMotion } from "../lib/motion";
 
 interface ConfettiProps {
   /** Number of particles. Default 28. */
@@ -22,7 +22,7 @@ const DURATION_MS = 1400;
  * Renders nothing under reduced motion or on low-end devices, and calls onDone right away in that case.
  */
 export default function Confetti({ count = 28, onDone }: ConfettiProps) {
-  const [allowed] = useState(canRunHeavyMotion);
+  const allowed = useCanRunHeavyMotion();
 
   const [pieces] = useState(() =>
     allowed

@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotionLive } from '../lib/motion';
 
 const DURATION_MS = 1200;
 
-function canAnimate() {
-  return (
-    typeof IntersectionObserver !== 'undefined' &&
-    typeof requestAnimationFrame !== 'undefined' &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
+const supported = typeof IntersectionObserver !== 'undefined' && typeof requestAnimationFrame !== 'undefined';
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -17,7 +12,9 @@ const played = new Set<string>();
 
 /** Counts from 0 to `value` once, when first scrolled into view. With `playKey`, only the first mount per session animates. */
 export function CountUp({ value, playKey }: { value: number; playKey?: string }) {
-  const [animate] = useState(() => canAnimate() && !(playKey && played.has(playKey)));
+  const reduced = useReducedMotionLive();
+  const [alreadyPlayed] = useState(() => !!(playKey && played.has(playKey)));
+  const animate = supported && !reduced && !alreadyPlayed;
   const [shown, setShown] = useState(0);
   const [visible, setVisible] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);

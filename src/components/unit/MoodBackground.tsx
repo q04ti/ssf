@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useInView } from '../../hooks/useMotion';
-import { canRunHeavyMotion } from '../../lib/motion';
+import { useCanRunHeavyMotion } from '../../lib/motion';
 
 /**
  * Quiet unit-coloured wash behind the page, plus an oversized outline word that
@@ -11,7 +11,7 @@ export function MoodBackground({ word }: { word: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(rootRef);
-  const [heavy] = useState(canRunHeavyMotion);
+  const heavy = useCanRunHeavyMotion();
 
   useEffect(() => {
     const el = wordRef.current;

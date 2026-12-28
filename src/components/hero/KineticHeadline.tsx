@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { useInView, useReducedMotion } from '../../hooks/useMotion';
-import { canRunHeavyMotion } from '../../lib/motion';
+import { useCanRunHeavyMotion } from '../../lib/motion';
 
 const WORDS = ['Unit', 'Hub', 'for', 'Kerala'];
 const REACH = 220;
@@ -12,7 +12,7 @@ const REACH = 220;
 export function KineticHeadline({ className = '' }: { className?: string }) {
   const rootRef = useRef<HTMLHeadingElement>(null);
   const reduced = useReducedMotion();
-  const [capable] = useState(canRunHeavyMotion);
+  const capable = useCanRunHeavyMotion();
   const inView = useInView(rootRef);
   const live = capable && !reduced && inView;
 

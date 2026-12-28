@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from '../hooks/useMotion';
-import { canRunHeavyMotion } from '../lib/motion';
+import { useCanRunHeavyMotion } from '../lib/motion';
 
 const DURATION_MS = 700;
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -11,7 +11,7 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
  * Shows the value directly under reduced motion or on low-end devices.
  */
 export function RollingNumber({ value, className = '' }: { value: number; className?: string }) {
-  const [animate] = useState(canRunHeavyMotion);
+  const animate = useCanRunHeavyMotion();
   const rootRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(rootRef);
   const [shown, setShown] = useState(value);
@@ -20,6 +20,7 @@ export function RollingNumber({ value, className = '' }: { value: number; classN
   useEffect(() => {
     if (!animate || !inView || shownRef.current === value || typeof requestAnimationFrame === 'undefined') {
       shownRef.current = value;
+      setShown(value);
       return;
     }
     const from = shownRef.current;

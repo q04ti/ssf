@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { canRunHeavyMotion } from '../lib/motion';
+import { useCanRunHeavyMotion } from '../lib/motion';
 
 const MAX_DEG = 6;
 
@@ -19,7 +19,7 @@ export function TiltCard({ children, className = '', orientation = false }: Tilt
   const rootRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLSpanElement>(null);
-  const [enabled] = useState(canRunHeavyMotion);
+  const enabled = useCanRunHeavyMotion();
   const frame = useRef(0);
 
   const apply = (nx: number, ny: number, active: boolean) => {

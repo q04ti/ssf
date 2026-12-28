@@ -14,7 +14,7 @@ import {
   placeUnits,
   type MapDistrict,
 } from '../../lib/keralaGeo';
-import { canRunHeavyMotion, haptic } from '../../lib/motion';
+import { haptic, useCanRunHeavyMotion } from '../../lib/motion';
 import { ui } from '../../lib/ui';
 import type { UnitSummary } from '../../types';
 
@@ -286,7 +286,7 @@ const zoomBtn =
 export default function KeralaMap({ units }: { units: UnitSummary[] }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const reduced = useReducedMotion();
-  const [animate] = useState(canRunHeavyMotion);
+  const animate = useCanRunHeavyMotion();
   const smooth = animate && !reduced;
   const { view, tween, dragging, touchAction, handlers, zoomBy, reset } = useMapGestures(svgRef, smooth);
   const [selectedId, setSelectedId] = useState<string | null>(null);

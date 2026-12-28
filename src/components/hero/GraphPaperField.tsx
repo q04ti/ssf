@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useInView, useRafLoop } from '../../hooks/useMotion';
-import { canRunHeavyMotion } from '../../lib/motion';
+import { useCanRunHeavyMotion } from '../../lib/motion';
 import { useReducedMotion } from '../../hooks/useMotion';
 import type { UnitSummary } from '../../types';
 
@@ -25,7 +25,7 @@ export function GraphPaperField({ units }: { units: UnitSummary[] }) {
   const state = useRef({ x: 0, y: 0, strength: 0 });
   const unitsRef = useRef(units);
   const reduced = useReducedMotion();
-  const [motion] = useState(canRunHeavyMotion);
+  const motion = useCanRunHeavyMotion();
   const live = motion && !reduced;
   const inView = useInView(canvasRef);
 

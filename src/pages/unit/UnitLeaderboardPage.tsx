@@ -17,7 +17,7 @@ import { useInView } from '../../hooks/useMotion';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { useSwr } from '../../hooks/useSwr';
-import { canRunHeavyMotion, haptic, prefersReducedMotion } from '../../lib/motion';
+import { canRunHeavyMotion, haptic, prefersReducedMotion, useCanRunHeavyMotion } from '../../lib/motion';
 import { getTierProgress } from '../../lib/tier';
 import { useOnRefresh } from '../../lib/refresh';
 import { ui } from '../../lib/ui';
@@ -41,7 +41,7 @@ export function UnitLeaderboardPage() {
   const podiumRef = useRef<HTMLOListElement>(null);
   const podiumInView = useInView(podiumRef);
   const lastTops = useRef(new Map<string, number>());
-  const [sheen] = useState(canRunHeavyMotion);
+  const sheen = useCanRunHeavyMotion();
 
   const boardKey = unit ? `leaderboard:${unit.id}:${scope}` : null;
   const { data: boardData, error: dataError } = useSwr(
