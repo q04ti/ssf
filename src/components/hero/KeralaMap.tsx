@@ -75,6 +75,10 @@ interface Gestures {
   /** True while a drag or pinch is in progress, and for one tick afterwards, so clicks can be ignored. */
   dragging: RefObject<boolean>;
   touchAction: 'pan-y' | 'none';
+  /** True while one-finger touch panning is switched on (zoomed in and activated by a tap). */
+  panActive: boolean;
+  /** Releases one-finger panning so the page scrolls over the map again. */
+  deactivate: () => void;
   handlers: {
     onPointerDown: (e: ReactPointerEvent<SVGSVGElement>) => void;
     onPointerMove: (e: ReactPointerEvent<SVGSVGElement>) => void;
@@ -89,6 +93,7 @@ interface Gestures {
 function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: boolean): Gestures {
   const [view, setView] = useState<View>(HOME_VIEW);
   const [tween, setTween] = useState(false);
+  const [active, setActive] = useState(false);
   const viewRef = useRef<View>(HOME_VIEW);
   const pointers = useRef(new Map<number, { x: number; y: number; downX: number; downY: number; downT: number }>());
   const pinchDist = useRef(0);
@@ -100,6 +105,7 @@ function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: b
   const commit = useCallback((next: View, animated = false) => {
     const c = clampView(next);
     viewRef.current = c;
+    if (c.s <= 1) setActive(false);
     setTween(animated);
     setView(c);
   }, []);
@@ -110,6 +116,26 @@ function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: b
   }, []);
 
   useEffect(() => stopInertia, [stopInertia]);
+
+  const panActive = active && view.s > 1;
+
+  // While one-finger panning is on, a tap outside the map or Escape hands scrolling back to the page.
+  useEffect(() => {
+    if (!panActive) return;
+    const onDown = (e: PointerEvent) => {
+      const box = svgRef.current?.parentElement;
+      if (box && e.target instanceof Node && !box.contains(e.target)) setActive(false);
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setActive(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [panActive, svgRef]);
 
   /** Client pixels to map units, plus the px per map unit factor. The viewBox is fitted with xMidYMid meet. */
   const toUser = useCallback(
@@ -178,7 +204,7 @@ function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: b
       }
       pinchDist.current = dist;
       dragging.current = true;
-    } else if (pointers.current.size === 1 && v.s > 1) {
+    } else if (pointers.current.size === 1 && v.s > 1 && (e.pointerType !== 'touch' || active)) {
       const dx = next.x - prev.x;
       const dy = next.y - prev.y;
       if (!dragging.current && Math.hypot(dx, dy) < 1) return;
@@ -225,6 +251,8 @@ function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: b
       }
     } else {
       lastTap.current = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+      // A tap on the zoomed map switches on one-finger panning for touch. Mouse and pen always pan.
+      if (e.pointerType === 'touch' && viewRef.current.s > 1) setActive(true);
     }
   };
 
@@ -232,8 +260,11 @@ function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: b
     view,
     tween,
     dragging,
-    // At rest the page may scroll vertically over the map. Once zoomed the map owns every touch.
-    touchAction: view.s > 1 ? 'none' : 'pan-y',
+    // The page keeps vertical scrolling over the map until the user taps the zoomed map to activate panning.
+    // Two finger pinch is delivered as pointer events either way.
+    touchAction: panActive ? 'none' : 'pan-y',
+    panActive,
+    deactivate: () => setActive(false),
     handlers: {
       onPointerDown,
       onPointerMove,
@@ -288,7 +319,7 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
   const reduced = useReducedMotion();
   const animate = useCanRunHeavyMotion();
   const smooth = animate && !reduced;
-  const { view, tween, dragging, touchAction, handlers, zoomBy, reset } = useMapGestures(svgRef, smooth);
+  const { view, tween, dragging, touchAction, panActive, deactivate, handlers, zoomBy, reset } = useMapGestures(svgRef, smooth);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoverDistrict, setHoverDistrict] = useState<MapDistrict | null>(null);
   const phone = useIsPhone();
@@ -444,6 +475,22 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
             <RotateCcw className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
+
+        {panActive && (
+          <button
+            type="button"
+            onClick={deactivate}
+            aria-label="Done moving the map. Scroll the page again."
+            className="absolute left-3 top-2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-ssf-green px-5 text-sm font-semibold text-white shadow-sm active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green focus-visible:ring-offset-2"
+          >
+            Done
+          </button>
+        )}
+        {phone && s > 1 && !panActive && (
+          <p className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-ssf-muted shadow-sm">
+            Tap the map to move it
+          </p>
+        )}
 
         {dots.length === 0 && (
           <p className="absolute inset-x-4 bottom-4 text-center text-sm text-ssf-muted">
