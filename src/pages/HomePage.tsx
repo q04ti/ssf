@@ -234,7 +234,7 @@ export function HomePage() {
                     <Suspense fallback={<MapSlot />}>
                       <KeralaMap units={units} />
                     </Suspense>
-                  ) : (
+                  ) : loadError ? null : (
                     <div className="flex h-full items-center justify-center rounded-2xl border border-ssf-border bg-ssf-subtle/60 p-6 text-center text-sm text-ssf-muted">
                       Units will appear on the map once they are approved.
                     </div>
@@ -388,7 +388,7 @@ export function HomePage() {
                 <Link
                   key={unit.id}
                   to={`/u/${unit.slug}`}
-                  onClick={(e) => handleUnitLinkClick(e, `/u/${unit.slug}`, unit.slug, navigate)}
+                  onClick={(e) => handleUnitLinkClick(e, `/u/${unit.slug}`, navigate)}
                   className={`group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 ${ui.panelHover}`}
                 >
                   <div className="flex min-w-0 items-start gap-4">

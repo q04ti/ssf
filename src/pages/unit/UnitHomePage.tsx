@@ -714,6 +714,7 @@ export function UnitHomePage() {
           </Reveal>
 
           {/* Unit Feed / Timeline */}
+          {ready && feedList.length === 0 && !pinnedItem && announcementItems.length > 0 ? null : (
           <Reveal as="section">
             <h2 className={`flex items-center gap-2.5 text-xl font-bold text-ssf-ink ${ui.sectionHeader}`}>
               <IconTile icon={Newspaper} />
@@ -748,6 +749,7 @@ export function UnitHomePage() {
               </div>
             )}
           </Reveal>
+          )}
         </div>
 
         {/* Sidebar */}

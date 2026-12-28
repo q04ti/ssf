@@ -1,6 +1,5 @@
 import type { MouseEvent } from 'react';
 import { prefersReducedMotion } from './motion';
-import { hasCachedUnit } from '../hooks/useUnit';
 
 /** Name shared by the HomePage card title and the unit page h1. Only one element holds it at a time. */
 export const UNIT_TITLE_TRANSITION = 'unit-title';
@@ -13,7 +12,6 @@ export const UNIT_TITLE_TRANSITION = 'unit-title';
 export function handleUnitLinkClick(
   e: MouseEvent<HTMLAnchorElement>,
   to: string,
-  slug: string,
   navigate: (to: string) => void,
 ) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -22,8 +20,7 @@ export function handleUnitLinkClick(
   // Older browsers lack the API even though the DOM typings declare it.
   const doc: Partial<Pick<Document, 'startViewTransition'>> = document;
   const start = doc.startViewTransition?.bind(document);
-  // Without a cached unit the page renders a skeleton with no title to morph into, so navigate normally.
-  if (!start || prefersReducedMotion() || !hasCachedUnit(slug)) return;
+  if (!start || prefersReducedMotion()) return;
 
   e.preventDefault();
   const title = e.currentTarget.querySelector<HTMLElement>('[data-vt-title]');
@@ -33,7 +30,7 @@ export function handleUnitLinkClick(
     const transition = start(() => {
       navigate(to);
       // React Router commits navigation in a transition, so wait until the new header is in the DOM
-      // before the browser captures the new snapshot (capped so a slow render never stalls the page).
+      // before the browser captures the new snapshot (capped, so an uncached unit still falls back to a plain navigation).
       return new Promise<void>((resolve) => {
         const t0 = performance.now();
         const check = () => {

@@ -61,11 +61,12 @@ export function UnitLeaderboardPage() {
     setConfetti(true);
     haptic([10, 40, 10]);
   }, [unit, user]);
-  // Kept in a ref so an auth event that swaps the user object does not refetch the leaderboard.
-  const celebrateRef = useRef(celebrate);
+  // Re-evaluated from stored entries when the user arrives after the response, without refetching.
+  // The localStorage key keeps it once per milestone.
   useEffect(() => {
-    celebrateRef.current = celebrate;
-  }, [celebrate]);
+    const t = window.setTimeout(() => celebrate(entries), 0);
+    return () => window.clearTimeout(t);
+  }, [celebrate, entries]);
 
   useEffect(() => {
     if (!unit) return;
@@ -73,7 +74,6 @@ export function UnitLeaderboardPage() {
     api.getLeaderboard(unit.id, scope).then((list) => {
       if (cancelled) return;
       setEntries(list);
-      celebrateRef.current(list);
       setDataError(null);
       setLoadedKey(`${unit.id}:${scope}`);
     }).catch((err) => {
