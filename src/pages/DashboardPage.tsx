@@ -3,6 +3,8 @@ import { IconTile } from '../components/Assets';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AchievementBadge, LevelBadge, StreakBadge } from '../components/LevelBadge';
+import { PointsTicker } from '../components/PointsTicker';
+import { usePointsDelta } from '../hooks/usePointsDelta';
 import { PageHeader } from '../components/PageHeader';
 import { DashboardSkeleton, PageHeaderSkeleton } from '../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
@@ -89,6 +91,12 @@ export function DashboardPage() {
   useEffect(() => {
     void loadDashboard();
   }, [loadDashboard]);
+
+  const ownMembership = data?.memberships.find((m) => m.status === 'approved');
+  const pointsDelta = usePointsDelta(
+    user && ownMembership ? `${user.id}:${ownMembership.unit.id}:verified` : null,
+    ownMembership?.total_points,
+  );
 
   if (loading) {
     return (
@@ -260,7 +268,7 @@ export function DashboardPage() {
               <div className="mt-6 flex items-end justify-between rounded-2xl bg-white/15 px-5 py-4">
                 <div>
                   <p className="text-6xl font-bold tabular-nums text-white">
-                    {approvedMembership.total_points}
+                    <PointsTicker value={approvedMembership.total_points} delta={pointsDelta} />
                   </p>
                   <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Verified Points</p>
                 </div>

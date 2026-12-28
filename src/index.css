@@ -554,3 +554,22 @@ html[data-ptr] {
     opacity: 0;
   }
 }
+
+/* Round 8 points ticker. Transform and opacity only; the float is not rendered under reduced motion. */
+@keyframes ssf-points-float {
+  0% { opacity: 0; transform: translateY(6px); }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-22px); }
+}
+
+.ssf-points-float {
+  animation: ssf-points-float 2s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ssf-points-float {
+    display: none;
+    animation: none;
+  }
+}

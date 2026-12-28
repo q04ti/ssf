@@ -30,6 +30,8 @@ import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatDateShort, formatDateTime, formatTime } from '../../lib/format';
 import { isPastProgram } from '../../lib/levels';
+import { PointsTicker } from '../../components/PointsTicker';
+import { usePointsDelta } from '../../hooks/usePointsDelta';
 import { haptic } from '../../lib/motion';
 import { useOnRefresh } from '../../lib/refresh';
 import { ui } from '../../lib/ui';
@@ -108,6 +110,11 @@ export function UnitHomePage() {
   const membership = unit ? getMembershipForUnit(unit.id) : undefined;
   const isApprovedMember = membership?.status === 'approved';
   const unitId = unit?.id;
+  // Only compare once rewards for this unit have loaded, so the first value never looks like a change.
+  const balanceDelta = usePointsDelta(
+    user && unitId && isApprovedMember && rewardsLoadedFor === unitId && !rewardsError ? `${user.id}:${unitId}:balance` : null,
+    balance,
+  );
 
   const fetchRewards = useCallback(async () => {
     if (!unitId) return null;
@@ -562,7 +569,7 @@ export function UnitHomePage() {
               <h2 id="rewards-heading" className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Gift} />Rewards</h2>
               {isApprovedMember && (
                 <span className="text-sm font-semibold text-ssf-ink">
-                  Your balance: <span className="tabular-nums text-ssf-green">{balance} pts</span>
+                  Your balance: <span className="tabular-nums text-ssf-green"><PointsTicker value={balance} delta={balanceDelta} /> pts</span>
                 </span>
               )}
             </div>
