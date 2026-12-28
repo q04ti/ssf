@@ -1,7 +1,7 @@
 import FadeImage from '../../components/FadeImage';
 import { IconTile } from '../../components/Assets';
 import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lucide-react';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ProgramDetailSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { ErrorNotice } from '../../components/StateViews';
@@ -10,6 +10,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { DayPill } from '../../components/DayPill';
+import { Stamp } from '../../components/Stamp';
+import { haptic } from '../../lib/motion';
 import { formatDate, formatTime } from '../../lib/format';
 import {
   getPriorityReservedSeats,
@@ -32,6 +34,9 @@ export function UnitProgramDetailPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [rsvpLoading, setRsvpLoading] = useState(false);
   const [rsvpError, setRsvpError] = useState<string | null>(null);
+  const [stamped, setStamped] = useState(false);
+  const [rsvpNote, setRsvpNote] = useState('');
+  const stampTimer = useRef(0);
 
   const [checkInCode, setCheckInCode] = useState(() => (searchParams.get('code') ?? '').trim());
   const [checkInMsg, setCheckInMsg] = useState<string | null>(null);
@@ -71,17 +76,30 @@ export function UnitProgramDetailPage() {
     void loadData();
   }, [loadData]);
 
+  useEffect(() => () => window.clearTimeout(stampTimer.current), []);
+
   const handleRsvp = async () => {
     if (!program || !unit) return;
     if (!user) {
       navigate(`/auth/login?next=/u/${unit.slug}/programs/${program.id}`);
       return;
     }
+    const wasGoing = program.user_rsvp_status === 'going';
     setRsvpLoading(true);
     setRsvpError(null);
     try {
       await api.toggleRsvp(program.id);
       await loadData();
+      haptic(10);
+      window.clearTimeout(stampTimer.current);
+      if (wasGoing) {
+        setStamped(false);
+        setRsvpNote('Your RSVP is cancelled.');
+      } else {
+        setStamped(true);
+        setRsvpNote("You're marked as coming.");
+        stampTimer.current = window.setTimeout(() => setStamped(false), 2300);
+      }
     } catch (err) {
       setRsvpError(err instanceof Error ? err.message : 'RSVP failed');
     } finally {
@@ -224,15 +242,18 @@ export function UnitProgramDetailPage() {
 
               <div className="mt-6 flex flex-wrap gap-3">
                 {(!user || isApprovedMember) && (
-                  <button
-                    type="button"
-                    onClick={handleRsvp}
-                    disabled={rsvpLoading}
-                    className={going ? ui.btnSecondary : ui.btnPrimary}
-                  >
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    {rsvpLoading ? 'Updating...' : going ? "I'm Coming (Tap to cancel)" : "I'm Coming"}
-                  </button>
+                  <span className="relative inline-flex">
+                    <button
+                      type="button"
+                      onClick={handleRsvp}
+                      disabled={rsvpLoading}
+                      className={going ? ui.btnSecondary : ui.btnPrimary}
+                    >
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      {rsvpLoading ? 'Updating...' : going ? "I'm Coming (Tap to cancel)" : "I'm Coming"}
+                    </button>
+                    {stamped && going && <Stamp className="absolute -right-3 -top-4" />}
+                  </span>
                 )}
 
                 <a
@@ -245,6 +266,7 @@ export function UnitProgramDetailPage() {
                   WhatsApp Share
                 </a>
               </div>
+              <p role="status" className="sr-only">{rsvpNote}</p>
               {!user && (
                 <p className="mt-2.5 text-xs text-ssf-muted">
                   Only approved members of {unit.name} can RSVP. Log in as a unit member to RSVP and earn bonus points.

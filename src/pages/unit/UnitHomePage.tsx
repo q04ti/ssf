@@ -18,6 +18,8 @@ import { EmptyState, ErrorNotice } from '../../components/StateViews';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { UnitShell } from '../../components/UnitShell';
 import { Reveal } from '../../components/Reveal';
+import { TiltCard } from '../../components/TiltCard';
+import { canTiltPhone, requestTiltPermission } from '../../lib/tilt';
 import { StoryCards } from '../../components/unit/StoryCards';
 import type { StorySlide } from '../../components/unit/StoryCards';
 import { UnitIdCard } from '../../components/unit/UnitIdCard';
@@ -27,6 +29,7 @@ import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatDateShort, formatDateTime, formatTime } from '../../lib/format';
 import { isPastProgram } from '../../lib/levels';
+import { haptic } from '../../lib/motion';
 import { ui } from '../../lib/ui';
 import type { Circular, LeaderboardEntry, Program, RewardItem, UnitSummary, UnitUpdate } from '../../types';
 
@@ -72,6 +75,7 @@ export function UnitHomePage() {
   const [balance, setBalance] = useState(0);
   const [rewardsLoadedFor, setRewardsLoadedFor] = useState<string | null>(null);
   const [rewardsError, setRewardsError] = useState<string | null>(null);
+  const [tiltPhone, setTiltPhone] = useState(false);
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
   const [redeemMsg, setRedeemMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
@@ -594,6 +598,19 @@ export function UnitHomePage() {
                 description="Rewards you can redeem with points will show up here."
               />
             ) : (
+              <>
+              {!tiltPhone && canTiltPhone() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptic(10);
+                    void requestTiltPermission().then(setTiltPhone);
+                  }}
+                  className="mb-1 inline-flex min-h-[44px] items-center rounded-xl border border-ssf-border bg-white px-4 text-xs font-semibold text-ssf-ink transition-colors hover:bg-ssf-subtle"
+                >
+                  Tilt your phone
+                </button>
+              )}
               <div className="divide-y divide-ssf-border">
                 {rewards.map((item) => {
                   const soldOut = item.stock <= 0;
@@ -613,7 +630,7 @@ export function UnitHomePage() {
                             : null;
                   const reasonId = `redeem-reason-${item.id}`;
                   return (
-                    <div key={item.id} className="py-4">
+                    <TiltCard key={item.id} className="py-4" orientation={tiltPhone}>
                       {item.image_url && (
                         <FadeImage
                           src={item.image_url}
@@ -671,10 +688,11 @@ export function UnitHomePage() {
                           )}
                         </div>
                       </div>
-                    </div>
+                    </TiltCard>
                   );
                 })}
               </div>
+              </>
             )}
           </section>
           </Reveal>

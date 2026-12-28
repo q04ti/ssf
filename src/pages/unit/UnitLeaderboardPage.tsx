@@ -1,19 +1,28 @@
 import { Trophy } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { AchievementBadge, LevelBadge, StreakBadge } from '../../components/LevelBadge';
+import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
 import { Avatar } from '../../components/Avatar';
 import { RankBadge } from '../../components/RankBadge';
+import { RollingNumber } from '../../components/RollingNumber';
+import { StreakFlame } from '../../components/StreakFlame';
+import { TierRing } from '../../components/TierRing';
 import { YouTag } from '../../components/DayPill';
 import { SectionHero } from '../../components/PageHeader';
 import { LeaderboardSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
+import { useInView } from '../../hooks/useMotion';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
+import { canRunHeavyMotion, haptic, prefersReducedMotion } from '../../lib/motion';
+import { getTierProgress } from '../../lib/tier';
 import { ui } from '../../lib/ui';
 import type { LeaderboardEntry } from '../../types';
+
+const Confetti = lazy(() => import('../../components/Confetti'));
+const MILESTONES = [100, 50, 25, 10];
 
 export function UnitLeaderboardPage() {
   const { slug } = useParams();
@@ -24,6 +33,32 @@ export function UnitLeaderboardPage() {
   const [dataError, setDataError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const [confetti, setConfetti] = useState(false);
+  const [milestoneText, setMilestoneText] = useState('');
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  const podiumRef = useRef<HTMLOListElement>(null);
+  const podiumInView = useInView(podiumRef);
+  const lastTops = useRef(new Map<string, number>());
+  const [sheen] = useState(canRunHeavyMotion);
+
+  // Milestone confetti: own programs_attended exactly at 10, 25, 50 or 100, once per session.
+  const celebrate = useCallback((list: LeaderboardEntry[]) => {
+    if (!unit || !user) return;
+    const mine = list.find((e) => e.user_id === user.id);
+    const hit = mine ? MILESTONES.find((m) => mine.programs_attended === m) : undefined;
+    if (!hit) return;
+    const key = `ssf-milestone:${unit.id}:${user.id}:${hit}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    } catch {
+      // Storage can be blocked. Skip the celebration rather than repeat it on every visit.
+      return;
+    }
+    setMilestoneText(`Milestone reached: ${hit} programs attended.`);
+    setConfetti(true);
+    haptic([10, 40, 10]);
+  }, [unit, user]);
 
   useEffect(() => {
     if (!unit) return;
@@ -31,6 +66,7 @@ export function UnitLeaderboardPage() {
     api.getLeaderboard(unit.id, scope).then((list) => {
       if (cancelled) return;
       setEntries(list);
+      celebrate(list);
       setDataError(null);
       setLoadedKey(`${unit.id}:${scope}`);
     }).catch((err) => {
@@ -39,7 +75,32 @@ export function UnitLeaderboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [unit, scope, attempt]);
+  }, [unit, scope, attempt, celebrate]);
+
+  // FLIP reorder: rows slide from their previous offset to the new one with transform only.
+  // Offsets are kept in a ref so they survive the skeleton shown between scope changes.
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const rows = Array.from(body.querySelectorAll<HTMLElement>('tr[data-flip]'));
+    const next = new Map<string, number>();
+    const animate = !prefersReducedMotion() && canRunHeavyMotion();
+    for (const row of rows) {
+      const id = row.dataset.flip as string;
+      const top = row.offsetTop;
+      next.set(id, top);
+      const prev = lastTops.current.get(id);
+      if (!animate || prev === undefined || Math.abs(prev - top) < 2) continue;
+      row.style.transition = 'none';
+      row.style.transform = `translateY(${prev - top}px)`;
+      void row.offsetHeight;
+      row.style.transition = 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)';
+      row.style.transform = '';
+    }
+    lastTops.current = next;
+  }, [entries, loadedKey]);
+
+  const endConfetti = useCallback(() => setConfetti(false), []);
 
   if (error || (!loading && !unit)) {
     return <UnitLoadError message={error || 'Unit not found.'} onRetry={() => void reload()} />;
@@ -84,6 +145,13 @@ export function UnitLeaderboardPage() {
         }
       />
 
+      <p role="status" className="sr-only">{milestoneText}</p>
+      {confetti && (
+        <Suspense fallback={null}>
+          <Confetti onDone={endConfetti} />
+        </Suspense>
+      )}
+
 {dataError ? (
         <div className="mt-6">
           <ErrorNotice
@@ -106,7 +174,7 @@ export function UnitLeaderboardPage() {
         </div>
       ) : (
         <>
-        <ol className="grid gap-4 sm:grid-cols-3" aria-hidden="true">
+        <ol ref={podiumRef} className="grid gap-4 sm:grid-cols-3" aria-hidden="true">
           {entries.slice(0, 3).map((entry, i) => {
             const tones = [
               'border-ssf-green bg-ssf-green-tint sm:order-2',
@@ -116,17 +184,19 @@ export function UnitLeaderboardPage() {
             return (
               <li
                 key={entry.user_id}
-                className={`rounded-2xl border p-6 ${tones[i]} ${entry.user_id === user?.id ? 'ring-2 ring-ssf-green' : ''}`}
+                className={`relative overflow-hidden rounded-2xl border p-6 ${tones[i]} ${entry.user_id === user?.id ? 'ring-2 ring-ssf-green' : ''} ${sheen ? `ssf-sheen ${podiumInView ? 'ssf-sheen-run' : ''}` : ''}`}
               >
                 <div className="flex items-center gap-3">
                   <RankBadge rank={entry.rank} className="!h-10 !w-10 !text-base" />
-                  <Avatar name={entry.display_name} />
+                  <TierRing totalPoints={entry.total_points} size={44}>
+                    <Avatar name={entry.display_name} />
+                  </TierRing>
                 </div>
                 <p className="mt-3 break-words text-lg font-bold text-ssf-ink">
                   {entry.display_name}
                   {entry.user_id === user?.id && <span className="ml-2 align-middle"><YouTag /></span>}
                 </p>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-ssf-ink">{entry.points} pts</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-ssf-ink"><RollingNumber value={entry.points} /> pts</p>
               </li>
             );
           })}
@@ -141,10 +211,11 @@ export function UnitLeaderboardPage() {
                 <th className="px-5 py-3.5 text-right">Points</th>
               </tr>
             </thead>
-            <tbody className="[&>tr:nth-child(even)]:bg-ssf-subtle">
+            <tbody ref={bodyRef} className="[&>tr:nth-child(even)]:bg-ssf-subtle">
               {entries.map((entry) => (
                 <tr
                   key={entry.user_id}
+                  data-flip={entry.user_id}
                   className={`transition-colors hover:bg-ssf-blue-tint ${entry.user_id === user?.id ? '!bg-ssf-green/10' : ''}`}
                 >
                   <td className="px-5 py-4 align-top">
@@ -152,7 +223,9 @@ export function UnitLeaderboardPage() {
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex items-start gap-3">
-                    <Avatar name={entry.display_name} />
+                    <TierRing totalPoints={entry.total_points}>
+                      <Avatar name={entry.display_name} />
+                    </TierRing>
                     <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span
@@ -164,8 +237,13 @@ export function UnitLeaderboardPage() {
                       </span>
                       {entry.user_id === user?.id && <YouTag />}
                       <LevelBadge level={entry.level} />
-                      {!!entry.streak && <StreakBadge weeks={entry.streak} className="text-ssf-green" />}
+                      <StreakFlame weeks={entry.streak} />
                     </div>
+                    {getTierProgress(entry.total_points).label && (
+                      <p className="mt-0.5 text-[11px] font-medium tabular-nums text-ssf-muted">
+                        {getTierProgress(entry.total_points).label}
+                      </p>
+                    )}
                     <p className="mt-0.5 text-xs text-ssf-muted sm:hidden">
                       {entry.programs_attended} program{entry.programs_attended === 1 ? '' : 's'} attended
                     </p>
@@ -188,7 +266,7 @@ export function UnitLeaderboardPage() {
                         entry.rank === 1 ? 'text-2xl font-extrabold' : 'text-lg font-bold'
                       }`}
                     >
-                      {entry.points} pts
+                      <RollingNumber value={entry.points} /> pts
                     </span>
                   </td>
                 </tr>

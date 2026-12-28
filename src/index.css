@@ -422,3 +422,55 @@
     animation: none;
   }
 }
+
+/*
+ * Round 7 leaderboard and key moments: flame, top-three sheen, RSVP stamp.
+ * Transform and opacity only. Neutralised under reduced motion.
+ */
+@keyframes ssf-flame {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.12, 1.18) rotate(-4deg); }
+}
+
+.ssf-flame {
+  transform-origin: 50% 90%;
+  animation: ssf-flame 1.6s ease-in-out infinite;
+}
+
+@keyframes ssf-sheen {
+  0% { transform: translateX(-120%); }
+  60%, 100% { transform: translateX(120%); }
+}
+
+.ssf-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 40%, color-mix(in srgb, var(--color-ssf-green) 14%, transparent) 50%, transparent 60%);
+  transform: translateX(-120%);
+}
+
+.ssf-sheen-run::after {
+  animation: ssf-sheen 3.6s ease-in-out infinite;
+}
+
+@keyframes ssf-stamp {
+  0% { transform: scale(1.9) rotate(-18deg); opacity: 0; }
+  18% { transform: scale(1) rotate(-10deg); opacity: 1; }
+  26% { transform: scale(0.94) rotate(-10deg); }
+  34%, 80% { transform: scale(1) rotate(-10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-10deg); opacity: 0; }
+}
+
+.ssf-stamp {
+  animation: ssf-stamp 2.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ssf-flame,
+  .ssf-stamp,
+  .ssf-sheen-run::after {
+    animation: none;
+  }
+}
