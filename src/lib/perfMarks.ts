@@ -12,7 +12,10 @@ const SHELL = 'unit-shell-painted';
 const FIRST = 'unit-first-section';
 const ALL = 'unit-all-sections';
 
+// A click older than this never completed its sections; later pages must not measure against it.
+const STALE_CLICK_MS = 15000;
 let clicked = false;
+let clickedAt = 0;
 let shellDone = false;
 let firstDone = false;
 let allDone = false;
@@ -35,6 +38,7 @@ function finish(endMark: string, label: string) {
   if (!supported()) return;
   try {
     performance.mark(endMark);
+    if (clicked && performance.now() - clickedAt > STALE_CLICK_MS) clicked = false;
     if (clicked) performance.measure(`${CLICK}->${label}`, CLICK, endMark);
     else performance.measure(`${CLICK}->${label}:direct`, { start: 0, end: performance.now() });
   } catch {
@@ -46,6 +50,7 @@ function finish(endMark: string, label: string) {
 export function markUnitClick(slug?: string) {
   void slug;
   clicked = true;
+  clickedAt = performance.now();
   shellDone = false;
   firstDone = false;
   allDone = false;
@@ -78,7 +83,8 @@ export function markUnitSection(name: string, total = 1) {
   if (!allDone && sections.size >= total) {
     allDone = true;
     finish(ALL, 'all-sections');
-    // Later navigations that are not unit-link clicks must not measure against this click.
+    // Later navigations that are not unit-link clicks must not measure against this click. Their flags stay
+    // set, so nothing is measured again until the next markUnitClick resets them.
     clicked = false;
   }
 }

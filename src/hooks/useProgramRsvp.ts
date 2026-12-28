@@ -15,6 +15,8 @@ interface Entry {
   /** The cached value is out of date; a mounted hook refetches it and keeps showing the old value meanwhile. */
   stale: boolean;
   loading: boolean;
+  /** The last fetch failed and there is no value to show. Cleared by retry(). */
+  failed?: boolean;
 }
 
 // RSVP counts come from one get_program_attendees_public call per program, so they are fetched lazily
@@ -52,15 +54,16 @@ function request(key: string, programId: string) {
   emit();
   queue.push(() => {
     api
-      .getProgramRsvpInfo(programId)
+      .getProgramRsvpInfo(programId, true)
       // An invalidation that arrived while this request was in flight keeps the entry stale, so it refetches.
       .then((info) => entries.set(key, { info, stale: entries.get(key)?.stale ?? false, loading: false }))
       .catch(() =>
-        // The RPC itself reports no error to callers; a thrown error here means no client or session. Show zero.
+        // A failed fetch must not read as "not going". Keep the old value if there is one, otherwise mark it failed.
         entries.set(key, {
-          info: current?.info ?? { rsvp_count: 0, user_rsvp_status: null },
-          stale: entries.get(key)?.stale ?? false,
+          info: current?.info,
+          stale: false,
           loading: false,
+          failed: current?.info === undefined,
         }),
       )
       .finally(() => {
@@ -124,5 +127,13 @@ export function useProgramRsvp(programId: string | undefined, { enabled = true, 
     return afterPaint(() => request(key, programId), true);
   }, [key, programId, enabled, authLoading, immediate, seen, needs, idle]);
 
-  return { info: entry?.info, loading: entry?.info === undefined, ref };
+  const retry = useCallback(() => {
+    if (!key) return;
+    const e = entries.get(key);
+    entries.set(key, { ...e, stale: true, loading: false, failed: false });
+    emit();
+  }, [key]);
+
+  const failed = Boolean(entry?.failed) && entry?.info === undefined;
+  return { info: entry?.info, loading: entry?.info === undefined && !failed, failed, retry, ref };
 }

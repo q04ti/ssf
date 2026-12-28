@@ -12,7 +12,7 @@ import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { seedUnitCache } from '../hooks/useUnit';
 import { api } from '../lib/api';
-import { observeUnitCardPrefetch, unitIntentProps } from '../lib/prefetch';
+import { observeUnitCardPrefetch, resetIntentBudget, unitIntentProps } from '../lib/prefetch';
 import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
 import { afterPaint } from '../lib/idle';
@@ -56,6 +56,11 @@ export function HomePage() {
   const [welcomeOpen, setWelcomeOpen] = useState(false);
 
   // First-time visitors get a welcome dialog, opened after first paint so it never delays the page.
+  // Hover warming gets a fresh budget each time the directory is shown.
+  useEffect(() => {
+    resetIntentBudget();
+  }, []);
+
   useEffect(() => {
     if (!shouldShowWelcome()) return;
     let timer = 0;

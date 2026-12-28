@@ -29,10 +29,10 @@ let warmed = false;
  * Warm the unit page chunks (the home tab first, then its siblings) and, when a slug is known,
  * the unit data. Cheap to call repeatedly from pointer or focus handlers.
  */
-export function prefetchUnitRoutes(slug?: string) {
+export function prefetchUnitRoutes(slug?: string, content = true) {
   if (slug) {
     prefetchUnit(slug);
-    void prefetchUnitContent(slug);
+    if (content) void prefetchUnitContent(slug);
   }
   if (warmed) return;
   warmed = true;
@@ -47,36 +47,59 @@ export function prefetchUnitRoutes(slug?: string) {
  * leaderboard, through the same keys and fetchers the page uses (see unitQueries). Works for units that were
  * only seeded from the directory. Never loads per-program RSVPs, rewards or private balances.
  */
-export function prefetchUnitContent(slug: string): Promise<void> {
+export function prefetchUnitContent(slug: string): Promise<boolean> {
   const cached = getCachedUnit(slug);
-  if (cached) return preloadUnitHome(cached);
+  if (cached) return preloadUnitHome(cached).then(() => true, () => false);
   return loadUnitShared(slug)
-    .then((unit) => (unit ? preloadUnitHome(unit) : undefined))
-    .catch(() => undefined);
+    .then((unit) => (unit ? preloadUnitHome(unit).then(() => true) : false))
+    .catch(() => false);
 }
 
 const INTENT_DWELL_MS = 120;
 const MAX_INTENT_PREFETCH = 8;
 let intentStarted = 0;
 const intentDone = new Set<string>();
+// Dwell timers live at module level so a re-render that rebuilds the props cannot orphan one.
+const intentTimers = new Map<string, number>();
+
+function cancelIntent(slug: string) {
+  const t = intentTimers.get(slug);
+  if (t !== undefined) window.clearTimeout(t);
+  intentTimers.delete(slug);
+}
+
+/** Start counting the intent budget afresh, for example on entering the unit directory. */
+export function resetIntentBudget() {
+  intentStarted = 0;
+}
 
 /**
  * Props that warm a unit on pointer or keyboard intent. Hover waits 120ms so a sweep over cards starts nothing,
- * each unit is warmed once, at most 8 units per page load, and never on data saver or slow connections.
+ * each unit is warmed once, at most 8 units per visit to the directory (the budget resets there), and never on data saver or slow connections.
  * There is no touchstart or pointerdown trigger: those fire when a scroll begins (touch devices use viewport prefetch).
  */
 export function unitIntentProps(slug: string) {
-  let timer = 0;
-  const cancel = () => window.clearTimeout(timer);
+  const cancel = () => cancelIntent(slug);
   const start = () => {
     cancel();
     if (intentDone.has(slug) || intentStarted >= MAX_INTENT_PREFETCH || slowConnection()) return;
-    timer = window.setTimeout(() => {
-      if (intentDone.has(slug) || intentStarted >= MAX_INTENT_PREFETCH) return;
-      intentDone.add(slug);
-      intentStarted += 1;
-      prefetchUnitRoutes(slug);
-    }, INTENT_DWELL_MS);
+    intentTimers.set(
+      slug,
+      window.setTimeout(() => {
+        intentTimers.delete(slug);
+        if (intentDone.has(slug) || intentStarted >= MAX_INTENT_PREFETCH) return;
+        intentDone.add(slug);
+        intentStarted += 1;
+        void prefetchUnitContent(slug).then((ok) => {
+          // A failed warm gives its budget back and may be retried on the next hover.
+          if (!ok) {
+            intentDone.delete(slug);
+            intentStarted = Math.max(0, intentStarted - 1);
+          }
+        });
+        prefetchUnitRoutes(slug, false);
+      }, INTENT_DWELL_MS),
+    );
   };
   return {
     onPointerEnter: (e: { pointerType?: string }) => {

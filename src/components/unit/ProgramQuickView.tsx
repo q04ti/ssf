@@ -38,7 +38,9 @@ export function ProgramQuickView({ program, unit, onChanged, className = '' }: P
   const busyRef = useRef(false);
 
   // RSVP numbers are loaded per program (not with the list), and only once the sheet is open or the card already has them.
-  const { info, loading: rsvpLoading } = useProgramRsvp(program.id, { enabled: open, immediate: true });
+  const { info, loading: infoLoading, failed: rsvpFailed, retry: retryRsvp } = useProgramRsvp(program.id, { enabled: open, immediate: true });
+  // Signed-out visitors only get redirected to login, so they never wait on the RSVP lookup.
+  const rsvpLoading = infoLoading && !!user;
   const rsvpStatus = info?.user_rsvp_status ?? null;
   const going = override && override.from === rsvpStatus ? override.going : rsvpStatus === 'going';
   const isApprovedMember = getMembershipForUnit(unit.id)?.status === 'approved';
@@ -131,12 +133,12 @@ export function ProgramQuickView({ program, unit, onChanged, className = '' }: P
           {canRsvp ? (
             <button
               type="button"
-              onClick={() => void handleRsvp()}
+              onClick={() => (user && rsvpFailed ? retryRsvp() : void handleRsvp())}
               disabled={busy || rsvpLoading}
               className={`${going ? ui.btnSecondary : ui.btnPrimary} w-full`}
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              {busy ? 'Updating...' : rsvpLoading ? 'Checking your RSVP...' : going ? "I'm Coming (Tap to cancel)" : "I'm Coming"}
+              {busy ? 'Updating...' : user && rsvpFailed ? "Couldn't check your RSVP. Tap to retry" : rsvpLoading ? 'Checking your RSVP...' : going ? "I'm Coming (Tap to cancel)" : "I'm Coming"}
             </button>
           ) : (
             <p className="text-xs text-ssf-muted">Only approved members of {unit.name} can RSVP for this program.</p>

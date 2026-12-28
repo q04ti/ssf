@@ -550,12 +550,17 @@ export const api = {
     return (data || []) as Program[];
   },
 
-  async getProgramRsvpInfo(programId: string): Promise<{ rsvp_count: number; user_rsvp_status: 'going' | null }> {
+  /** With `strict`, a failed RPC throws instead of reading as zero attendees (used where a toggle depends on the result). */
+  async getProgramRsvpInfo(
+    programId: string,
+    strict = false,
+  ): Promise<{ rsvp_count: number; user_rsvp_status: 'going' | null }> {
     const client = requireClient();
     const uid = await getCurrentUid();
-    const { data: attendees } = await client.rpc('get_program_attendees_public', {
+    const { data: attendees, error } = await client.rpc('get_program_attendees_public', {
       target_program_id: programId,
     });
+    if (strict && error) throw new Error(error.message);
     const list = (attendees || []) as ProgramAttendeePublic[];
     const mine = uid ? list.find((a) => a.user_id === uid) : null;
     return { rsvp_count: list.length, user_rsvp_status: mine ? 'going' : null };
