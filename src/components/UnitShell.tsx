@@ -194,6 +194,7 @@ export function UnitShell({ unit, children, dockAction, dockStatus: dockActionSt
     if (onCircularsPage) markCircularsSeen(unit.id);
   }, [onCircularsPage, unit.id, location.pathname]);
 
+  // Board must stay last: UnitDock moves the last tab into More below 360px.
   // Phone dock: five primary tabs, Members and extras live in its More sheet.
   const tabItems: TabItem[] = [
     { ...navItems[0], icon: Home },

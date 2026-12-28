@@ -255,6 +255,8 @@ export function UnitDock({
             {dockItems.map((item, index) => {
               const Icon = item.icon;
               // Under 360px with Join shown, the last tab moves to More (unless active) to keep 44px targets.
+              // Accepted: when Board itself is active at 320px, the five inactive cells are about 41.6px each.
+              // Relies on Board staying last in UnitShell's tabItems.
               const squeeze =
                 showJoin && index === dockItems.length - 1
                   ? ' max-[359px]:[&:not(:has([aria-current=page]))]:hidden'

@@ -638,8 +638,11 @@ html[data-ptr] {
   }
 }
 
+/* Unlayered, so it beats Tailwind's layered transition-transform on the header: keep the slide in the list. */
 .ssf-nav-scrolled {
-  transition: background-color 200ms ease-out;
+  transition:
+    transform 300ms ease-out,
+    background-color 200ms ease-out;
 }
 
 /* Only on unit pages with a custom accent (UnitShell sets the attribute); everything else keeps bg-white/90. */
