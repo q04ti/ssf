@@ -214,8 +214,8 @@ export function UnitProgramDetailPage() {
         </StickyActionBar>
       )}
 
-      <div className="grid gap-10 lg:grid-cols-12">
-        <div className="space-y-8 lg:col-span-8">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="min-w-0 space-y-8 lg:col-span-8">
           <article className={`${ui.panel} overflow-hidden !p-0`}>
             {program.image_url && (
               <FadeImage
@@ -310,7 +310,7 @@ export function UnitProgramDetailPage() {
           </article>
         </div>
 
-        <aside className="space-y-6 lg:col-span-4">
+        <aside className="min-w-0 space-y-6 lg:col-span-4">
           <section className={ui.panel}>
             <div className="flex items-center gap-2.5">
               <IconTile icon={QrCode} />

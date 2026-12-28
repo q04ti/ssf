@@ -129,8 +129,8 @@ export function HomePage() {
           {loadError ? (
             <ErrorNotice message={loadError} onRetry={() => void loadHome()} />
           ) : (
-            <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="relative lg:col-span-7">
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="min-w-0 relative lg:col-span-7">
                 <Suspense fallback={null}>
                   <GraphPaperField units={units} />
                 </Suspense>
@@ -228,7 +228,7 @@ export function HomePage() {
               </div>
 
               {/* Right column: Generic Platform How-It-Works Card */}
-              <div className="relative space-y-6 lg:col-span-5">
+              <div className="min-w-0 relative space-y-6 lg:col-span-5">
                 <MapSlot>
                   {loading ? null : units.length > 0 ? (
                     <Suspense fallback={<MapSlot />}>

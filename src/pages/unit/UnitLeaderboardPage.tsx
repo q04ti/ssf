@@ -184,7 +184,7 @@ export function UnitLeaderboardPage() {
         </div>
       ) : (
         <>
-        <ol ref={podiumRef} className="grid gap-4 sm:grid-cols-3" aria-hidden="true">
+        <ol ref={podiumRef} className="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-hidden="true">
           {entries.slice(0, 3).map((entry, i) => {
             const tones = [
               'border-ssf-green bg-ssf-green-tint sm:order-2',

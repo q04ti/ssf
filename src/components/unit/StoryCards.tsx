@@ -54,12 +54,12 @@ export function StoryCards({ label, slides }: { label: string; slides: StorySlid
     'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ssf-border bg-white text-ssf-ink transition hover:bg-ssf-subtle disabled:opacity-40 disabled:hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ssf-green';
 
   return (
-    <div role="region" aria-roledescription="carousel" aria-label={label} id={headingId}>
+    <div className="w-full min-w-0 max-w-full" role="region" aria-roledescription="carousel" aria-label={label} id={headingId}>
       <div
         ref={trackRef}
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className="scrollbar-none flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ssf-green"
+        className="scrollbar-none flex w-full min-w-0 max-w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ssf-green"
       >
         {slides.map((s, i) => (
           <div
@@ -67,7 +67,7 @@ export function StoryCards({ label, slides }: { label: string; slides: StorySlid
             role="group"
             aria-roledescription="slide"
             aria-label={`${s.label}, ${i + 1} of ${count}`}
-            className="w-full shrink-0 snap-center snap-always"
+            className="w-full min-w-0 shrink-0 basis-full snap-center snap-always"
           >
             {s.content}
           </div>

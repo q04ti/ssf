@@ -99,8 +99,8 @@ export function UnitCalendarPage() {
 
   return (
     <UnitShell unit={unit}>
-      <div className="grid gap-8 lg:grid-cols-12">
-        <div className="relative overflow-hidden rounded-2xl bg-ssf-subtle p-5  sm:p-6 lg:col-span-7">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="relative min-w-0 overflow-hidden rounded-2xl bg-ssf-subtle p-5  sm:p-6 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold text-ssf-ink">{monthLabel}</h2>
             <div className="flex items-center gap-2">
@@ -173,7 +173,7 @@ export function UnitCalendarPage() {
           </div>
         </div>
 
-        <div className={`lg:col-span-5 ${ui.panel} self-start`}>
+        <div className={`min-w-0 lg:col-span-5 ${ui.panel} self-start`}>
           <div className={`flex items-center gap-2.5 ${ui.sectionHeader}`}>
             <IconTile icon={CalendarIcon} />
             <h3 className="whitespace-nowrap text-lg font-bold text-ssf-ink">

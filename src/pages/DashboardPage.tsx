@@ -237,7 +237,7 @@ export function DashboardPage() {
           <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Trophy} />My Unit and Points</h2>
           <div className="mt-5 grid gap-8 lg:grid-cols-12">
             {/* Unit Card */}
-            <div className="relative rounded-2xl bg-ssf-green p-6 text-white transition-transform duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 sm:p-7 lg:col-span-5">
+            <div className="relative min-w-0 rounded-2xl bg-ssf-green p-6 text-white transition-transform duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 sm:p-7 lg:col-span-5">
               <div>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 break-words">
@@ -307,7 +307,7 @@ export function DashboardPage() {
             </div>
 
             {/* Unit Updates, Upcoming Programs & Circulars */}
-            <div className="space-y-8 lg:col-span-7">
+            <div className="min-w-0 space-y-8 lg:col-span-7">
               {sectionError && <ErrorNotice message={sectionError} onRetry={() => void loadDashboard()} />}
               <div className={ui.panel}>
                 <div className={`flex items-center justify-between ${ui.sectionHeader}`}>
@@ -359,7 +359,7 @@ export function DashboardPage() {
               </div>
 
               {(unitUpdates.length > 0 || unitCirculars.length > 0) && (
-                <div className="grid gap-6 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                   <div className={ui.panel}>
                     <h3 className={`flex items-center gap-2.5 text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}>
                       <IconTile icon={Megaphone} />
@@ -446,7 +446,7 @@ export function DashboardPage() {
       ) : null}
 
       {/* Open Two-Column Split for RSVPs & Attendance */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className={`relative overflow-hidden ${ui.panel}`}>
           <h2 className="relative flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={CalendarCheck} />My Upcoming RSVPs</h2>
           {data.rsvps.length === 0 ? (

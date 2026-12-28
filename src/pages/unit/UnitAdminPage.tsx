@@ -963,8 +963,8 @@ export function UnitAdminPage() {
 
         {/* PROGRAMS & ATTENDANCE TAB */}
         {adminReady && tab === 'programs' && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="space-y-8 lg:col-span-5">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="min-w-0 space-y-8 lg:col-span-5">
               <div>
               <FormPill id="program-form" label="Create Program" open={programFormOpen} onToggle={() => (programFormOpen ? closeProgramForm() : setFormOpen('program', true))} />
               {programFormOpen && (
@@ -1180,7 +1180,7 @@ export function UnitAdminPage() {
             </div>
 
             {/* Attendance & Check-In Panel */}
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               {!activeProgram ? (
                 <EmptyState
                   title="Select a program to take attendance"
@@ -1312,8 +1312,8 @@ export function UnitAdminPage() {
 
         {/* CIRCULARS TAB */}
         {adminReady && tab === 'circulars' && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-5">
             <FormPill id="circular-form" label="Create Circular" open={openForms.circular} onToggle={() => setFormOpen('circular', !openForms.circular)} />
             {openForms.circular && (
             <form id="circular-form" onSubmit={handleCreateCircular} className={`${ui.panel} mt-3 space-y-4`}>
@@ -1371,7 +1371,7 @@ export function UnitAdminPage() {
             )}
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               {circulars.length === 0 ? (
                 <EmptyState
                   title="No circulars published yet"
@@ -1568,8 +1568,8 @@ export function UnitAdminPage() {
 
         {/* POINTS & LOG TAB */}
         {adminReady && tab === 'points' && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-5">
             <FormPill id="points-form" label="Award Points" open={openForms.points} onToggle={() => setFormOpen('points', !openForms.points)} />
             {openForms.points && (
             <form id="points-form" onSubmit={handleAwardPoints} className={`${ui.panel} mt-3 space-y-4`}>
@@ -1688,7 +1688,7 @@ export function UnitAdminPage() {
             )}
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={ClipboardList} />Points Audit Log</h3>
               <p className="text-xs text-ssf-muted">Every point award records the member, reason, and awarding admin.</p>
               {pointsLog.length === 0 ? (
@@ -1728,8 +1728,8 @@ export function UnitAdminPage() {
           <ErrorNotice message={`Could not load rewards: ${rewardsError}`} onRetry={() => void loadAdminData()} />
         )}
         {adminReady && tab === 'rewards' && !rewardsError && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-5">
             <FormPill id="reward-form" label="Add Reward" open={rewardFormOpen} onToggle={() => (rewardFormOpen ? resetRewardForm() : setFormOpen('reward', true))} />
             {rewardFormOpen && (
             <form id="reward-form" onSubmit={handleSaveReward} className={`${ui.panel} mt-3 space-y-4`}>
@@ -1794,7 +1794,7 @@ export function UnitAdminPage() {
             )}
             </div>
 
-            <div className="space-y-8 lg:col-span-7">
+            <div className="min-w-0 space-y-8 lg:col-span-7">
               <section>
                 <h3 className={`flex items-center gap-2.5 text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}><IconTile icon={Package} />Reward Items ({rewardItems.length})</h3>
                 {rewardItems.length === 0 ? (

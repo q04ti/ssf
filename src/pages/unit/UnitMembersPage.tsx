@@ -83,7 +83,7 @@ export function UnitMembersPage() {
           />
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {members.map((m) => (
             <div key={m.user_id} className={`flex flex-col justify-between gap-2 sm:flex-row sm:items-center rounded-2xl border border-ssf-border bg-white p-4`}>
               <div className="flex min-w-0 items-center gap-3">

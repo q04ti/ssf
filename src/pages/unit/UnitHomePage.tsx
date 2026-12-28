@@ -459,9 +459,9 @@ export function UnitHomePage() {
 
   return (
     <UnitShell unit={unit}>
-      <div className="grid gap-10 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         {/* Main column */}
-        <div className="space-y-10 lg:col-span-8">
+        <div className="min-w-0 space-y-10 lg:col-span-8">
           {ready && pinnedItem && renderFeedItem(pinnedItem, true)}
           {memberOfMonth && (
             <Reveal className="rounded-2xl border border-ssf-border bg-white p-5 sm:p-6">
@@ -753,7 +753,7 @@ export function UnitHomePage() {
         </div>
 
         {/* Sidebar */}
-        <aside className="space-y-8 lg:col-span-4">
+        <aside className="min-w-0 space-y-8 lg:col-span-4">
           <UnitIdCard
             unit={unit}
             nextProgramDate={nextProgramDate}
