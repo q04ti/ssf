@@ -14,7 +14,7 @@ function dotFraction(id: string, salt: number): number {
 }
 
 /**
- * Local graph-paper overlay. The grid bends around the pointer and glows green.
+ * Local pointer overlay. The page grid bends around the pointer and glows green.
  * Listens on its parent (passive, never blocks scrolling). Static grid when motion is reduced
  * or the device is low-end, and no rAF loop runs while off-screen or idle.
  */
@@ -60,24 +60,33 @@ export function GraphPaperField({ units }: { units: UnitSummary[] }) {
       return [x + (dx / d) * f, y + (dy / d) * f];
     };
 
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = `rgba(23,86,42,${0.1 + 0.12 * strength})`;
-    ctx.beginPath();
-    for (let x = 0; x <= w + STEP; x += STEP) {
-      for (let y = 0; y <= h + 16; y += 16) {
-        const [wx, wy] = warp(x, y);
-        if (y === 0) ctx.moveTo(wx, wy);
-        else ctx.lineTo(wx, wy);
+    // The page already paints a fixed grid. Drawing a second one here made overlapping grids,
+    // so lines only appear as a local bend inside the pointer's radius and nothing is drawn at rest.
+    if (strength > 0.01) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, py, RADIUS * 1.2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(23,86,42,${0.16 * strength})`;
+      ctx.beginPath();
+      for (let x = 0; x <= w + STEP; x += STEP) {
+        for (let y = 0; y <= h + 16; y += 16) {
+          const [wx, wy] = warp(x, y);
+          if (y === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
       }
-    }
-    for (let y = 0; y <= h + STEP; y += STEP) {
-      for (let x = 0; x <= w + 16; x += 16) {
-        const [wx, wy] = warp(x, y);
-        if (x === 0) ctx.moveTo(wx, wy);
-        else ctx.lineTo(wx, wy);
+      for (let y = 0; y <= h + STEP; y += STEP) {
+        for (let x = 0; x <= w + 16; x += 16) {
+          const [wx, wy] = warp(x, y);
+          if (x === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
       }
+      ctx.stroke();
+      ctx.restore();
     }
-    ctx.stroke();
 
     const list = unitsRef.current.slice(0, 16);
     list.forEach((u, i) => {

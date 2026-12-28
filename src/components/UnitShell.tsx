@@ -18,16 +18,18 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useConfirm } from './ConfirmDialog';
-import { BottomTabBar } from './BottomTabBar';
-import type { TabItem } from './BottomTabBar';
-import { StickyActionBar } from './StickyActionBar';
+import { UnitDock } from './UnitDock';
+import type { TabItem } from './UnitDock';
+import { peekSwr } from '../hooks/useSwr';
+import { hasRecent } from '../lib/recent';
+import { unitKeys } from '../lib/unitQueries';
 import { useSwipeTabs } from '../hooks/useSwipeTabs';
 import { api } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
 import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
 import { ui } from '../lib/ui';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
-import type { UnitSummary } from '../types';
+import type { Circular, UnitSummary } from '../types';
 import { HeroSurface } from './Assets';
 import { CountUp } from './CountUp';
 import { MoodBackground } from './unit/MoodBackground';
@@ -180,11 +182,14 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     { to: `/u/${unit.slug}/members`, label: 'Members', icon: Users, end: false },
   ];
 
-  // Phone tab bar: five primary tabs, Members and extras live in its More sheet.
+  // Reads the SWR store only (no request). Re-evaluated whenever the shell re-renders, e.g. on navigation.
+  const hasNewCircular = hasRecent(peekSwr<Circular[]>(unitKeys.circulars(unit.id)));
+
+  // Phone dock: five primary tabs, Members and extras live in its More sheet.
   const tabItems: TabItem[] = [
     { ...navItems[0], icon: Home },
     { ...navItems[1], icon: LayoutGrid },
-    { ...navItems[2], icon: FileText },
+    { ...navItems[2], icon: FileText, hasNew: hasNewCircular },
     { ...navItems[3], icon: CalendarDays },
     { ...navItems[4], label: 'Board', icon: BarChart3 },
   ];
@@ -199,6 +204,19 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   const showJoinBar = !isProgramDetail && sectionPath !== 'admin' && ((!membership && !inAnotherUnit) || Boolean(joinMsg));
 
   const accentStyle = getUnitAccentStyle(unit.theme_colour);
+  const accentTint = accentStyle ? String((accentStyle as Record<string, string>)['--color-unit-accent-tint']) : null;
+  const showDockJoin = !membership && !inAnotherUnit && sectionPath !== 'admin' && !isProgramDetail;
+  const dockStatus = !isProgramDetail && sectionPath !== 'admin' ? joinMsg : null;
+
+  // The top navbar lives outside .unit-themed, so share the accent tint with it (and the dock) through <html>.
+  useEffect(() => {
+    if (!accentTint) return;
+    const root = document.documentElement;
+    root.style.setProperty('--unit-surface', accentTint);
+    return () => {
+      root.style.removeProperty('--unit-surface');
+    };
+  }, [accentTint]);
 
   // Soft edge fades so the tab strip reads as scrollable: right while more remains, left once scrolled.
   const fadeMask = `linear-gradient(to right, ${atStart ? 'black' : 'transparent'}, black ${atStart ? '0px' : '40px'}, black calc(100% - ${atEnd ? '0px' : '56px'}), ${atEnd ? 'black' : 'transparent'})`;
@@ -380,30 +398,16 @@ export function UnitShell({ unit, children }: UnitShellProps) {
           <PullToRefresh enabled />
         </Suspense>
       )}
-      {showJoinBar && (
-        <StickyActionBar label="Join this unit">
-          {joinMsg ? (
-            <div className="flex items-center gap-3">
-              <p className="min-w-0 flex-1 text-xs font-medium text-ssf-ink">
-                {joinMsg}
-              </p>
-              <button type="button" onClick={() => setJoinMsg(null)} className={`${ui.btnSecondary} shrink-0`}>
-                OK
-              </button>
-            </div>
-          ) : (
-            <button type="button" onClick={handleJoin} disabled={joining} className={`${ui.btnPrimary} w-full`}>
-              <UserPlus className="h-4 w-4" aria-hidden="true" />
-              {joining ? 'Sending...' : 'Join Unit'}
-            </button>
-          )}
-        </StickyActionBar>
-      )}
-      <BottomTabBar
+      <UnitDock
         label={`${unit.name} sections`}
         items={tabItems}
         membersPath={navItems[5].to}
         adminPath={admin ? `/u/${unit.slug}/admin` : null}
+        showJoin={showDockJoin}
+        joining={joining}
+        onJoin={handleJoin}
+        status={dockStatus}
+        onDismissStatus={() => setJoinMsg(null)}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import { TimelineRow } from '../../components/TimelineRow';
+import { isRecent } from '../../lib/recent';
 import { FileText, Paperclip, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -23,15 +24,6 @@ function localMonth(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(0, 7);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
-
-const NEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-
-function isRecent(iso: string): boolean {
-  const t = new Date(iso).getTime();
-  if (Number.isNaN(t)) return false;
-  const age = Date.now() - t;
-  return age >= 0 && age <= NEW_WINDOW_MS;
 }
 
 /** "PDF" / "Image" from the attachment URL extension, or null when it cannot be told. */
