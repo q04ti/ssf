@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BottomSheet } from '../BottomSheet';
 import { DayPill } from '../DayPill';
 import { useAuth } from '../../context/AuthContext';
+import { invalidateProgramRsvp, useProgramRsvp } from '../../hooks/useProgramRsvp';
 import { clearSwr } from '../../hooks/useSwr';
 import { api } from '../../lib/api';
 import { formatDate, formatTime } from '../../lib/format';
@@ -33,14 +34,17 @@ export function ProgramQuickView({ program, unit, onChanged, className = '' }: P
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState('');
   // Shows the new state at once, until the reloaded program reports a different status.
-  const [override, setOverride] = useState<{ from: Program['user_rsvp_status']; going: boolean } | null>(null);
+  const [override, setOverride] = useState<{ from: 'going' | null; going: boolean } | null>(null);
   const busyRef = useRef(false);
 
-  const going = override && override.from === program.user_rsvp_status ? override.going : program.user_rsvp_status === 'going';
+  // RSVP numbers are loaded per program (not with the list), and only once the sheet is open or the card already has them.
+  const { info } = useProgramRsvp(program.id, { enabled: open });
+  const rsvpStatus = info?.user_rsvp_status ?? null;
+  const going = override && override.from === rsvpStatus ? override.going : rsvpStatus === 'going';
   const isApprovedMember = getMembershipForUnit(unit.id)?.status === 'approved';
   const canRsvp = !user || isApprovedMember;
-  const rsvps = program.rsvp_count ?? 0;
-  const seatsLeft = program.max_seats !== null ? Math.max(0, program.max_seats - rsvps) : null;
+  const rsvps = info?.rsvp_count ?? 0;
+  const seatsLeft = program.max_seats !== null && info ? Math.max(0, program.max_seats - rsvps) : null;
   const reserved = getPriorityReservedSeats(program.max_seats);
   const detailPath = `/u/${unit.slug}/programs/${program.id}`;
 
@@ -57,8 +61,9 @@ export function ProgramQuickView({ program, unit, onChanged, className = '' }: P
     try {
       await api.toggleRsvp(program.id);
       clearSwr();
+      invalidateProgramRsvp(program.id);
       haptic(10);
-      setOverride({ from: program.user_rsvp_status, going: !wasGoing });
+      setOverride({ from: rsvpStatus, going: !wasGoing });
       setNote(wasGoing ? 'Your RSVP is cancelled.' : "You're marked as coming.");
       onChanged?.();
     } catch (err) {

@@ -4,10 +4,59 @@ import { useEffect, useState } from 'react';
 // instantly while a quiet background request refreshes it. Same API calls as before.
 const store = new Map<string, unknown>();
 
+// Requests started ahead of a mount (hover or viewport prefetch). A mounting useSwr with the same key
+// awaits the same promise, and skips its own request while the preloaded result is still fresh.
+const pending = new Map<string, Promise<unknown>>();
+const preloadedAt = new Map<string, number>();
+const PRELOAD_FRESH_MS = 30_000;
+
+const clearListeners = new Set<(prefix?: string) => void>();
+
+/** Run `fn` whenever clearSwr is called (other caches that must reset with the lists). */
+export function onClearSwr(fn: (prefix?: string) => void) {
+  clearListeners.add(fn);
+}
+
 /** Forget cached lists (all, or those whose key starts with `prefix`). */
 export function clearSwr(prefix?: string) {
-  if (!prefix) store.clear();
-  else for (const k of store.keys()) if (k.startsWith(prefix)) store.delete(k);
+  if (!prefix) {
+    store.clear();
+    pending.clear();
+    preloadedAt.clear();
+  } else {
+    for (const k of [...store.keys()]) if (k.startsWith(prefix)) store.delete(k);
+    for (const k of [...pending.keys()]) if (k.startsWith(prefix)) pending.delete(k);
+    for (const k of [...preloadedAt.keys()]) if (k.startsWith(prefix)) preloadedAt.delete(k);
+  }
+  for (const fn of clearListeners) fn(prefix);
+}
+
+/** Put a value in the store without a request (for example, data restored from sessionStorage). Never overwrites. */
+export function seedSwr(key: string, data: unknown) {
+  if (!store.has(key)) store.set(key, data);
+}
+
+/** Start `fetcher()` for `key` now. Shares an in-flight request and skips when a fresh result exists. */
+export function preloadSwr<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+  const running = pending.get(key);
+  if (running) return running as Promise<T>;
+  const at = preloadedAt.get(key);
+  if (at !== undefined && Date.now() - at < PRELOAD_FRESH_MS && store.has(key)) {
+    return Promise.resolve(store.get(key) as T);
+  }
+  const p = fetcher()
+    .then((data) => {
+      if (pending.get(key) === p) {
+        store.set(key, data);
+        preloadedAt.set(key, Date.now());
+      }
+      return data;
+    })
+    .finally(() => {
+      if (pending.get(key) === p) pending.delete(key);
+    });
+  pending.set(key, p);
+  return p;
 }
 
 interface SwrState<T> {
@@ -31,7 +80,14 @@ export function useSwr<T>(
   useEffect(() => {
     if (!key) return;
     let cancelled = false;
-    fetcher()
+    // First load after a preload: reuse its in-flight request or fresh result instead of asking again.
+    const preloaded = attempt === 0 ? preloadedAt.get(key) : undefined;
+    const reuse = attempt === 0 && preloaded !== undefined && Date.now() - preloaded < PRELOAD_FRESH_MS && store.has(key);
+    if (attempt === 0) preloadedAt.delete(key);
+    const request: Promise<T> = reuse
+      ? Promise.resolve(store.get(key) as T)
+      : ((attempt === 0 ? pending.get(key) : undefined) as Promise<T> | undefined) ?? fetcher();
+    request
       .then((data) => {
         store.set(key, data);
         if (cancelled) return;

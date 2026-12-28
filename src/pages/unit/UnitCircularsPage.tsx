@@ -7,8 +7,8 @@ import { CircularItemsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '.
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
-import { api } from '../../lib/api';
 import { useSwr } from '../../hooks/useSwr';
+import { unitHomeQueries, unitKeys } from '../../lib/unitQueries';
 import { formatDate } from '../../lib/format';
 import { ui } from '../../lib/ui';
 import { useOnRefresh } from '../../lib/refresh';
@@ -54,8 +54,8 @@ export function UnitCircularsPage() {
   const [monthFilter, setMonthFilter] = useState('all');
 
   const { data: circularData, error: dataError } = useSwr(
-    unit ? `circulars:${unit.id}` : null,
-    () => api.getCircularsForUnit((unit as { id: string }).id),
+    unit ? unitKeys.circulars(unit.id) : null,
+    () => unitHomeQueries(unit as { id: string; slug: string }).circulars.fetch(),
     'Failed to load circulars',
     attempt,
   );

@@ -12,7 +12,7 @@ import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { seedUnitCache } from '../hooks/useUnit';
 import { api } from '../lib/api';
-import { unitIntentProps } from '../lib/prefetch';
+import { observeUnitCardPrefetch, unitIntentProps } from '../lib/prefetch';
 import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
 import { KERALA_DISTRICTS, type UnitSummary } from '../types';
@@ -393,6 +393,7 @@ export function HomePage() {
                   to={`/u/${unit.slug}`}
                   onClick={(e) => handleUnitLinkClick(e, `/u/${unit.slug}`, navigate)}
                   {...unitIntentProps(unit.slug)}
+                  ref={(el) => (el ? observeUnitCardPrefetch(el, unit.slug) : undefined)}
                   className={`group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 ${ui.panelHover}`}
                 >
                   <div className="flex min-w-0 items-start gap-4">

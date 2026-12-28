@@ -11,8 +11,8 @@ import { ProgramCardsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '..
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
-import { api } from '../../lib/api';
-import { useAuth } from '../../context/AuthContext';
+import { ProgramRsvp, RsvpCountSkeleton } from '../../components/unit/ProgramRsvp';
+import { unitHomeQueries, unitKeys } from '../../lib/unitQueries';
 import { useSwr } from '../../hooks/useSwr';
 import { formatDate, formatTime } from '../../lib/format';
 import { getPriorityReservedSeats, isPastProgram } from '../../lib/levels';
@@ -27,10 +27,9 @@ export function UnitProgramsPage() {
   useOnRefresh(() => setAttempt((n) => n + 1));
   const [filter, setFilter] = useState<'upcoming' | 'past' | 'all'>('upcoming');
 
-  const { user } = useAuth();
   const { data: programData, error: dataError } = useSwr(
-    unit ? `programs:${user?.id ?? 'anon'}:${unit.id}` : null,
-    () => api.getProgramsForUnit((unit as { id: string }).id),
+    unit ? unitKeys.programs(unit.id) : null,
+    () => unitHomeQueries(unit as { id: string; slug: string }).programs.fetch(),
     'Failed to load programs',
     attempt,
   );
@@ -103,13 +102,15 @@ export function UnitProgramsPage() {
         </div>
       ) : (
         <div className="grid gap-4">
-          {upcomingVisible.map((p) => {
-            const rsvps = p.rsvp_count ?? 0;
-            const seatsLeft = p.max_seats !== null ? Math.max(0, p.max_seats - rsvps) : null;
+          {upcomingVisible.map((p) => (
+            <ProgramRsvp key={p.id} programId={p.id} gated>
+            {({ info, ref }) => {
+            const rsvps = info?.rsvp_count ?? 0;
+            const seatsLeft = p.max_seats !== null && info ? Math.max(0, p.max_seats - rsvps) : null;
             const priorityReserved = getPriorityReservedSeats(p.max_seats);
             return (
               <div
-                key={p.id}
+                ref={ref}
                 className={`${ui.panel} ${ui.panelHover} group relative flex flex-col justify-between gap-4 overflow-hidden border-l-2 border-ssf-blue hover:border-l-ssf-blue sm:flex-row sm:items-center`}
               >
                 <div className="flex min-w-0 flex-1 items-start gap-3.5">
@@ -155,10 +156,10 @@ export function UnitProgramsPage() {
                 <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold">
                   <span className="inline-flex items-center gap-1.5 tabular-nums text-ssf-muted">
                     <Users className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
-                    {rsvps} RSVP{rsvps === 1 ? '' : 's'}
+                    {info ? `${rsvps} RSVP${rsvps === 1 ? '' : 's'}` : <RsvpCountSkeleton className="min-w-[4.5rem]" />}
                   </span>
                   <span className="rounded-full border border-ssf-green-border px-3 py-1 text-ssf-green">
-                    {p.user_rsvp_status === 'going' ? 'Going' : 'View and RSVP'}
+                    {info?.user_rsvp_status === 'going' ? 'Going' : 'View and RSVP'}
                   </span>
                   <ProgramQuickView
                     program={p}
@@ -168,7 +169,9 @@ export function UnitProgramsPage() {
                 </div>
               </div>
             );
-          })}
+            }}
+            </ProgramRsvp>
+          ))}
           {pastVisible.length > 0 && (
             <div className={`${ui.panel} divide-y divide-ssf-border !py-2`}>
               {pastVisible.map((p) => (

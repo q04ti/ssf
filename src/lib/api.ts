@@ -185,6 +185,36 @@ function mapUnitLimitError(err: { code?: string; message: string }, fallback: st
   return err.message || fallback;
 }
 
+// get_public_units_summary is requested by the directory, the unit page and getUnitBySlug. One in-flight
+// promise plus a short-lived result means at most one request per window. Writes clear it.
+const PUBLIC_UNITS_TTL_MS = 30_000;
+let publicUnitsCache: { at: number; data: UnitSummary[] } | null = null;
+let publicUnitsInflight: Promise<UnitSummary[]> | null = null;
+let publicUnitsGen = 0;
+
+function fetchPublicUnitsShared(): Promise<UnitSummary[]> {
+  if (publicUnitsCache && Date.now() - publicUnitsCache.at < PUBLIC_UNITS_TTL_MS) {
+    return Promise.resolve(publicUnitsCache.data);
+  }
+  if (publicUnitsInflight) return publicUnitsInflight;
+  const gen = publicUnitsGen;
+  const p = (async () => {
+    const client = requireClient();
+    const { data, error } = await client.rpc('get_public_units_summary');
+    if (error) throw new Error(error.message);
+    const list = (data || []) as UnitSummary[];
+    if (gen === publicUnitsGen) publicUnitsCache = { at: Date.now(), data: list };
+    return list;
+  })().finally(() => {
+    if (gen === publicUnitsGen) publicUnitsInflight = null;
+  });
+  publicUnitsInflight = p;
+  return p;
+}
+
+// Concurrent leaderboard scopes ('month' and 'all') share one get_unit_streaks call.
+const streaksInflight = new Map<string, Promise<Record<string, number>>>();
+
 export const api = {
   isConfigured: isSupabaseConfigured,
 
@@ -338,10 +368,14 @@ export const api = {
   },
 
   async getPublicUnits(): Promise<UnitSummary[]> {
-    const client = requireClient();
-    const { data, error } = await client.rpc('get_public_units_summary');
-    if (error) throw new Error(error.message);
-    return (data || []) as UnitSummary[];
+    return fetchPublicUnitsShared();
+  },
+
+  /** Forget the short-lived get_public_units_summary result so the next call refetches counts. */
+  clearPublicUnitsCache() {
+    publicUnitsGen += 1;
+    publicUnitsCache = null;
+    publicUnitsInflight = null;
   },
 
   /** Total registered users. Returns null if the RPC is missing or fails (migration 014 not applied). */
@@ -355,10 +389,12 @@ export const api = {
 
   async getUnitBySlug(slug: string): Promise<UnitSummary | null> {
     const client = requireClient();
-    const { data: unit, error } = await client.from('units').select('*').eq('slug', slug).maybeSingle();
+    const [{ data: unit, error }, summaries] = await Promise.all([
+      client.from('units').select('*').eq('slug', slug).maybeSingle(),
+      fetchPublicUnitsShared().catch(() => [] as UnitSummary[]),
+    ]);
     if (error || !unit) return null;
-    const { data: summaries } = await client.rpc('get_public_units_summary');
-    const summary = (summaries || []).find((u: UnitSummary) => u.id === unit.id);
+    const summary = summaries.find((u: UnitSummary) => u.id === unit.id);
     return (
       summary || {
         ...unit,
@@ -502,31 +538,34 @@ export const api = {
     if (error) throw new Error(error.message);
   },
 
-  async getProgramsForUnit(unitId: string): Promise<Program[]> {
+  /** Programs only, with no RSVP fields. Use getProgramRsvpInfo per program when counts are needed. */
+  async listProgramsForUnit(unitId: string): Promise<Program[]> {
     const client = requireClient();
-    const uid = await getCurrentUid();
     const { data, error } = await client
       .from('programs')
       .select('*')
       .eq('unit_id', unitId)
       .order('date', { ascending: true });
     if (error) throw new Error(error.message);
-    const programs = (data || []) as Program[];
-    const enriched = await Promise.all(
-      programs.map(async (p) => {
-        const { data: attendees } = await client.rpc('get_program_attendees_public', {
-          target_program_id: p.id,
-        });
-        const list = (attendees || []) as ProgramAttendeePublic[];
-        const mine = uid ? list.find((a) => a.user_id === uid) : null;
-        return {
-          ...p,
-          rsvp_count: list.length,
-          user_rsvp_status: mine ? ('going' as const) : null,
-        };
-      })
+    return (data || []) as Program[];
+  },
+
+  async getProgramRsvpInfo(programId: string): Promise<{ rsvp_count: number; user_rsvp_status: 'going' | null }> {
+    const client = requireClient();
+    const uid = await getCurrentUid();
+    const { data: attendees } = await client.rpc('get_program_attendees_public', {
+      target_program_id: programId,
+    });
+    const list = (attendees || []) as ProgramAttendeePublic[];
+    const mine = uid ? list.find((a) => a.user_id === uid) : null;
+    return { rsvp_count: list.length, user_rsvp_status: mine ? 'going' : null };
+  },
+
+  async getProgramsForUnit(unitId: string): Promise<Program[]> {
+    const programs = await this.listProgramsForUnit(unitId);
+    return Promise.all(
+      programs.map(async (p) => ({ ...p, ...(await this.getProgramRsvpInfo(p.id)) })),
     );
-    return enriched;
   },
 
   async getProgramById(programId: string, expectedUnitId?: string): Promise<Program | null> {
@@ -705,17 +744,24 @@ export const api = {
 
   async getLeaderboard(unitId: string, scope: 'month' | 'all'): Promise<LeaderboardEntry[]> {
     const client = requireClient();
-    const { data, error } = await client.rpc('get_unit_leaderboard', {
-      target_unit_id: unitId,
-      time_scope: scope,
-    });
+    const [{ data, error }, streaks] = await Promise.all([
+      client.rpc('get_unit_leaderboard', { target_unit_id: unitId, time_scope: scope }),
+      this.getUnitStreaks(unitId),
+    ]);
     if (error) throw new Error(error.message);
-    const streaks = await this.getUnitStreaks(unitId);
     return ((data || []) as LeaderboardEntry[]).map((e) => ({ ...e, streak: streaks[e.user_id] ?? 0 }));
   },
 
   /** Current weekly streaks by user id. Returns {} (no streaks shown) until migration 009 is applied. */
-  async getUnitStreaks(unitId: string): Promise<Record<string, number>> {
+  getUnitStreaks(unitId: string): Promise<Record<string, number>> {
+    const existing = streaksInflight.get(unitId);
+    if (existing) return existing;
+    const p = this.fetchUnitStreaks(unitId).finally(() => streaksInflight.delete(unitId));
+    streaksInflight.set(unitId, p);
+    return p;
+  },
+
+  async fetchUnitStreaks(unitId: string): Promise<Record<string, number>> {
     const client = requireClient();
     const { data, error } = await client.rpc('get_unit_streaks', { target_unit_id: unitId });
     if (error || !Array.isArray(data)) return {};

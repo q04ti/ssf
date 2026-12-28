@@ -7,6 +7,7 @@ import { ProgramDetailSkeleton, UnitShellSkeleton } from '../../components/Skele
 import { ErrorNotice } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useAuth } from '../../context/AuthContext';
+import { invalidateProgramRsvp } from '../../hooks/useProgramRsvp';
 import { clearSwr } from '../../hooks/useSwr';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -104,6 +105,7 @@ export function UnitProgramDetailPage() {
     try {
       await api.toggleRsvp(program.id);
       clearSwr();
+      invalidateProgramRsvp(program.id);
       await loadData();
       if (!mounted.current) return;
       haptic(10);

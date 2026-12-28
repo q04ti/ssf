@@ -43,7 +43,7 @@ async function loadUnitContent(unitId: string) {
   const hit = unitContentCache.get(unitId);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit;
   const [programs, circulars] = await Promise.all([
-    api.getProgramsForUnit(unitId).catch(() => [] as Program[]),
+    api.listProgramsForUnit(unitId).catch(() => [] as Program[]),
     api.getCircularsForUnit(unitId).catch(() => [] as Circular[]),
   ]);
   const entry = { at: Date.now(), programs, circulars };

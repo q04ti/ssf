@@ -11,6 +11,7 @@ import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { api, type MyDashboardData } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
+import { ProgramRsvp } from '../components/unit/ProgramRsvp';
 import { useConfirm } from '../components/ConfirmDialog';
 import { CollapsibleRow } from '../components/CollapsibleRow';
 import { formatDate, formatDateShort, formatDateTime } from '../lib/format';
@@ -52,7 +53,7 @@ export function DashboardPage() {
       if (primaryApproved) {
         api.getMyStreak(primaryApproved.id).then(setStreak).catch(() => setStreak(null));
         const [progs, circs, upds] = await Promise.allSettled([
-          api.getProgramsForUnit(primaryApproved.id),
+          api.listProgramsForUnit(primaryApproved.id),
           api.getCircularsForUnit(primaryApproved.id),
           api.getUpdatesForUnit(primaryApproved.id),
         ]);
@@ -359,9 +360,13 @@ export function DashboardPage() {
                             </span>
                           </p>
                         </div>
-                        <span className="shrink-0 rounded-full bg-ssf-green px-3 py-1 text-xs font-bold text-white">
-                          {p.user_rsvp_status === 'going' ? 'Going' : 'RSVP'}
-                        </span>
+                        <ProgramRsvp programId={p.id}>
+                          {({ info }) => (
+                            <span className="min-w-[3.75rem] shrink-0 rounded-full bg-ssf-green px-3 py-1 text-center text-xs font-bold text-white">
+                              {info?.user_rsvp_status === 'going' ? 'Going' : 'RSVP'}
+                            </span>
+                          )}
+                        </ProgramRsvp>
                       </Link>
                     ))}
                   </div>

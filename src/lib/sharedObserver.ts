@@ -34,3 +34,26 @@ export function observeOnce(el: Element, cb: () => void): () => void {
     callbacks.delete(el);
   };
 }
+
+let halfObserver: IntersectionObserver | null = null;
+const halfCallbacks = new WeakMap<Element, (visible: boolean) => void>();
+
+/** Reports when `el` becomes at least half visible (true) or stops being so (false). Returns a cleanup. */
+export function observeHalfVisible(el: Element, cb: (visible: boolean) => void): () => void {
+  if (typeof IntersectionObserver === 'undefined') return () => undefined;
+  if (!halfObserver) {
+    halfObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) halfCallbacks.get(entry.target)?.(entry.isIntersecting);
+      },
+      { threshold: 0.5 },
+    );
+  }
+  const io = halfObserver;
+  halfCallbacks.set(el, cb);
+  io.observe(el);
+  return () => {
+    io.unobserve(el);
+    halfCallbacks.delete(el);
+  };
+}

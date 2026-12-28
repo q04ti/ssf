@@ -1,4 +1,7 @@
-import { prefetchUnit } from '../hooks/useUnit';
+import { getCachedUnit, loadUnitShared, prefetchUnit } from '../hooks/useUnit';
+import { afterPaint } from './idle';
+import { observeHalfVisible } from './sharedObserver';
+import { preloadUnitHome } from './unitQueries';
 
 /** Dynamic imports for every route chunk. App.tsx lazy-loads through these, so a prefetch and a render share one request. */
 export const routeChunks = {
@@ -27,7 +30,10 @@ let warmed = false;
  * the unit data. Cheap to call repeatedly from pointer or focus handlers.
  */
 export function prefetchUnitRoutes(slug?: string) {
-  if (slug) prefetchUnit(slug);
+  if (slug) {
+    prefetchUnit(slug);
+    void prefetchUnitContent(slug);
+  }
   if (warmed) return;
   warmed = true;
   void routeChunks.unitHome().catch(() => {
@@ -36,8 +42,76 @@ export function prefetchUnitRoutes(slug?: string) {
   void routeChunks.unitPrograms().catch(() => undefined);
 }
 
+/**
+ * Warm the data the unit home page shows: the unit row plus programs, circulars, updates and the monthly
+ * leaderboard, through the same keys and fetchers the page uses (see unitQueries). Works for units that were
+ * only seeded from the directory. Never loads per-program RSVPs, rewards or private balances.
+ */
+export function prefetchUnitContent(slug: string): Promise<void> {
+  const cached = getCachedUnit(slug);
+  if (cached) return preloadUnitHome(cached);
+  return loadUnitShared(slug)
+    .then((unit) => (unit ? preloadUnitHome(unit) : undefined))
+    .catch(() => undefined);
+}
+
 /** Props that warm a unit on pointer, touch or keyboard intent. */
 export function unitIntentProps(slug: string) {
   const warm = () => prefetchUnitRoutes(slug);
-  return { onPointerEnter: warm, onTouchStart: warm, onFocus: warm };
+  return { onPointerEnter: warm, onPointerDown: warm, onTouchStart: warm, onFocus: warm };
+}
+
+// Viewport prefetch for touch devices, where there is no hover. At most 2 units load at once and 6 per page load.
+const MAX_VIEWPORT_PREFETCH = 6;
+const MAX_CONCURRENT_UNITS = 2;
+const DWELL_MS = 300;
+const waiting: string[] = [];
+const queued = new Set<string>();
+let startedCount = 0;
+let activeCount = 0;
+
+function slowConnection() {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return Boolean(c?.saveData) || ['slow-2g', '2g', '3g'].includes(c?.effectiveType ?? '');
+}
+
+function isCoarsePointer() {
+  return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+}
+
+function drainViewportQueue() {
+  while (activeCount < MAX_CONCURRENT_UNITS && waiting.length && startedCount < MAX_VIEWPORT_PREFETCH) {
+    const slug = waiting.shift() as string;
+    startedCount += 1;
+    activeCount += 1;
+    afterPaint(() => {
+      void prefetchUnitContent(slug).finally(() => {
+        activeCount -= 1;
+        drainViewportQueue();
+      });
+    }, true);
+  }
+}
+
+/**
+ * On touch devices, queue a content prefetch for a unit card once it has been at least half visible for 300ms.
+ * Skipped on fine pointers (hover covers them) and on data saver or slow connections. Returns a cleanup.
+ */
+export function observeUnitCardPrefetch(el: Element, slug: string): () => void {
+  if (!isCoarsePointer() || slowConnection()) return () => undefined;
+  let timer = 0;
+  const stop = observeHalfVisible(el, (visible) => {
+    window.clearTimeout(timer);
+    if (!visible || queued.has(slug) || startedCount >= MAX_VIEWPORT_PREFETCH) return;
+    timer = window.setTimeout(() => {
+      if (queued.has(slug)) return;
+      queued.add(slug);
+      waiting.push(slug);
+      drainViewportQueue();
+    }, DWELL_MS);
+  });
+  return () => {
+    window.clearTimeout(timer);
+    stop();
+  };
 }

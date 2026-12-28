@@ -8,8 +8,7 @@ import { CalendarSkeleton, ProgramRowsSkeleton, UnitShellSkeleton } from '../../
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
 import { useUnit } from '../../hooks/useUnit';
-import { api } from '../../lib/api';
-import { useAuth } from '../../context/AuthContext';
+import { unitHomeQueries, unitKeys } from '../../lib/unitQueries';
 import { useSwr } from '../../hooks/useSwr';
 import { formatDate, formatTime } from '../../lib/format';
 import { isPastProgram } from '../../lib/levels';
@@ -44,12 +43,9 @@ export function UnitCalendarPage() {
   // Until the user taps a day, the selection follows the first upcoming program (or today). Refreshes never reset a tap.
   const [pickedDate, setSelectedDate] = useState<string | null>(null);
 
-  const { user } = useAuth();
   const { data: programData, error: dataError } = useSwr(
-    unit ? `programs:${user?.id ?? 'anon'}:${unit.id}` : null,
-    async () => {
-      return api.getProgramsForUnit((unit as { id: string }).id);
-    },
+    unit ? unitKeys.programs(unit.id) : null,
+    () => unitHomeQueries(unit as { id: string; slug: string }).programs.fetch(),
     'Failed to load programs',
     attempt,
   );

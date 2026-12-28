@@ -35,6 +35,8 @@ import { PointsTicker } from '../../components/PointsTicker';
 import { usePointsDelta } from '../../hooks/usePointsDelta';
 import { haptic } from '../../lib/motion';
 import { markUnitSection } from '../../lib/perfMarks';
+import { unitHomeQueries, unitKeys } from '../../lib/unitQueries';
+import { GoingCount } from '../../components/unit/ProgramRsvp';
 import { useOnRefresh } from '../../lib/refresh';
 import { ui } from '../../lib/ui';
 import type { Circular, LeaderboardEntry, Program, RewardItem, UnitUpdate } from '../../types';
@@ -78,30 +80,24 @@ export function UnitHomePage() {
   const confirm = useConfirm();
   const [attempt, setAttempt] = useState(0);
   const { user, getMembershipForUnit } = useAuth();
-  // All four lists start together as soon as the unit is known, and the last result paints instantly on revisit.
-  const { data: content, error: contentError } = useSwr(
-    unit ? `home:${user?.id ?? 'anon'}:${unit.id}` : null,
-    async () => {
-      const id = (unit as { id: string }).id;
-      const [programs, circulars, updates, leaderboard] = await Promise.all([
-        api.getProgramsForUnit(id),
-        api.getCircularsForUnit(id),
-        api.getUpdatesForUnit(id),
-        api.getLeaderboard(id, 'month'),
-      ]);
-      return { programs, circulars, updates, leaderboard };
-    },
-    'Failed to load unit content',
-    attempt,
-  );
-  const homeSettled = content !== undefined || Boolean(contentError);
+  // One request per section, using the keys and fetchers shared with prefetchUnitContent. The last result paints
+  // instantly on revisit, and a prefetch that is still running is reused instead of asked for again.
+  const q = unit ? unitHomeQueries(unit) : null;
+  const { data: programData, error: programsError } = useSwr(q?.programs.key ?? null, () => (q as NonNullable<typeof q>).programs.fetch(), 'Failed to load programs', attempt);
+  const { data: circularData, error: circularsError } = useSwr(q?.circulars.key ?? null, () => (q as NonNullable<typeof q>).circulars.fetch(), 'Failed to load circulars', attempt);
+  const { data: updateData, error: updatesError } = useSwr(q?.updates.key ?? null, () => (q as NonNullable<typeof q>).updates.fetch(), 'Failed to load updates', attempt);
+  const { data: leaderboardData, error: leaderboardError } = useSwr(q?.leaderboard.key ?? null, () => (q as NonNullable<typeof q>).leaderboard.fetch(), 'Failed to load leaderboard', attempt);
+  const contentError = programsError ?? circularsError ?? updatesError ?? leaderboardError;
+  const allLoaded =
+    programData !== undefined && circularData !== undefined && updateData !== undefined && leaderboardData !== undefined;
+  const homeSettled = allLoaded || Boolean(contentError);
   useEffect(() => {
     if (homeSettled) markUnitSection('home', 1);
   }, [homeSettled]);
-  const programs = content?.programs ?? EMPTY_PROGRAMS;
-  const circulars = content?.circulars ?? EMPTY_CIRCULARS;
-  const updates = content?.updates ?? EMPTY_UPDATES;
-  const leaderboard = content?.leaderboard ?? EMPTY_LEADERBOARD;
+  const programs = programData ?? EMPTY_PROGRAMS;
+  const circulars = circularData ?? EMPTY_CIRCULARS;
+  const updates = updateData ?? EMPTY_UPDATES;
+  const leaderboard = leaderboardData ?? EMPTY_LEADERBOARD;
   const [rewards, setRewards] = useState<RewardItem[]>([]);
   const [balance, setBalance] = useState(0);
   const [rewardsLoadedFor, setRewardsLoadedFor] = useState<string | null>(null);
@@ -111,7 +107,7 @@ export function UnitHomePage() {
   const [redeemMsg, setRedeemMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
   // Read-only list used for the unit race and rank. A failure simply hides those parts.
-  const { data: allUnits = null } = useSwr('public-units', () => api.getPublicUnits(), 'Failed to load units');
+  const { data: allUnits = null } = useSwr(unitKeys.publicUnits(), () => api.getPublicUnits(), 'Failed to load units');
 
   const membership = unit ? getMembershipForUnit(unit.id) : undefined;
   const isApprovedMember = membership?.status === 'approved';
@@ -446,7 +442,7 @@ export function UnitHomePage() {
     );
   }
 
-  const ready = content !== undefined || contentError !== null;
+  const ready = allLoaded || contentError !== null;
   const rank = (() => {
     if (!allUnits || allUnits.length < 2) return null;
     const sorted = [...allUnits].sort((a, b) => b.activity_score - a.activity_score);
@@ -561,7 +557,7 @@ export function UnitHomePage() {
                     <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums text-ssf-muted">
                         <Users className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
-                        {p.rsvp_count ?? 0} going
+                        <GoingCount programId={p.id} />
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-full border border-ssf-green-border px-3 py-1 text-xs font-semibold text-ssf-green">
                         View
