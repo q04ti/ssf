@@ -97,6 +97,7 @@ function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: b
   const viewRef = useRef<View>(HOME_VIEW);
   const pointers = useRef(new Map<number, { x: number; y: number; downX: number; downY: number; downT: number }>());
   const pinchDist = useRef(0);
+  const pinchMid = useRef<{ x: number; y: number } | null>(null);
   const dragging = useRef(false);
   const velocity = useRef({ x: 0, y: 0, t: 0 });
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
@@ -136,6 +137,17 @@ function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: b
       document.removeEventListener('keydown', onKey);
     };
   }, [panActive, svgRef]);
+
+  // With touch-action pan-y the browser could scroll the page under a two finger gesture, so block that.
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length >= 2 && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => el.removeEventListener('touchmove', onTouchMove);
+  }, [svgRef]);
 
   /** Client pixels to map units, plus the px per map unit factor. The viewBox is fitted with xMidYMid meet. */
   const toUser = useCallback(
@@ -186,6 +198,7 @@ function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: b
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
       pinchDist.current = Math.hypot(a.x - b.x, a.y - b.y);
+      pinchMid.current = toUser((a.x + b.x) / 2, (a.y + b.y) / 2);
     }
   };
 
@@ -198,10 +211,15 @@ function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: b
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
       const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const mid = toUser((a.x + b.x) / 2, (a.y + b.y) / 2);
+      const from = pinchMid.current ?? mid;
       if (pinchDist.current > 0) {
-        const mid = toUser((a.x + b.x) / 2, (a.y + b.y) / 2);
-        zoomAt(dist / pinchDist.current, mid.x, mid.y);
+        // Keep the map point that was under the previous midpoint under the new midpoint: zoom and two finger pan.
+        const sc = Math.min(MAX_SCALE, Math.max(MIN_SCALE, v.s * (dist / pinchDist.current)));
+        const ratio = sc / v.s;
+        commit({ s: sc, x: mid.x - (from.x - v.x) * ratio, y: mid.y - (from.y - v.y) * ratio });
       }
+      pinchMid.current = mid;
       pinchDist.current = dist;
       dragging.current = true;
     } else if (pointers.current.size === 1 && v.s > 1 && (e.pointerType !== 'touch' || active)) {
@@ -223,7 +241,10 @@ function useMapGestures(svgRef: RefObject<SVGSVGElement | null>, allowInertia: b
   const release = (e: ReactPointerEvent<SVGSVGElement>, cancelled: boolean) => {
     const p = pointers.current.get(e.pointerId);
     pointers.current.delete(e.pointerId);
-    if (pointers.current.size < 2) pinchDist.current = 0;
+    if (pointers.current.size < 2) {
+      pinchDist.current = 0;
+      pinchMid.current = null;
+    }
     if (pointers.current.size > 0 || !p) return;
 
     const wasDrag = dragging.current;
