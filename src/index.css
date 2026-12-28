@@ -524,7 +524,6 @@
   }
 }
 
-/* Browser pull-to-refresh is replaced by the in-page one on unit pages (touch only). */
 /* Installed app: no browser bounce or overscroll flash. Pages with PullToRefresh keep their own rule below. */
 @media (display-mode: standalone) {
   html {
@@ -532,6 +531,7 @@
   }
 }
 
+/* Browser pull-to-refresh is replaced by the in-page one on unit pages (touch only). */
 html[data-ptr] {
   overscroll-behavior-y: contain;
 }

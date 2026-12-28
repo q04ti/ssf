@@ -89,7 +89,7 @@ export function hasCachedUnit(slug: string) {
   return unitCache.has(slug);
 }
 
-/** Cached row, else a sessionStorage copy from this tab (restored synchronously, still revalidated). */
+/** Cached row, else a saved copy (localStorage) (restored synchronously, still revalidated). */
 function initialUnit(slug: string | undefined): UnitSummary | null {
   if (!slug) return null;
   const cached = unitCache.get(slug);
@@ -121,7 +121,9 @@ export function useUnit(slug: string | undefined) {
       }
       setUnit(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load unit');
+      // Offline with a saved copy: keep showing it (the offline banner explains) instead of an error screen.
+      const offlineWithCopy = typeof navigator !== 'undefined' && navigator.onLine === false && unitCache.has(slug);
+      if (!offlineWithCopy) setError(err instanceof Error ? err.message : 'Failed to load unit');
     } finally {
       setLoading(false);
     }

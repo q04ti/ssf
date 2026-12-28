@@ -3,12 +3,12 @@ import { closeIosSheet, useInstall } from '../lib/pwa';
 import { BottomSheet } from './BottomSheet';
 
 const steps = [
-  { icon: Share, title: 'Tap Share', body: 'Use the Share button in the Safari toolbar.' },
+  { icon: Share, title: 'Tap Share', body: 'Safari: Share button in the toolbar. Chrome or Edge: Share button next to the address bar, or the menu.' },
   { icon: SquarePlus, title: 'Choose Add to Home Screen', body: 'Scroll down the share sheet to find it.' },
   { icon: Check, title: 'Tap Add', body: 'SSF now opens from your Home Screen like an app.' },
 ];
 
-/** Add to Home Screen instructions for iPhone and iPad Safari, which have no install prompt. */
+/** Add to Home Screen instructions for iPhone and iPad (Safari, and Chrome, Edge or Firefox on iOS 16.4+), which have no install prompt. */
 export function IOSInstallSheet() {
   const { iosSheetOpen } = useInstall();
   return (

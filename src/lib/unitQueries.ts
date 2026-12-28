@@ -29,16 +29,26 @@ interface SessionEntry {
 
 const PREFIX = 'ssf:unit:v1:';
 const TTL_MS = 10 * 60 * 1000;
+/** While the device is offline a saved copy is better than nothing, so it is served well past the normal TTL. */
+const OFFLINE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function readEntry(slug: string): SessionEntry | null {
   try {
-    const raw = sessionStorage.getItem(PREFIX + slug);
+    const raw = localStorage.getItem(PREFIX + slug);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SessionEntry;
-    if (!parsed || typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > TTL_MS) {
-      sessionStorage.removeItem(PREFIX + slug);
+    if (!parsed || typeof parsed.savedAt !== 'number') {
+      localStorage.removeItem(PREFIX + slug);
       return null;
     }
+    const age = Date.now() - parsed.savedAt;
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (age > OFFLINE_TTL_MS) {
+      localStorage.removeItem(PREFIX + slug);
+      return null;
+    }
+    // Online, an entry past the TTL is ignored but kept, so it can still serve a later offline cold start.
+    if (age > TTL_MS && !offline) return null;
     return parsed;
   } catch {
     return null;
@@ -50,7 +60,7 @@ function persist(slug: string, field: Field, data: unknown) {
     const current = readEntry(slug);
     // The savedAt of an entry is when it was first written, so the TTL bounds the age of every field.
     const next: SessionEntry = { ...(current ?? { savedAt: Date.now() }), [field]: data };
-    sessionStorage.setItem(PREFIX + slug, JSON.stringify(next));
+    localStorage.setItem(PREFIX + slug, JSON.stringify(next));
   } catch {
     // Quota, private mode or serialisation failure: the in-memory caches still work.
   }
@@ -65,10 +75,10 @@ export function persistUnitRow(slug: string, unit: UnitSummary) {
 export function clearUnitSession(slug?: string) {
   try {
     if (slug) {
-      sessionStorage.removeItem(PREFIX + slug);
+      localStorage.removeItem(PREFIX + slug);
       return;
     }
-    for (const k of Object.keys(sessionStorage)) if (k.startsWith(PREFIX)) sessionStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX)) localStorage.removeItem(k);
   } catch {
     // Storage unavailable.
   }

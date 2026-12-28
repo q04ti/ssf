@@ -6,6 +6,10 @@ type State = { needRefresh: boolean; offlineReady: boolean };
 let state: State = { needRefresh: false, offlineReady: false };
 const listeners = new Set<() => void>();
 let updateSW: ((reload?: boolean) => Promise<void>) | undefined;
+/** A new worker is waiting. Stays true after the toast is dismissed so the toast can come back. */
+let updateWaiting = false;
+let toastDismissedAt = 0;
+const RE_OFFER_MS = 60 * 60 * 1000;
 
 function set(next: Partial<State>) {
   state = { ...state, ...next };
@@ -17,8 +21,17 @@ export function registerPwa() {
   if (!('serviceWorker' in navigator)) return;
   const start = () => {
     updateSW = registerSW({
-      onNeedRefresh: () => set({ needRefresh: true }),
+      onNeedRefresh: () => {
+        updateWaiting = true;
+        set({ needRefresh: true });
+      },
       onOfflineReady: () => set({ offlineReady: true }),
+    });
+    // A standalone app is rarely restarted: bring the update toast back when the app returns to the foreground.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && updateWaiting && !state.needRefresh && Date.now() - toastDismissedAt > RE_OFFER_MS) {
+        set({ needRefresh: true });
+      }
     });
   };
   if (document.readyState === 'complete') start();
@@ -31,6 +44,7 @@ export function applyUpdate() {
 }
 
 export function dismissPwa() {
+  if (state.needRefresh) toastDismissedAt = Date.now();
   set({ needRefresh: false, offlineReady: false });
 }
 
@@ -56,11 +70,11 @@ const VISIT_SESSION_KEY = 'ssf-visit-counted';
 const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
 
 export type InstallSnapshot = {
-  /** An install route exists right now: native prompt available, or iOS Safari instructions. Never true in standalone. */
+  /** An install route exists right now: native prompt available, or iOS Add to Home Screen instructions. Never true in standalone. */
   canInstall: boolean;
-  /** iPhone or iPad Safari: no install prompt exists, so the Add to Home Screen instructions are shown. */
+  /** iPhone or iPad browser: no install prompt exists, so the Add to Home Screen instructions are shown. */
   isIOS: boolean;
-  /** iOS in Chrome, Firefox or another in-app browser: Add to Home Screen is only offered by Safari. */
+  /** iOS in-app browser (Facebook, Instagram, Google app...): Add to Home Screen is only offered by a full browser. */
   iosNeedsSafari: boolean;
   installed: boolean;
   /** An install route or Safari hint exists and the card was not dismissed within the cooldown. */
@@ -104,8 +118,10 @@ function detectIOS(): { isIOS: boolean; iosNeedsSafari: boolean } {
   // iPadOS 13+ reports a desktop Macintosh user agent; touch points tell it apart from a real Mac.
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   if (!ios) return { isIOS: false, iosNeedsSafari: false };
-  const otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua);
-  return { isIOS: !otherBrowser, iosNeedsSafari: otherBrowser };
+  // Since iOS 16.4 Chrome, Edge and Firefox can add to the Home Screen too, so they get the same sheet.
+  // Only in-app webviews (no Share menu with Add to Home Screen) need to be sent to Safari.
+  const inAppBrowser = /GSA\/|FBAN|FBAV|Instagram|Line\/|Snapchat|Twitter|LinkedInApp|MicroMessenger|; wv\)/.test(ua);
+  return { isIOS: !inAppBrowser, iosNeedsSafari: inAppBrowser };
 }
 
 function countVisit(): number {
@@ -188,6 +204,9 @@ export async function promptInstall() {
     return;
   }
   if (getInstallSnapshot().isIOS) {
+    // iOS never reports an install, so opening the instructions counts as handled: the card rests for the cooldown.
+    // The menu entries stay so the steps can be reopened.
+    writeStorage(DISMISS_KEY, String(Date.now()));
     iosSheetOpen = true;
     emitInstall();
   }

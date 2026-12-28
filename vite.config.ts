@@ -22,7 +22,6 @@ export default defineConfig({
         start_url: '/?source=pwa',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait-primary',
         theme_color: '#FFFFFF',
         background_color: '#FFFFFF',
         categories: ['social', 'productivity', 'education'],
