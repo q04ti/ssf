@@ -18,6 +18,7 @@ import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { canRunHeavyMotion, haptic, prefersReducedMotion } from '../../lib/motion';
 import { getTierProgress } from '../../lib/tier';
+import { useOnRefresh } from '../../lib/refresh';
 import { ui } from '../../lib/ui';
 import type { LeaderboardEntry } from '../../types';
 
@@ -33,6 +34,7 @@ export function UnitLeaderboardPage() {
   const [dataError, setDataError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  useOnRefresh(() => setAttempt((n) => n + 1));
   const [confetti, setConfetti] = useState(false);
   const [milestoneText, setMilestoneText] = useState('');
   const bodyRef = useRef<HTMLTableSectionElement>(null);

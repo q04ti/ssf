@@ -10,6 +10,7 @@ import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { ui } from '../../lib/ui';
+import { useOnRefresh } from '../../lib/refresh';
 import type { Circular } from '../../types';
 
 const istDay = (ts: string) => {
@@ -48,6 +49,7 @@ export function UnitCircularsPage() {
   const [dataError, setDataError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  useOnRefresh(() => setAttempt((n) => n + 1));
   const [keyword, setKeyword] = useState('');
   const [monthFilter, setMonthFilter] = useState('all');
 

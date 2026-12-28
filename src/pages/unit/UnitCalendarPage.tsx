@@ -12,6 +12,7 @@ import { api } from '../../lib/api';
 import { formatDate, formatTime } from '../../lib/format';
 import { isPastProgram } from '../../lib/levels';
 import { ui } from '../../lib/ui';
+import { useOnRefresh } from '../../lib/refresh';
 import type { Program } from '../../types';
 
 /** "Mon, 14 Dec" for a YYYY-MM-DD date. */
@@ -30,6 +31,7 @@ export function UnitCalendarPage() {
   const [dataError, setDataError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  useOnRefresh(() => setAttempt((n) => n + 1));
   const [cursor, setCursor] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);

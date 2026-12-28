@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BackToTop } from './components/BackToTop';
 import { Navbar } from './components/Navbar';
@@ -8,6 +8,7 @@ import { OfflineBanner } from './components/StateViews';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ConfirmProvider } from './components/ConfirmDialog';
 import { useUnit } from './hooks/useUnit';
+import { isTypingTarget, onOpenCommandSearch } from './lib/commandSearch';
 import { getSubdomainUnitSlug } from './lib/subdomain';
 import { CertificatePage } from './pages/CertificatePage';
 import { CreateUnitPage } from './pages/CreateUnitPage';
@@ -27,6 +28,8 @@ import { UnitMembersPage } from './pages/unit/UnitMembersPage';
 import { UnitProgramDetailPage } from './pages/unit/UnitProgramDetailPage';
 import { SiteLogo } from './components/SiteLogo';
 import { UnitProgramsPage } from './pages/unit/UnitProgramsPage';
+
+const CommandSearch = lazy(() => import('./components/CommandSearch'));
 
 function SubdomainVerifiedRedirect({ slug }: { slug: string }) {
   const { unit, loading } = useUnit(slug);
@@ -71,6 +74,25 @@ function AppLayout() {
   const { pathname } = useLocation();
   // Unit pages already fade their own content inside UnitShell.
   const isUnitRoute = pathname.startsWith('/u/');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+
+  // "/" opens command search unless the user is typing somewhere; the navbar icon fires the same event.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      if (isTypingTarget(event.target) || document.documentElement.style.overflowY === 'hidden') return;
+      event.preventDefault();
+      setSearchOpen(true);
+    };
+    document.addEventListener('keydown', onKey);
+    const off = onOpenCommandSearch(() => setSearchOpen(true));
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      off();
+    };
+  }, []);
+
   return (
         <div className="relative flex min-h-screen flex-col text-ssf-muted">
           <a
@@ -149,6 +171,11 @@ function AppLayout() {
             </Routes>
           </div>
           <BackToTop />
+          {searchOpen && (
+            <Suspense fallback={null}>
+              <CommandSearch onClose={closeSearch} />
+            </Suspense>
+          )}
           <footer className="no-print mt-16 border-t border-ssf-border">
             <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
               <SiteLogo size="sm" />

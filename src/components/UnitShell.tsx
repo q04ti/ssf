@@ -1,9 +1,12 @@
 import {
   Award,
+  BarChart3,
   Calendar,
+  CalendarDays,
   Clock,
   FileText,
   Home,
+  LayoutGrid,
   MapPin,
   Settings,
   Trophy,
@@ -15,6 +18,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useConfirm } from './ConfirmDialog';
+import { BottomTabBar } from './BottomTabBar';
+import type { TabItem } from './BottomTabBar';
+import { PullToRefresh } from './PullToRefresh';
+import { StickyActionBar } from './StickyActionBar';
+import { useSwipeTabs } from '../hooks/useSwipeTabs';
 import { api } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
 import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
@@ -49,6 +57,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
   useDocumentTitle(`${sectionTitles[sectionPath] ?? 'Unit'} \u00b7 ${unit.name} | SSF Unit Hub`);
   const navRef = useRef<HTMLElement | null>(null);
   const stickyRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const [atEnd, setAtEnd] = useState(true);
   const [atStart, setAtStart] = useState(true);
   const [stuck, setStuck] = useState(false);
@@ -167,6 +176,23 @@ export function UnitShell({ unit, children }: UnitShellProps) {
     { to: `/u/${unit.slug}/members`, label: 'Members', icon: Users, end: false },
   ];
 
+  // Phone tab bar: five primary tabs, Members and extras live in its More sheet.
+  const tabItems: TabItem[] = [
+    { ...navItems[0], icon: Home },
+    { ...navItems[1], icon: LayoutGrid },
+    { ...navItems[2], icon: FileText },
+    { ...navItems[3], icon: CalendarDays },
+    { ...navItems[4], label: 'Board', icon: BarChart3 },
+  ];
+  const currentPath = location.pathname.replace(/\/+$/, '') || '/';
+  const swipeIndex = navItems.findIndex((item) => item.to === currentPath);
+  useSwipeTabs(mainRef, navItems.map((item) => item.to), swipeIndex);
+
+  // Pull to refresh only where the page listens for refresh requests.
+  const isProgramDetail = sectionPath === 'programs' && location.pathname.split('/').length > 4;
+  const refreshable = ['', 'programs', 'circulars', 'calendar', 'leaderboard'].includes(sectionPath) && !isProgramDetail;
+  const showJoinBar = !isProgramDetail && sectionPath !== 'admin' && ((!membership && !inAnotherUnit) || Boolean(joinMsg));
+
   const accentStyle = getUnitAccentStyle(unit.theme_colour);
 
   // Soft edge fades so the tab strip reads as scrollable: right while more remains, left once scrolled.
@@ -222,7 +248,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
                   type="button"
                   onClick={handleJoin}
                   disabled={joining}
-                  className={ui.btnPrimary}
+                  className={`${ui.btnPrimary} ${showJoinBar ? 'max-sm:hidden' : ''}`}
                 >
                   <UserPlus className="h-4 w-4" aria-hidden="true" />
                   {joining ? 'Sending...' : 'Join Unit'}
@@ -303,7 +329,7 @@ export function UnitShell({ unit, children }: UnitShellProps) {
       {/* Unit Sub-navigation: sticky below the navbar on phones */}
       <div
         ref={stickyRef}
-        className={`no-print sticky top-[var(--nav-offset,0px)] z-30 mt-8 border-b border-ssf-border bg-white/80 backdrop-blur-md transition-[top] duration-300 ease-out motion-reduce:transition-none sm:static sm:bg-transparent sm:backdrop-blur-none ${
+        className={`no-print sticky top-[var(--nav-offset,0px)] z-30 mt-8 hidden border-b border-ssf-border bg-white/80 backdrop-blur-md transition-[top] duration-300 ease-out motion-reduce:transition-none sm:static sm:block sm:bg-transparent sm:backdrop-blur-none ${
           stuck
             ? 'after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-gradient-to-b after:from-white/80 after:to-white/0'
             : ''
@@ -341,7 +367,34 @@ export function UnitShell({ unit, children }: UnitShellProps) {
         </div>
       </div>
 
-      <main key={location.pathname} className="ssf-tab-fade mx-auto max-w-6xl px-4 pt-10">{children}</main>
+      <main ref={mainRef} key={location.pathname} className="ssf-tab-fade mx-auto max-w-6xl px-4 pt-10">{children}</main>
+
+      <PullToRefresh enabled={refreshable} />
+      {showJoinBar && (
+        <StickyActionBar label="Join this unit">
+          {joinMsg ? (
+            <div className="flex items-center gap-3">
+              <p className="min-w-0 flex-1 text-xs font-medium text-ssf-ink">
+                {joinMsg}
+              </p>
+              <button type="button" onClick={() => setJoinMsg(null)} className={`${ui.btnSecondary} shrink-0`}>
+                OK
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={handleJoin} disabled={joining} className={`${ui.btnPrimary} w-full`}>
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              {joining ? 'Sending...' : 'Join Unit'}
+            </button>
+          )}
+        </StickyActionBar>
+      )}
+      <BottomTabBar
+        label={`${unit.name} sections`}
+        items={tabItems}
+        membersPath={navItems[5].to}
+        adminPath={admin ? `/u/${unit.slug}/admin` : null}
+      />
     </div>
   );
 }

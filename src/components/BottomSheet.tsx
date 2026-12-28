@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useGlassGlow } from '../hooks/useGlassGlow';
 
 interface BottomSheetProps {
   open: boolean;
@@ -23,6 +24,7 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
   const dragRef = useRef<{ startY: number; pointerId: number } | null>(null);
   const [dragY, setDragY] = useState(0);
   const titleId = useId();
+  useGlassGlow(sheetRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -107,7 +109,7 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="ssf-sheet absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border border-b-0 border-ssf-border bg-white shadow-[0_-16px_40px_-12px_rgba(17,24,39,0.3)] outline-none"
+        className="ssf-sheet ssf-glass absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border border-b-0 border-ssf-border bg-white [--glass-shadow:0_-16px_40px_-12px_rgba(17,24,39,0.3)] outline-none"
         style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, transition: dragY ? 'none' : undefined }}
       >
         <div

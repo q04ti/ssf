@@ -30,6 +30,7 @@ import { api } from '../../lib/api';
 import { formatDate, formatDateShort, formatDateTime, formatTime } from '../../lib/format';
 import { isPastProgram } from '../../lib/levels';
 import { haptic } from '../../lib/motion';
+import { useOnRefresh } from '../../lib/refresh';
 import { ui } from '../../lib/ui';
 import type { Circular, LeaderboardEntry, Program, RewardItem, UnitSummary, UnitUpdate } from '../../types';
 
@@ -185,6 +186,10 @@ export function UnitHomePage() {
   useEffect(() => {
     void loadContent();
   }, [loadContent]);
+
+  useOnRefresh(() => {
+    void loadContent().catch(() => undefined);
+  });
 
   const upcomingPrograms = useMemo(
     () => programs.filter((p) => !isPastProgram(p)).slice(0, 3),

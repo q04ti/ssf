@@ -1,7 +1,8 @@
-import { Menu, Settings, Shield, User, X } from 'lucide-react';
+import { Menu, Search, Settings, Shield, User, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { openCommandSearch } from '../lib/commandSearch';
 import { ui } from '../lib/ui';
 import { useConfirm } from './ConfirmDialog';
 import { NavAuthSkeleton } from './Skeletons';
@@ -178,6 +179,15 @@ export function Navbar() {
           )}
           <button
             type="button"
+            aria-label="Search"
+            aria-haspopup="dialog"
+            onClick={openCommandSearch}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ssf-ink drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]"
+          >
+            <Search className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
             aria-label="Toggle navigation menu"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -187,16 +197,27 @@ export function Navbar() {
           </button>
         </nav>
 
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          aria-label="Toggle navigation menu"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ssf-ink drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] md:hidden"
-        >
-          {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
-        </button>
+        {/* Mobile search and menu buttons */}
+        <div className="flex items-center md:hidden">
+          <button
+            type="button"
+            aria-label="Search"
+            aria-haspopup="dialog"
+            onClick={openCommandSearch}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ssf-ink drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]"
+          >
+            <Search className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ssf-ink drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]"
+          >
+            {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
+        </div>
       </div>
 
       {/* Desktop menu */}

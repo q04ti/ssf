@@ -11,6 +11,7 @@ import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { DayPill } from '../../components/DayPill';
 import { Stamp } from '../../components/Stamp';
+import { StickyActionBar } from '../../components/StickyActionBar';
 import { haptic } from '../../lib/motion';
 import { formatDate, formatTime } from '../../lib/format';
 import {
@@ -185,6 +186,26 @@ export function UnitProgramDetailPage() {
         </Link>
       </div>
 
+      {program && (!user || isApprovedMember) && (
+        <StickyActionBar label="RSVP">
+          {rsvpError && (
+            <p className="text-xs font-medium text-ssf-danger">{rsvpError}</p>
+          )}
+          <span className="relative flex">
+            <button
+              type="button"
+              onClick={handleRsvp}
+              disabled={rsvpLoading}
+              className={`${going ? ui.btnSecondary : ui.btnPrimary} w-full`}
+            >
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              {rsvpLoading ? 'Updating...' : going ? "I'm Coming (Tap to cancel)" : "I'm Coming"}
+            </button>
+            {stamped && going && <Stamp className="absolute -top-8 right-2" />}
+          </span>
+        </StickyActionBar>
+      )}
+
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-8">
           <article className={`${ui.panel} overflow-hidden !p-0`}>
@@ -242,7 +263,7 @@ export function UnitProgramDetailPage() {
 
               <div className="mt-6 flex flex-wrap gap-3">
                 {(!user || isApprovedMember) && (
-                  <span className="relative inline-flex">
+                  <span className="relative inline-flex max-sm:hidden">
                     <button
                       type="button"
                       onClick={handleRsvp}

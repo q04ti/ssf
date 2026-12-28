@@ -5,6 +5,7 @@ import { TimelineRow } from '../../components/TimelineRow';
 import { DateTile, DayPill } from '../../components/DayPill';
 import { SectionHero } from '../../components/PageHeader';
 import { ui } from '../../lib/ui';
+import { useOnRefresh } from '../../lib/refresh';
 import { ProgramCardsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
 import { UnitShell } from '../../components/UnitShell';
@@ -21,6 +22,7 @@ export function UnitProgramsPage() {
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [dataError, setDataError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  useOnRefresh(() => setAttempt((n) => n + 1));
   const [filter, setFilter] = useState<'upcoming' | 'past' | 'all'>('upcoming');
 
   useEffect(() => {

@@ -474,3 +474,53 @@
     animation: none;
   }
 }
+
+/*
+ * Round 7 navigation: bottom bars, frosted glass, pull to refresh.
+ * --tabbar-offset and --actionbar-offset are only non-zero on phones while those bars are mounted,
+ * so BackToTop and the page bottom padding clear them. The grain overlay (z60) stays above everything.
+ */
+:root {
+  --tabbar-offset: 0px;
+  --actionbar-offset: 0px;
+}
+
+@media (max-width: 639.98px) {
+  html[data-tabbar] {
+    --tabbar-offset: calc(56px + env(safe-area-inset-bottom));
+  }
+  html[data-actionbar] {
+    --actionbar-offset: 68px;
+  }
+  html[data-tabbar] body,
+  html[data-actionbar] body {
+    padding-bottom: calc(var(--tabbar-offset) + var(--actionbar-offset));
+  }
+}
+
+/* Browser pull-to-refresh is replaced by the in-page one on unit pages (touch only). */
+html[data-ptr] {
+  overscroll-behavior-y: contain;
+}
+
+/* Frosted panel: blur, 1px light edge, and a soft accent glow that follows the touch point (--gx, --gy). */
+.ssf-glass {
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--glass-shadow, 0 0 #0000);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .ssf-glass {
+    background-color: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+}
+
+.ssf-glass[data-glow='on'] {
+  background-image: radial-gradient(
+    190px circle at var(--gx, 50%) var(--gy, 0%),
+    color-mix(in srgb, var(--color-unit-accent, var(--color-ssf-green)) 16%, transparent),
+    transparent 70%
+  );
+}
