@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BackToTop } from './components/BackToTop';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -11,29 +11,45 @@ import { ConfirmProvider } from './components/ConfirmDialog';
 import { useUnit } from './hooks/useUnit';
 import { isTypingTarget, onOpenCommandSearch } from './lib/commandSearch';
 import { afterPaint } from './lib/idle';
-import { prefetchUnitRoutes, routeChunks } from './lib/prefetch';
+import { prefetchUnitRoutes, routeChunks, type Chunk } from './lib/prefetch';
 import { getSubdomainUnitSlug } from './lib/subdomain';
 import { HomePage } from './pages/HomePage';
 import { SiteLogo } from './components/SiteLogo';
 
 const CommandSearch = lazy(() => import('./components/CommandSearch'));
 
-const CertificatePage = lazy(() => routeChunks.certificate().then((m) => ({ default: m.CertificatePage })));
-const CreateUnitPage = lazy(() => routeChunks.createUnit().then((m) => ({ default: m.CreateUnitPage })));
-const DashboardPage = lazy(() => routeChunks.dashboard().then((m) => ({ default: m.DashboardPage })));
-const PlatformAdminPage = lazy(() => routeChunks.platformAdmin().then((m) => ({ default: m.PlatformAdminPage })));
-const ForgotPasswordPage = lazy(() => routeChunks.forgot().then((m) => ({ default: m.ForgotPasswordPage })));
-const LoginPage = lazy(() => routeChunks.login().then((m) => ({ default: m.LoginPage })));
-const ResetPasswordPage = lazy(() => routeChunks.reset().then((m) => ({ default: m.ResetPasswordPage })));
-const SignupPage = lazy(() => routeChunks.signup().then((m) => ({ default: m.SignupPage })));
-const UnitAdminPage = lazy(() => routeChunks.unitAdmin().then((m) => ({ default: m.UnitAdminPage })));
-const UnitCalendarPage = lazy(() => routeChunks.unitCalendar().then((m) => ({ default: m.UnitCalendarPage })));
-const UnitCircularsPage = lazy(() => routeChunks.unitCirculars().then((m) => ({ default: m.UnitCircularsPage })));
-const UnitHomePage = lazy(() => routeChunks.unitHome().then((m) => ({ default: m.UnitHomePage })));
-const UnitLeaderboardPage = lazy(() => routeChunks.unitLeaderboard().then((m) => ({ default: m.UnitLeaderboardPage })));
-const UnitMembersPage = lazy(() => routeChunks.unitMembers().then((m) => ({ default: m.UnitMembersPage })));
-const UnitProgramDetailPage = lazy(() => routeChunks.unitProgramDetail().then((m) => ({ default: m.UnitProgramDetailPage })));
-const UnitProgramsPage = lazy(() => routeChunks.unitPrograms().then((m) => ({ default: m.UnitProgramsPage })));
+/**
+ * A lazy route that never suspends once its chunk has been loaded (a prefetch or an earlier visit). A suspended lazy
+ * route shows its fallback and React then holds the real page back for up to 300ms before revealing it; a loaded one
+ * renders in the same commit as the navigation. The choice is made once per mount so the page is never remounted.
+ */
+function lazyRoute<M>(chunk: Chunk<M>, pick: (m: M) => ComponentType): ComponentType {
+  const Lazy = lazy(() => chunk().then((m) => ({ default: pick(m) })));
+  return function RouteChunk() {
+    const [Loaded] = useState<ComponentType | null>(() => {
+      const m = chunk.peek();
+      return m ? pick(m) : null;
+    });
+    return Loaded ? <Loaded /> : <Lazy />;
+  };
+}
+
+const CertificatePage = lazyRoute(routeChunks.certificate, (m) => m.CertificatePage);
+const CreateUnitPage = lazyRoute(routeChunks.createUnit, (m) => m.CreateUnitPage);
+const DashboardPage = lazyRoute(routeChunks.dashboard, (m) => m.DashboardPage);
+const PlatformAdminPage = lazyRoute(routeChunks.platformAdmin, (m) => m.PlatformAdminPage);
+const ForgotPasswordPage = lazyRoute(routeChunks.forgot, (m) => m.ForgotPasswordPage);
+const LoginPage = lazyRoute(routeChunks.login, (m) => m.LoginPage);
+const ResetPasswordPage = lazyRoute(routeChunks.reset, (m) => m.ResetPasswordPage);
+const SignupPage = lazyRoute(routeChunks.signup, (m) => m.SignupPage);
+const UnitAdminPage = lazyRoute(routeChunks.unitAdmin, (m) => m.UnitAdminPage);
+const UnitCalendarPage = lazyRoute(routeChunks.unitCalendar, (m) => m.UnitCalendarPage);
+const UnitCircularsPage = lazyRoute(routeChunks.unitCirculars, (m) => m.UnitCircularsPage);
+const UnitHomePage = lazyRoute(routeChunks.unitHome, (m) => m.UnitHomePage);
+const UnitLeaderboardPage = lazyRoute(routeChunks.unitLeaderboard, (m) => m.UnitLeaderboardPage);
+const UnitMembersPage = lazyRoute(routeChunks.unitMembers, (m) => m.UnitMembersPage);
+const UnitProgramDetailPage = lazyRoute(routeChunks.unitProgramDetail, (m) => m.UnitProgramDetailPage);
+const UnitProgramsPage = lazyRoute(routeChunks.unitPrograms, (m) => m.UnitProgramsPage);
 
 function SubdomainVerifiedRedirect({ slug }: { slug: string }) {
   const { unit, loading } = useUnit(slug);

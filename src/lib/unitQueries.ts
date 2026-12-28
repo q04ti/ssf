@@ -1,6 +1,6 @@
 import { onClearSwr, preloadSwr, seedSwr, swrEpoch } from '../hooks/useSwr';
 import { api } from './api';
-import type { Circular, LeaderboardEntry, Program, UnitSummary, UnitUpdate } from '../types';
+import type { Circular, LeaderboardEntry, Program, RewardItem, UnitSummary, UnitUpdate } from '../types';
 
 /**
  * Public unit content queries: ONE key and ONE fetcher per section. The unit home page and
@@ -11,6 +11,7 @@ export const unitKeys = {
   programs: (unitId: string) => `unit:${unitId}:programs`,
   circulars: (unitId: string) => `unit:${unitId}:circulars`,
   updates: (unitId: string) => `unit:${unitId}:updates`,
+  rewards: (unitId: string) => `unit:${unitId}:rewards`,
   leaderboard: (unitId: string, scope: 'month' | 'all') => `unit:${unitId}:leaderboard:${scope}`,
   publicUnits: () => 'public-units',
 };
@@ -126,12 +127,17 @@ export function unitHomeQueries(unit: UnitRef) {
       key: unitKeys.leaderboard(id, 'month'),
       fetch: () => saving('leaderboard', api.getLeaderboard(id, 'month')),
     } as UnitQuery<LeaderboardEntry[]>,
+    // Public reward catalogue only. The member's balance is private and is never stored here.
+    rewards: {
+      key: unitKeys.rewards(id),
+      fetch: () => api.getRewardItems(id),
+    } as UnitQuery<RewardItem[]>,
   };
 }
 
 /** Start every home section request (shared with a later mount through preloadSwr). Resolves when all settle; never rejects. */
 export function preloadUnitHome(unit: UnitRef): Promise<void> {
   const q = unitHomeQueries(unit);
-  const sections = [q.programs, q.circulars, q.updates, q.leaderboard] as UnitQuery<unknown>[];
+  const sections = [q.programs, q.circulars, q.updates, q.leaderboard, q.rewards] as UnitQuery<unknown>[];
   return Promise.allSettled(sections.map((section) => preloadSwr(section.key, section.fetch))).then(() => undefined);
 }

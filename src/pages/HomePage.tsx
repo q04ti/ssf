@@ -12,7 +12,7 @@ import { EmptyState, ErrorNotice } from '../components/StateViews';
 import { useAuth } from '../context/AuthContext';
 import { seedUnitCache } from '../hooks/useUnit';
 import { api } from '../lib/api';
-import { observeUnitCardPrefetch, resetIntentBudget, unitIntentProps } from '../lib/prefetch';
+import { resetIntentBudget, unitCardRef, unitIntentProps, warmTopUnits } from '../lib/prefetch';
 import { formatDate } from '../lib/format';
 import { ui } from '../lib/ui';
 import { afterPaint } from '../lib/idle';
@@ -109,6 +109,7 @@ export function HomePage() {
     void loadHome();
   }, [loadHome]);
 
+
   const totalMembers = useMemo(
     () => registeredCount ?? units.reduce((sum, u) => sum + (u.member_count || 0), 0),
     [registeredCount, units]
@@ -156,6 +157,13 @@ export function HomePage() {
     () => (isFiltering ? filteredUnits : rankedUnits.slice(0, TRENDING_LIMIT)),
     [isFiltering, filteredUnits, rankedUnits]
   );
+
+  // Most visitors open one of the first cards, so warm the top two once the directory has rendered.
+  const topSlugs = shownUnits.slice(0, 2).map((u) => u.slug).join(',');
+  useEffect(() => {
+    if (!topSlugs) return;
+    return warmTopUnits(topSlugs.split(','));
+  }, [topSlugs]);
 
 
   return (
@@ -433,7 +441,7 @@ export function HomePage() {
                   to={`/u/${unit.slug}`}
                   onClick={(e) => handleUnitLinkClick(e, `/u/${unit.slug}`, navigate)}
                   {...unitIntentProps(unit.slug)}
-                  ref={(el) => (el ? observeUnitCardPrefetch(el, unit.slug) : undefined)}
+                  ref={unitCardRef(unit.slug)}
                   className={`group flex flex-col justify-between gap-4 rounded-2xl border border-ssf-border bg-white p-5 touch-manipulation active:opacity-90 active:duration-100 ${ui.panelHover}`}
                 >
                   <div className="flex min-w-0 items-start gap-4">

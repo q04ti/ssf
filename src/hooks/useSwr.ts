@@ -41,6 +41,16 @@ export function seedSwr(key: string, data: unknown) {
   if (!store.has(key)) store.set(key, data);
 }
 
+/** The stored result for `key`, if any (fresh or not). Lets a page paint a prefetched list on its first render. */
+export function peekSwr<T>(key: string): T | undefined {
+  return store.get(key) as T | undefined;
+}
+
+/** True when `key` has a stored result or a request already running (a prefetch served it). */
+export function hasSwrOrPending(key: string): boolean {
+  return store.has(key) || pending.has(key);
+}
+
 /** Start `fetcher()` for `key` now. Shares an in-flight request and skips when a fresh result exists. */
 export function preloadSwr<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
   const running = pending.get(key);

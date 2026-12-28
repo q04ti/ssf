@@ -26,7 +26,7 @@ import { ProgramQuickView } from '../../components/unit/ProgramQuickView';
 import { UnitIdCard } from '../../components/unit/UnitIdCard';
 import { UnitRace } from '../../components/unit/UnitRace';
 import { useAuth } from '../../context/AuthContext';
-import { useSwr } from '../../hooks/useSwr';
+import { hasSwrOrPending, peekSwr, preloadSwr, useSwr } from '../../hooks/useSwr';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { formatDate, formatDateShort, formatDateTime, formatTime } from '../../lib/format';
@@ -34,7 +34,7 @@ import { isPastProgram } from '../../lib/levels';
 import { PointsTicker } from '../../components/PointsTicker';
 import { usePointsDelta } from '../../hooks/usePointsDelta';
 import { haptic } from '../../lib/motion';
-import { markUnitSection } from '../../lib/perfMarks';
+import { markUnitPrefetchHit, markUnitSection } from '../../lib/perfMarks';
 import { unitHomeQueries, unitKeys } from '../../lib/unitQueries';
 import { GoingCount } from '../../components/unit/ProgramRsvp';
 import { useOnRefresh } from '../../lib/refresh';
@@ -93,25 +93,34 @@ export function UnitHomePage() {
   const feedReady =
     programsReady && (circularData !== undefined || circularsError !== null) && (updateData !== undefined || updatesError !== null);
   const feedError = programsError ?? circularsError ?? updatesError;
+  // Real data only: a section counts once it is painted from data, never from a skeleton or an error.
   useEffect(() => {
-    if (programsReady) markUnitSection('programs', 4);
-  }, [programsReady]);
+    if (feedReady && feedError === null) markUnitSection('feed', 3);
+  }, [feedReady, feedError]);
   useEffect(() => {
-    if (circularData !== undefined || circularsError !== null) markUnitSection('circulars', 4);
-  }, [circularData, circularsError]);
+    if (leaderboardData !== undefined) markUnitSection('leaderboard', 3);
+  }, [leaderboardData]);
+  // How many section queries a prefetch had already stored or started before this page asked (counted before the effects above run).
+  // A unit that was not cached at mount had no prefetched sections, so it counts 0.
+  const [prefetchHits] = useState(() =>
+    q ? [q.programs, q.circulars, q.updates, q.leaderboard, q.rewards].filter((x) => hasSwrOrPending(x.key)).length : 0,
+  );
+  const hasUnit = Boolean(unit);
   useEffect(() => {
-    if (updateData !== undefined || updatesError !== null) markUnitSection('updates', 4);
-  }, [updateData, updatesError]);
-  useEffect(() => {
-    if (leaderboardReady) markUnitSection('leaderboard', 4);
-  }, [leaderboardReady]);
+    if (hasUnit) markUnitPrefetchHit(prefetchHits, 5);
+  }, [hasUnit, prefetchHits]);
   const programs = programData ?? EMPTY_PROGRAMS;
   const circulars = circularData ?? EMPTY_CIRCULARS;
   const updates = updateData ?? EMPTY_UPDATES;
   const leaderboard = leaderboardData ?? EMPTY_LEADERBOARD;
-  const [rewards, setRewards] = useState<RewardItem[]>([]);
+  // A prefetched reward catalogue paints on the first render. For a member the list waits for the (private) balance
+  // so "need N more" never flashes with a zero balance.
+  const prefetchedRewards = q ? peekSwr<RewardItem[]>(q.rewards.key) : undefined;
+  const [rewards, setRewards] = useState<RewardItem[]>(() => prefetchedRewards?.filter((i) => i.is_active) ?? []);
   const [balance, setBalance] = useState(0);
-  const [rewardsLoadedFor, setRewardsLoadedFor] = useState<string | null>(null);
+  const [rewardsLoadedFor, setRewardsLoadedFor] = useState<string | null>(() =>
+    prefetchedRewards && unit && getMembershipForUnit(unit.id)?.status !== 'approved' ? unit.id : null,
+  );
   const [rewardsError, setRewardsError] = useState<string | null>(null);
   const [tiltPhone, setTiltPhone] = useState(false);
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
@@ -129,18 +138,20 @@ export function UnitHomePage() {
     balance,
   );
 
-  const fetchRewards = useCallback(async () => {
-    if (!unitId) return null;
+  // `fresh` skips the prefetched catalogue (after a redeem or a retry); otherwise a prefetch is reused.
+  const fetchRewards = useCallback(async (fresh = false) => {
+    if (!unitId || !slug) return null;
+    const rewardsQuery = unitHomeQueries({ id: unitId, slug }).rewards;
     const [items, balanceRes] = await Promise.all([
-      api.getRewardItems(unitId),
+      fresh ? rewardsQuery.fetch() : preloadSwr(rewardsQuery.key, rewardsQuery.fetch),
       isApprovedMember ? api.getMyRewardBalance(unitId) : Promise.resolve({ spendable: 0 }),
     ]);
     return { items: items.filter((i) => i.is_active), spendable: balanceRes.spendable };
-  }, [unitId, isApprovedMember]);
+  }, [unitId, slug, isApprovedMember]);
 
   const loadRewards = useCallback(async () => {
     try {
-      const res = await fetchRewards();
+      const res = await fetchRewards(true);
       if (res) {
         setRewards(res.items);
         setBalance(res.spendable);
