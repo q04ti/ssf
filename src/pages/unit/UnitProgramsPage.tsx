@@ -158,7 +158,7 @@ export function UnitProgramsPage() {
                     <Users className="h-3.5 w-3.5 text-ssf-green" aria-hidden="true" />
                     {info ? `${rsvps} RSVP${rsvps === 1 ? '' : 's'}` : <RsvpCountSkeleton className="min-w-[4.5rem]" />}
                   </span>
-                  <span className="rounded-full border border-ssf-green-border px-3 py-1 text-ssf-green">
+                  <span className="inline-block min-w-[6.5rem] rounded-full border border-ssf-green-border px-3 py-1 text-center text-ssf-green">
                     {info?.user_rsvp_status === 'going' ? 'Going' : 'View and RSVP'}
                   </span>
                   <ProgramQuickView

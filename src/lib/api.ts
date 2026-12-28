@@ -570,28 +570,37 @@ export const api = {
 
   async getProgramById(programId: string, expectedUnitId?: string): Promise<Program | null> {
     const client = requireClient();
-    const uid = await getCurrentUid();
-    let query = client.from('programs').select('*').eq('id', programId);
-    if (expectedUnitId) {
-      query = query.eq('unit_id', expectedUnitId);
-    }
-    const { data, error } = await query.maybeSingle();
-    if (error || !data) return null;
-    const { data: attendees } = await client.rpc('get_program_attendees_public', {
-      target_program_id: programId,
-    });
-    const list = (attendees || []) as ProgramAttendeePublic[];
-    const mine = uid ? list.find((a) => a.user_id === uid) : null;
-    let attended = false;
-    if (uid) {
+    // The program row, the attendee list and the user's attendance do not depend on each other,
+    // so they run in parallel. The result is identical to running them one after another.
+    const programQuery = (async () => {
+      let query = client.from('programs').select('*').eq('id', programId);
+      if (expectedUnitId) {
+        query = query.eq('unit_id', expectedUnitId);
+      }
+      return query.maybeSingle();
+    })();
+    const attendeesQuery = Promise.resolve(
+      client.rpc('get_program_attendees_public', { target_program_id: programId }),
+    );
+    const attendedQuery = (async () => {
+      const uid = await getCurrentUid();
+      if (!uid) return { uid: null as string | null, attended: false };
       const { data: att } = await client
         .from('attendances')
         .select('id')
         .eq('program_id', programId)
         .eq('user_id', uid)
         .maybeSingle();
-      attended = Boolean(att);
-    }
+      return { uid, attended: Boolean(att) };
+    })();
+    const [{ data, error }, { data: attendees }, { uid, attended }] = await Promise.all([
+      programQuery,
+      attendeesQuery,
+      attendedQuery,
+    ]);
+    if (error || !data) return null;
+    const list = (attendees || []) as ProgramAttendeePublic[];
+    const mine = uid ? list.find((a) => a.user_id === uid) : null;
     return {
       ...(data as Program),
       rsvp_count: list.length,

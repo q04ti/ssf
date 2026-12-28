@@ -55,17 +55,18 @@ export function UnitProgramDetailPage() {
     setLoading(true);
     setLoadError(null);
     try {
-      const prog = await api.getProgramById(id, unit.id);
+      // Start every request together; the unit check below only decides what to show.
+      const [prog, list, sub] = await Promise.all([
+        api.getProgramById(id, unit.id),
+        api.getProgramAttendeesPublic(id),
+        user ? api.getMyCheckInSubmission(id) : Promise.resolve(null),
+      ]);
       if (!prog || prog.unit_id !== unit.id) {
         setProgram(null);
         setAttendees([]);
         setSubmission(null);
         return;
       }
-      const [list, sub] = await Promise.all([
-        api.getProgramAttendeesPublic(id),
-        user ? api.getMyCheckInSubmission(id) : Promise.resolve(null),
-      ]);
       setProgram(prog);
       setAttendees(list);
       setSubmission(sub);
