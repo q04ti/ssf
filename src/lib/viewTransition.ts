@@ -35,7 +35,7 @@ export function handleUnitLinkClick(
         const t0 = performance.now();
         const check = () => {
           const arrived = document.querySelector('[data-unit-title]');
-          if (arrived || performance.now() - t0 > 600) resolve();
+          if (arrived || performance.now() - t0 > 250) resolve();
           else requestAnimationFrame(check);
         };
         requestAnimationFrame(check);

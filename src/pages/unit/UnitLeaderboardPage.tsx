@@ -63,10 +63,13 @@ export function UnitLeaderboardPage() {
   }, [unit, user]);
   // Re-evaluated from stored entries when the user arrives after the response, without refetching.
   // The localStorage key keeps it once per milestone.
+  // Skipped while the stored entries belong to another unit (page kept mounted across a slug change).
+  const entriesUnitId = loadedKey?.split(':')[0];
   useEffect(() => {
+    if (!unit || entriesUnitId !== unit.id) return;
     const t = window.setTimeout(() => celebrate(entries), 0);
     return () => window.clearTimeout(t);
-  }, [celebrate, entries]);
+  }, [celebrate, entries, entriesUnitId, unit]);
 
   useEffect(() => {
     if (!unit) return;
