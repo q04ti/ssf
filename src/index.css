@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Variable Inter, used only by the home headline (KineticHeadline). Its own family name keeps the
+   static Inter weights from Google Fonts untouched for every other piece of text. */
+@font-face {
+  font-family: 'Inter Var';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-var-latin.woff2') format('woff2');
+}
+
 @theme {
   --color-ssf-white: #FFFFFF;
   --color-ssf-card: #FFFFFF;
