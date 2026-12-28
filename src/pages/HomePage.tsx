@@ -6,7 +6,6 @@ import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { handleUnitLinkClick } from '../lib/viewTransition';
 import { SiteLogo } from '../components/SiteLogo';
-import { GraphPaperField } from '../components/hero/GraphPaperField';
 import { KineticHeadline } from '../components/hero/KineticHeadline';
 import { StatTilesSkeleton, UnitCardsSkeleton } from '../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
@@ -17,6 +16,9 @@ import { ui } from '../lib/ui';
 import { KERALA_DISTRICTS, type UnitSummary } from '../types';
 
 const KeralaMap = lazy(() => import('../components/hero/KeralaMap'));
+const GraphPaperField = lazy(() =>
+  import('../components/hero/GraphPaperField').then((m) => ({ default: m.GraphPaperField })),
+);
 
 const TRENDING_LIMIT = 10;
 
@@ -129,7 +131,9 @@ export function HomePage() {
           ) : (
             <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="relative lg:col-span-7">
-                <GraphPaperField units={units} />
+                <Suspense fallback={null}>
+                  <GraphPaperField units={units} />
+                </Suspense>
                 <div className="flex items-center gap-4 sm:block">
                   <SiteLogo size="lg" className="shrink-0 !h-20 sm:!h-36" />
                   <div className="min-w-0 sm:contents">

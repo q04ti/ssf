@@ -25,7 +25,7 @@ export function StickyActionBar({ label, children }: { label: string; children: 
       ref={ref}
       role="region"
       aria-label={label}
-      className="ssf-glass no-print fixed inset-x-0 bottom-[var(--tabbar-offset,0px)] z-40 border-t border-ssf-border px-4 py-2.5 sm:hidden"
+      className="ssf-glass no-print fixed inset-x-0 bottom-[var(--tabbar-offset,0px)] z-[39] border-t border-ssf-border px-4 py-2.5 sm:hidden"
     >
       <div className="mx-auto flex max-w-lg flex-col gap-1.5">{children}</div>
     </div>,

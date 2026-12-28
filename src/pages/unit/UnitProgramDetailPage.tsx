@@ -77,7 +77,14 @@ export function UnitProgramDetailPage() {
     void loadData();
   }, [loadData]);
 
-  useEffect(() => () => window.clearTimeout(stampTimer.current), []);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      window.clearTimeout(stampTimer.current);
+    };
+  }, []);
 
   const handleRsvp = async () => {
     if (!program || !unit) return;
@@ -91,6 +98,7 @@ export function UnitProgramDetailPage() {
     try {
       await api.toggleRsvp(program.id);
       await loadData();
+      if (!mounted.current) return;
       haptic(10);
       window.clearTimeout(stampTimer.current);
       if (wasGoing) {

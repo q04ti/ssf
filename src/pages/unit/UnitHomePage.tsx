@@ -476,7 +476,11 @@ export function UnitHomePage() {
             </Reveal>
           )}
 
-          {allUnits && <Reveal><UnitRace units={allUnits} currentId={unit.id} /></Reveal>}
+          {allUnits && allUnits.length >= 2 && (
+            <Reveal>
+              <UnitRace units={allUnits} currentId={unit.id} />
+            </Reveal>
+          )}
 
           {ready && announcementSlides.length > 0 && (
             <Reveal>

@@ -77,7 +77,7 @@ export function PullToRefresh({ enabled }: { enabled: boolean }) {
       if (phaseRef.current === 'refreshing') return;
       if (event.touches.length !== 1 || window.scrollY > 0) return;
       if (root.style.overflowY === 'hidden') return;
-      if (event.target instanceof Element && event.target.closest('[data-no-pull]')) return;
+      if (event.target instanceof Element && event.target.closest('[data-no-pull], input, textarea, select, [contenteditable="true"]')) return;
       tracking = true;
       startX = event.touches[0].clientX;
       startY = event.touches[0].clientY;

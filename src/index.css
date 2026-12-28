@@ -205,6 +205,10 @@
 }
 
 @media print {
+  .ssf-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   .no-print {
     display: none !important;
   }

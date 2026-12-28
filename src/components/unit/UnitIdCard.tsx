@@ -20,7 +20,6 @@ export function UnitIdCard({ unit, nextProgramDate, rank }: UnitIdCardProps) {
     <button
       type="button"
       aria-pressed={flipped}
-      aria-label={`${unit.name} ID card. ${flipped ? 'Showing details' : 'Showing summary'}. Press to turn over.`}
       onClick={() => setFlipped((f) => !f)}
       className="ssf-flip block h-48 w-full touch-manipulation rounded-2xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ssf-green"
     >

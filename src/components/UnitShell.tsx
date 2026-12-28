@@ -14,13 +14,12 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useConfirm } from './ConfirmDialog';
 import { BottomTabBar } from './BottomTabBar';
 import type { TabItem } from './BottomTabBar';
-import { PullToRefresh } from './PullToRefresh';
 import { StickyActionBar } from './StickyActionBar';
 import { useSwipeTabs } from '../hooks/useSwipeTabs';
 import { api } from '../lib/api';
@@ -33,6 +32,8 @@ import { HeroSurface } from './Assets';
 import { CountUp } from './CountUp';
 import { MoodBackground } from './unit/MoodBackground';
 import { UNIT_TITLE_TRANSITION } from '../lib/viewTransition';
+
+const PullToRefresh = lazy(() => import('./PullToRefresh').then((m) => ({ default: m.PullToRefresh })));
 
 interface UnitShellProps {
   unit: UnitSummary;
@@ -369,7 +370,11 @@ export function UnitShell({ unit, children }: UnitShellProps) {
 
       <main ref={mainRef} key={location.pathname} className="ssf-tab-fade mx-auto max-w-6xl px-4 pt-10">{children}</main>
 
-      <PullToRefresh enabled={refreshable} />
+      {refreshable && (
+        <Suspense fallback={null}>
+          <PullToRefresh enabled />
+        </Suspense>
+      )}
       {showJoinBar && (
         <StickyActionBar label="Join this unit">
           {joinMsg ? (
