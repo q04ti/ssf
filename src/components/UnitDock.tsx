@@ -1,7 +1,7 @@
 import { Ellipsis, Search, Settings, UserPlus, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useGlassGlow } from '../hooks/useGlassGlow';
 import { openCommandSearch } from '../lib/commandSearch';
@@ -29,6 +29,13 @@ interface UnitDockProps {
   /** Join result message, shown as a small pill above the dock. */
   status?: string | null;
   onDismissStatus?: () => void;
+  /**
+   * Action mode: [Home][Programs][action][More]. The More sheet then lists every other destination.
+   * Join is never shown in this mode.
+   */
+  action?: ReactNode;
+  /** Error line for the action (role=alert), shown above the dock in action mode. */
+  actionStatus?: string | null;
 }
 
 const moreLink =
@@ -60,7 +67,11 @@ export function UnitDock({
   onJoin,
   status,
   onDismissStatus,
+  action,
+  actionStatus,
 }: UnitDockProps) {
+  const actionMode = Boolean(action);
+  showJoin = showJoin && !actionMode;
   const [moreOpen, setMoreOpen] = useState(false);
   const barRef = useRef<HTMLElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
@@ -196,24 +207,33 @@ export function UnitDock({
   };
 
   const closeMore = () => setMoreOpen(false);
-  const activeLabel = showJoin ? 'sr-only min-[390px]:not-sr-only' : 'sr-only min-[360px]:not-sr-only';
-  const cellItem = 'min-w-0 flex-1 has-[[aria-current=page]]:flex-none';
+  const activeLabel = actionMode
+    ? 'sr-only'
+    : showJoin
+      ? 'sr-only min-[390px]:not-sr-only'
+      : 'sr-only min-[360px]:not-sr-only';
+  const cellItem = actionMode ? 'w-11 shrink-0' : 'min-w-0 flex-1 has-[[aria-current=page]]:flex-none';
+  const dockItems = actionMode ? items.slice(0, 2) : items;
+  const sheetItems = actionMode ? items.slice(2) : [];
+  const shownStatus = actionMode ? actionStatus : status;
 
   return (
     <>
-      {status && (
+      {shownStatus && (
         <div
-          role="status"
+          role={actionMode ? 'alert' : 'status'}
           className="ssf-unit-surface no-print fixed inset-x-[12px] bottom-[calc(max(12px,env(safe-area-inset-bottom))+64px)] z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-ssf-border px-4 py-2 shadow-[0_8px_24px_-8px_rgba(17,24,39,0.25)] max-[359px]:inset-x-[6px] sm:hidden"
         >
-          <p className="min-w-0 flex-1 text-xs font-medium text-ssf-ink">{status}</p>
-          <button
-            type="button"
-            onClick={onDismissStatus}
-            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full px-3 text-xs font-semibold text-ssf-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green"
-          >
-            OK
-          </button>
+          <p className="min-w-0 flex-1 text-xs font-medium text-ssf-ink">{shownStatus}</p>
+          {!actionMode && (
+            <button
+              type="button"
+              onClick={onDismissStatus}
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full px-3 text-xs font-semibold text-ssf-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green"
+            >
+              OK
+            </button>
+          )}
         </div>
       )}
 
@@ -230,7 +250,7 @@ export function UnitDock({
             className="pointer-events-none absolute inset-y-0 left-0 origin-left rounded-full bg-ssf-green-tint ring-1 ring-inset ring-ssf-green-border motion-reduce:transition-none data-[ready]:transition-transform data-[ready]:duration-[250ms] data-[ready]:ease-out"
           />
           <ul ref={listRef} onPointerDown={onTap} className="relative flex h-12 items-center">
-            {items.map((item) => {
+            {dockItems.map((item) => {
               const Icon = item.icon;
               return (
                 <li key={item.to} className={cellItem}>
@@ -260,6 +280,7 @@ export function UnitDock({
                 </li>
               );
             })}
+            {actionMode && <li className="relative min-w-0 flex-1 px-1">{action}</li>}
             <li className={cellItem}>
               <button
                 type="button"
@@ -296,6 +317,17 @@ export function UnitDock({
 
       <BottomSheet open={moreOpen} onClose={closeMore} title="More">
         <ul className="space-y-1">
+          {sheetItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li key={item.to}>
+                <Link to={item.to} onClick={closeMore} className={moreLink}>
+                  <Icon className="h-5 w-5 text-ssf-green" aria-hidden="true" />
+                  {item.label === 'Board' ? 'Leaderboard' : item.label}
+                </Link>
+              </li>
+            );
+          })}
           <li>
             <Link to={membersPath} onClick={closeMore} className={moreLink}>
               <Users className="h-5 w-5 text-ssf-green" aria-hidden="true" />

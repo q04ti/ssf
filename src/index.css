@@ -507,25 +507,20 @@
 
 /*
  * Round 7 navigation: bottom bars, frosted glass, pull to refresh.
- * --tabbar-offset and --actionbar-offset are only non-zero on phones while those bars are mounted,
- * so BackToTop and the page bottom padding clear them. The grain overlay (z60) stays above everything.
+ * --tabbar-offset is only non-zero on phones while the dock is mounted,
+ * so BackToTop and the page bottom padding clear it. The grain overlay (z60) stays above everything.
  */
 :root {
   --tabbar-offset: 0px;
-  --actionbar-offset: 0px;
 }
 
 @media (max-width: 639.98px) {
   html[data-tabbar] {
-    /* Floating dock: 56px pill + its bottom gap + 8px breathing room. */
-    --tabbar-offset: calc(56px + max(12px, env(safe-area-inset-bottom)) + 8px);
+    /* Floating dock: 56px pill + its bottom gap (same safe-area max as the dock) + 12px breathing room. */
+    --tabbar-offset: calc(56px + max(12px, env(safe-area-inset-bottom)) + 12px);
   }
-  html[data-actionbar] {
-    --actionbar-offset: 68px;
-  }
-  html[data-tabbar] body,
-  html[data-actionbar] body {
-    padding-bottom: calc(var(--tabbar-offset) + var(--actionbar-offset));
+  html[data-tabbar] body {
+    padding-bottom: var(--tabbar-offset);
   }
 }
 

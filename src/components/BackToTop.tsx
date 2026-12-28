@@ -34,7 +34,7 @@ export function BackToTop() {
       aria-label="Back to top"
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
-      className={`no-print fixed bottom-[calc(var(--tabbar-offset,0px)+var(--actionbar-offset,0px)+max(0.75rem,env(safe-area-inset-bottom)))] right-[max(0.75rem,env(safe-area-inset-right))] z-30 inline-flex h-9 w-9 items-center justify-center rounded-full border border-ssf-border bg-ssf-card text-ssf-ink shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition duration-200 hover:bg-ssf-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ssf-green motion-reduce:transition-none ${
+      className={`no-print fixed bottom-[calc(var(--tabbar-offset,0px)+8px)] [html:not([data-tabbar])_&]:bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-30 inline-flex h-9 w-9 items-center justify-center rounded-full border border-ssf-border bg-ssf-card text-ssf-ink shadow-[0_4px_12px_rgba(0,0,0,0.12)] transition duration-200 hover:bg-ssf-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ssf-green motion-reduce:transition-none ${
         visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0'
       }`}
     >

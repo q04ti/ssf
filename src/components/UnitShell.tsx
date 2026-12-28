@@ -41,9 +41,13 @@ const PullToRefresh = lazy(() => import('./PullToRefresh').then((m) => ({ defaul
 interface UnitShellProps {
   unit: UnitSummary;
   children: React.ReactNode;
+  /** Replaces the dock's tabs with [Home][Programs][action][More] (phones only). */
+  dockAction?: React.ReactNode;
+  /** Error line for dockAction, shown above the dock. */
+  dockStatus?: string | null;
 }
 
-export function UnitShell({ unit, children }: UnitShellProps) {
+export function UnitShell({ unit, children, dockAction, dockStatus: dockActionStatus }: UnitShellProps) {
   const { user, activeUnit, hasUnit, isUnitAdmin, getMembershipForUnit, refreshAuth } = useAuth();
   const confirm = useConfirm();
   const navigate = useNavigate();
@@ -408,6 +412,8 @@ export function UnitShell({ unit, children }: UnitShellProps) {
         onJoin={handleJoin}
         status={dockStatus}
         onDismissStatus={() => setJoinMsg(null)}
+        action={dockAction}
+        actionStatus={dockActionStatus}
       />
     </div>
   );

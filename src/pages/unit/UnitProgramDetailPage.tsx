@@ -1,6 +1,6 @@
 import FadeImage from '../../components/FadeImage';
 import { IconTile } from '../../components/Assets';
-import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lucide-react';
+import { Calendar, Check, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ProgramDetailSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
@@ -13,7 +13,6 @@ import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
 import { DayPill } from '../../components/DayPill';
 import { Stamp } from '../../components/Stamp';
-import { StickyActionBar } from '../../components/StickyActionBar';
 import { haptic } from '../../lib/motion';
 import { useOnRefresh } from '../../lib/refresh';
 import { formatDate, formatTime } from '../../lib/format';
@@ -197,33 +196,34 @@ export function UnitProgramDetailPage() {
   const seatsLeft = program.max_seats !== null ? Math.max(0, program.max_seats - rsvpCount) : null;
   const reserved = getPriorityReservedSeats(program.max_seats);
 
+  const dockAction =
+    !user || isApprovedMember ? (
+      <span className="relative flex">
+        <button
+          type="button"
+          onClick={handleRsvp}
+          disabled={rsvpLoading}
+          className={`${going ? ui.btnSecondary : ui.btnPrimary} !min-h-[44px] w-full min-w-0 !rounded-full !px-3`}
+        >
+          {going ? (
+            <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
+          <span className="truncate">{rsvpLoading ? 'Updating...' : going ? 'Going' : "I'm Coming"}</span>
+          {going && !rsvpLoading && <span className="sr-only"> (tap to cancel)</span>}
+        </button>
+        {stamped && going && <Stamp className="absolute -top-8 right-2" />}
+      </span>
+    ) : undefined;
+
   return (
-    <UnitShell unit={unit}>
+    <UnitShell unit={unit} dockAction={dockAction} dockStatus={rsvpError}>
       <div className="mb-4">
         <Link to={`/u/${unit.slug}/programs`} className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
           Back to all programs
         </Link>
       </div>
-
-      {program && (!user || isApprovedMember) && (
-        <StickyActionBar label="RSVP">
-          {rsvpError && (
-            <p className="text-xs font-medium text-ssf-danger">{rsvpError}</p>
-          )}
-          <span className="relative flex">
-            <button
-              type="button"
-              onClick={handleRsvp}
-              disabled={rsvpLoading}
-              className={`${going ? ui.btnSecondary : ui.btnPrimary} w-full`}
-            >
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              {rsvpLoading ? 'Updating...' : going ? "I'm Coming (Tap to cancel)" : "I'm Coming"}
-            </button>
-            {stamped && going && <Stamp className="absolute -top-8 right-2" />}
-          </span>
-        </StickyActionBar>
-      )}
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="min-w-0 space-y-8 lg:col-span-8">
