@@ -182,12 +182,12 @@ export function HomePage() {
       {/* Platform Hero */}
       <section>
         <HeroSurface>
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:pb-24 sm:pt-24">
+        <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:pb-24 sm:pt-24 lg:pb-14 lg:pt-20">
           {loadError ? (
             <ErrorNotice message={loadError} onRetry={() => void loadHome()} />
           ) : (
             <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="min-w-0 relative lg:col-span-7">
+              <div className="min-w-0 relative lg:col-span-7 lg:self-center">
                 <Suspense fallback={null}>
                   <GraphPaperField units={units} />
                 </Suspense>
