@@ -340,6 +340,21 @@
   animation: ssf-welcome-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes ssf-onboard-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ssf-onboard-step {
+  animation: ssf-onboard-step-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @keyframes ssf-confetti {
   0% {
     opacity: 1;
@@ -366,6 +381,7 @@
   .ssf-sheet-backdrop,
   .ssf-welcome-backdrop,
   .ssf-welcome-card,
+  .ssf-onboard-step,
   .ssf-confetti-piece {
     animation: none;
   }
@@ -716,5 +732,12 @@ html[data-unit-surface] .ssf-nav-scrolled::after {
   }
   .ssf-dock-bounce {
     animation: none;
+  }
+}
+
+/* Illustrations: gentle entrance, only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .ssf-illustration {
+    animation: ssf-fade-in 0.4s ease-out both;
   }
 }

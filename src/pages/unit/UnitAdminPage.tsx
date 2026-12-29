@@ -11,6 +11,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { LevelBadge } from '../../components/LevelBadge';
 import { AdminPanelSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
+import { EmptyInbox, NoCirculars, NoPoints, NoPrograms, NoRewards } from '../../components/Illustrations';
 import { SectionHero } from '../../components/PageHeader';
 import { UnitSection } from '../../components/UnitLayout';
 import { useAuth } from '../../context/AuthContext';
@@ -901,6 +902,7 @@ export function UnitAdminPage() {
               {unitUpdates.length === 0 ? (
                 <div className="mt-3">
                   <EmptyState
+                    illustration={<EmptyInbox />}
                     compact
                     title="No updates yet"
                     description="Nothing posted yet."
@@ -1119,6 +1121,7 @@ export function UnitAdminPage() {
                 {programs.length === 0 ? (
                   <div className="mt-3">
                     <EmptyState
+                      illustration={<NoPrograms />}
                       title="No programs created yet"
                       description="Use the form above to add your unit's first program."
                     />
@@ -1191,6 +1194,7 @@ export function UnitAdminPage() {
             <div className="min-w-0 lg:col-span-7">
               {!activeProgram ? (
                 <EmptyState
+                  illustration={<NoPrograms />}
                   title="Select a program to take attendance"
                   description="Choose Attendance & Check-In on any unit program to tick attended members or generate a venue Check-In Code."
                 />
@@ -1382,6 +1386,7 @@ export function UnitAdminPage() {
             <div className="min-w-0 lg:col-span-7">
               {circulars.length === 0 ? (
                 <EmptyState
+                  illustration={<NoCirculars />}
                   title="No circulars published yet"
                   description="Use the form on the left to publish an official circular or notice for your unit."
                 />
@@ -1702,6 +1707,7 @@ export function UnitAdminPage() {
               {pointsLog.length === 0 ? (
                 <div className="mt-4">
                   <EmptyState
+                    illustration={<NoPoints />}
                     title="No points awarded yet"
                     description="Confirmed program attendances and admin awards will appear in this audit log."
                   />
@@ -1807,6 +1813,7 @@ export function UnitAdminPage() {
                 <h3 className={`flex items-center gap-2.5 text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}><IconTile icon={Package} />Reward Items ({rewardItems.length})</h3>
                 {rewardItems.length === 0 ? (
                   <EmptyState
+                    illustration={<NoRewards />}
                     title="No rewards yet"
                     description="Use the form to add the first reward. Members can redeem active rewards with their points."
                   />
@@ -1848,6 +1855,7 @@ export function UnitAdminPage() {
                 <h3 className={`flex items-center gap-2.5 text-lg font-bold text-ssf-ink ${ui.sectionHeader}`}><IconTile icon={Ticket} />Redemptions ({redemptions.length})</h3>
                 {redemptions.length === 0 ? (
                   <EmptyState
+                    illustration={<NoRewards />}
                     title="No redemptions yet"
                     description="When members redeem rewards, they will appear here so you can hand them over."
                   />

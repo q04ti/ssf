@@ -6,6 +6,7 @@ import { TimelineRow } from '../../components/TimelineRow';
 import { DayPill } from '../../components/DayPill';
 import { CalendarSkeleton, ProgramRowsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
+import { NoPrograms } from '../../components/Illustrations';
 import { UnitSection } from '../../components/UnitLayout';
 import { useUnit } from '../../hooks/useUnit';
 import { unitHomeQueries, unitKeys } from '../../lib/unitQueries';
@@ -181,8 +182,8 @@ export function UnitCalendarPage() {
             <ProgramRowsSkeleton count={2} />
           ) : selectedPrograms.length === 0 ? (
             <EmptyState
+              illustration={<NoPrograms />}
               compact
-              icon={CalendarIcon}
               title="No programs on this date"
               description="No programs scheduled on this date."
               action={

@@ -1,4 +1,3 @@
-import { Trophy } from 'lucide-react';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
@@ -11,6 +10,7 @@ import { YouTag } from '../../components/DayPill';
 import { SectionHero } from '../../components/PageHeader';
 import { LeaderboardSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
+import { NoPoints } from '../../components/Illustrations';
 import { UnitSection } from '../../components/UnitLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useInView } from '../../hooks/useMotion';
@@ -177,7 +177,7 @@ export function UnitLeaderboardPage() {
       ) : entries.length === 0 ? (
         <div className="mt-6">
           <EmptyState
-            icon={Trophy}
+            illustration={<NoPoints />}
             title="No leaderboard entries yet"
             description="Once members attend unit programs and admins mark attendance, standings appear here."
           />

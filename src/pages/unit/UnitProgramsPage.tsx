@@ -9,6 +9,7 @@ import { ui } from '../../lib/ui';
 import { useOnRefresh } from '../../lib/refresh';
 import { ProgramCardsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
+import { NoPrograms } from '../../components/Illustrations';
 import { UnitSection } from '../../components/UnitLayout';
 import { useUnit } from '../../hooks/useUnit';
 import { ProgramRsvp, RsvpCountSkeleton } from '../../components/unit/ProgramRsvp';
@@ -95,7 +96,7 @@ export function UnitProgramsPage() {
       ) : visible.length === 0 ? (
         <div className="mt-6">
           <EmptyState
-            icon={Calendar}
+            illustration={<NoPrograms />}
             title={`No ${filter} programs`}
             description="Check another filter or come back once the unit committee adds new dates."
           />

@@ -17,6 +17,7 @@ import { afterPaint } from './lib/idle';
 import { prefetchUnitRoutes, routeChunks, type Chunk } from './lib/prefetch';
 import { getSubdomainUnitSlug } from './lib/subdomain';
 import { HomePage } from './pages/HomePage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { SiteLogo } from './components/SiteLogo';
 
 const CommandSearch = lazy(() => import('./components/CommandSearch'));
@@ -202,7 +203,7 @@ function AppLayout() {
                 />
               </Route>
 
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
             </Suspense>
             </ErrorBoundary>

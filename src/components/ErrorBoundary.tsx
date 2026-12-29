@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { ui } from '../lib/ui';
+import { ErrorIllustration, OfflineIllustration } from './Illustrations';
 
 const RELOAD_FLAG = 'ssf-chunk-reload';
 
@@ -59,6 +60,11 @@ export class ErrorBoundary extends Component<Props, State> {
     const chunk = isChunkError(error);
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
+        {chunk ? (
+          <OfflineIllustration className="mx-auto mb-4 h-auto w-40" />
+        ) : (
+          <ErrorIllustration className="mx-auto mb-4 h-auto w-40" />
+        )}
         <div role="alert" className="rounded-2xl border border-ssf-danger-border bg-ssf-danger-bg p-5 text-sm text-ssf-danger">
           <p className="font-semibold">{chunk ? 'This page could not be loaded' : 'Something went wrong'}</p>
           <p className="mt-1 text-xs leading-relaxed text-ssf-muted">

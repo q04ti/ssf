@@ -8,6 +8,7 @@ import { usePointsDelta } from '../hooks/usePointsDelta';
 import { PageHeader } from '../components/PageHeader';
 import { DashboardSkeleton, PageHeaderSkeleton } from '../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
+import { EmptyInbox, NoCirculars, NoMembers, NoPoints, NoPrograms, NoUnits } from '../components/Illustrations';
 import { useAuth } from '../context/AuthContext';
 import { api, type MyDashboardData } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
@@ -335,6 +336,7 @@ export function DashboardPage() {
                 </div>
                 {unitPrograms.length === 0 ? (
                   <EmptyState
+                    illustration={<NoPrograms />}
                     compact
                     title="No upcoming programs"
                     description="No upcoming programs posted yet."
@@ -382,7 +384,7 @@ export function DashboardPage() {
                     </h3>
                     {unitUpdates.length === 0 ? (
                       <div className="mt-3">
-                        <EmptyState compact title="No updates yet" description="No updates posted yet." />
+                        <EmptyState illustration={<EmptyInbox />} compact title="No updates yet" description="No updates posted yet." />
                       </div>
                     ) : (
                       <div className={ui.dividerList}>
@@ -412,7 +414,7 @@ export function DashboardPage() {
                     </div>
                     {unitCirculars.length === 0 ? (
                       <div className="mt-3">
-                        <EmptyState compact title="No circulars yet" description="No circulars published yet." />
+                        <EmptyState illustration={<NoCirculars />} compact title="No circulars yet" description="No circulars published yet." />
                       </div>
                     ) : (
                       <div className={ui.dividerList}>
@@ -443,6 +445,7 @@ export function DashboardPage() {
           <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Trophy} />My Unit and Points</h2>
           <div className="mt-4">
             <EmptyState
+              illustration={<NoUnits />}
               title="You have not joined a unit yet"
               description="Browse SSF units across Kerala to send a join request, or create a hub for your own unit."
               action={
@@ -467,6 +470,7 @@ export function DashboardPage() {
           {data.rsvps.length === 0 ? (
             <div className="relative mt-4">
               <EmptyState
+                illustration={<NoPrograms />}
                 compact
                 title="No active RSVPs"
                 description="RSVP to a program and it will show up here."
@@ -505,6 +509,7 @@ export function DashboardPage() {
           {data.attendanceHistory.length === 0 ? (
             <div className="relative mt-4">
               <EmptyState
+                illustration={<NoMembers />}
                 compact
                 title="No attendance yet"
                 description="No confirmed attendances yet."
@@ -547,7 +552,7 @@ export function DashboardPage() {
 
         {data.pointsHistory.length === 0 ? (
           <div className="mt-4">
-            <EmptyState compact title="No points yet" description="No points recorded yet." />
+            <EmptyState illustration={<NoPoints />} compact title="No points yet" description="No points recorded yet." />
           </div>
         ) : (
           <div className="mt-4 grid gap-2.5">

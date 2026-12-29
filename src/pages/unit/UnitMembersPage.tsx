@@ -1,4 +1,4 @@
-import { ShieldCheck, Users } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Avatar } from '../../components/Avatar';
@@ -6,6 +6,7 @@ import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
 import { SectionHero } from '../../components/PageHeader';
 import { SectionHeroSkeleton, MemberCardsSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
+import { NoMembers } from '../../components/Illustrations';
 import { UnitSection } from '../../components/UnitLayout';
 import { useOnRefresh } from '../../lib/refresh';
 import { useUnit } from '../../hooks/useUnit';
@@ -70,7 +71,7 @@ export function UnitMembersPage() {
       ) : members.length === 0 ? (
         <div className="mt-6">
           <EmptyState
-            icon={Users}
+            illustration={<NoMembers />}
             title="No approved members yet"
             description="Students who request to join and are approved by the Unit Admin will appear here."
           />

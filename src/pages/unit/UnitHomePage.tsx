@@ -15,6 +15,7 @@ import { ClampedText } from '../../components/ClampedText';
 import { TimelineRow } from '../../components/TimelineRow';
 import { DateTile, DayPill, YouTag } from '../../components/DayPill';
 import { EmptyState, ErrorNotice } from '../../components/StateViews';
+import { EmptyInbox, NoPoints, NoPrograms, NoRewards } from '../../components/Illustrations';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { UnitSection } from '../../components/UnitLayout';
 import { Reveal } from '../../components/Reveal';
@@ -535,8 +536,8 @@ export function UnitHomePage() {
               <ErrorNotice message={programsError} onRetry={() => setAttempt((n) => n + 1)} />
             ) : upcomingPrograms.length === 0 ? (
               <EmptyState
+                illustration={<NoPrograms />}
                 compact
-                icon={Calendar}
                 title="No upcoming programs"
                 description="No upcoming programs posted yet."
                 action={
@@ -634,8 +635,8 @@ export function UnitHomePage() {
               <ErrorNotice message={rewardsError} onRetry={() => void loadRewards()} />
             ) : rewards.length === 0 ? (
               <EmptyState
+                illustration={<NoRewards />}
                 compact
-                icon={Gift}
                 title="No rewards yet"
                 description="Rewards you can redeem with points will show up here."
               />
@@ -755,7 +756,7 @@ export function UnitHomePage() {
             ) : feedList.length === 0 && !pinnedItem ? (
               <div className="mt-4">
                 <EmptyState
-                  icon={Newspaper}
+                  illustration={<EmptyInbox />}
                   title="Nothing in the feed yet"
                   description="Programs, circulars, and unit updates published by the committee will show up here."
                 />
@@ -843,8 +844,8 @@ export function UnitHomePage() {
               </div>
               {leaderboard.length === 0 && (
                 <EmptyState
+                  illustration={<NoPoints />}
                   compact
-                  icon={Trophy}
                   title="No points yet"
                   description="No points recorded this month yet."
                 />

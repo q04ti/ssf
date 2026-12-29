@@ -1,11 +1,12 @@
 import { TimelineRow } from '../../components/TimelineRow';
 import { isRecent } from '../../lib/recent';
-import { FileText, Paperclip, Search, X } from 'lucide-react';
+import { Paperclip, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { SectionHero } from '../../components/PageHeader';
 import { CircularItemsSkeleton, SectionHeroSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { EmptyState, ErrorNotice, UnitLoadError } from '../../components/StateViews';
+import { NoCirculars, NoResults } from '../../components/Illustrations';
 import { UnitSection } from '../../components/UnitLayout';
 import { useUnit } from '../../hooks/useUnit';
 import { useSwr } from '../../hooks/useSwr';
@@ -157,7 +158,7 @@ export function UnitCircularsPage() {
       ) : circulars.length === 0 ? (
         <div className="mt-8">
           <EmptyState
-            icon={FileText}
+            illustration={<NoCirculars />}
             title="No circulars published yet"
             description="Official notices published by this unit's committee will appear here."
           />
@@ -165,7 +166,7 @@ export function UnitCircularsPage() {
       ) : filtered.length === 0 ? (
         <div className="mt-8">
           <EmptyState
-            icon={FileText}
+            illustration={<NoResults />}
             title="No circulars match"
             description="Nothing matches your search. Clear the keyword or pick All Months to view every notice published by this unit."
             action={

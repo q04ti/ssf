@@ -1,9 +1,8 @@
-import { Inbox, WifiOff } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { WifiOff } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ui } from '../lib/ui';
-import { IconTile } from './Assets';
+import { ErrorIllustration } from './Illustrations';
 
 export function OfflineBanner() {
   const [offline, setOffline] = useState(() =>
@@ -65,19 +64,24 @@ export function EmptyState({
   description,
   action,
   compact = false,
-  icon = Inbox,
+  illustration,
 }: {
   title: string;
   description: string;
   action?: React.ReactNode;
   compact?: boolean;
-  icon?: LucideIcon;
+  /** Line-art illustration from Illustrations.tsx.  */
+  illustration?: ReactNode;
 }) {
   return (
     <div
       className={`rounded-2xl border border-ssf-border bg-white px-6 text-center ${compact ? 'py-8' : 'py-14'}`}
     >
-      <IconTile icon={icon} tone="blue" className="mx-auto mb-4" />
+      {illustration && (
+        <div className={`mx-auto mb-4 flex justify-center [&>svg]:h-auto ${compact ? '[&>svg]:w-24' : '[&>svg]:w-40'}`}>
+          {illustration}
+        </div>
+      )}
       <p className={`font-bold text-ssf-ink ${compact ? 'text-base' : 'text-lg'}`}>{title}</p>
       <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-ssf-muted">{description}</p>
       {action && <div className={compact ? 'mt-3' : 'mt-5'}>{action}</div>}
@@ -88,6 +92,7 @@ export function EmptyState({
 export function UnitLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <main className="mx-auto max-w-xl px-4 py-12">
+      <ErrorIllustration className="mx-auto mb-4 h-auto w-40" />
       <ErrorNotice message={message} onRetry={onRetry} />
       <Link to="/" className="mt-4 inline-flex min-h-[44px] items-center sm:min-h-0 text-sm font-semibold text-ssf-green hover:underline">
         Back to all units

@@ -9,6 +9,7 @@ import { SiteLogo } from '../components/SiteLogo';
 import { KineticHeadline } from '../components/hero/KineticHeadline';
 import { StatTilesSkeleton, UnitCardsSkeleton } from '../components/Skeletons';
 import { EmptyState, ErrorNotice } from '../components/StateViews';
+import { NoResults, NoUnits } from '../components/Illustrations';
 import { useAuth } from '../context/AuthContext';
 import { seedUnitCache } from '../hooks/useUnit';
 import { api } from '../lib/api';
@@ -20,7 +21,7 @@ import { prefersReducedMotion } from '../lib/motion';
 import { markWelcomeSeen, shouldShowWelcome } from '../lib/welcome';
 import { KERALA_DISTRICTS, type UnitSummary } from '../types';
 
-const WelcomeDialog = lazy(() => import('../components/WelcomeDialog'));
+const Onboarding = lazy(() => import('../components/Onboarding'));
 const KeralaMap = lazy(() => import('../components/hero/KeralaMap'));
 const GraphPaperField = lazy(() =>
   import('../components/hero/GraphPaperField').then((m) => ({ default: m.GraphPaperField })),
@@ -43,7 +44,7 @@ function MapSlot({ children }: { children?: ReactNode }) {
 }
 
 export function HomePage() {
-  const { user, hasUnit, activeUnit } = useAuth();
+  const { user, hasUnit, activeUnit, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [units, setUnits] = useState<UnitSummary[]>([]);
   const [trending, setTrending] = useState<Map<string, { rank: number; programs_30d: number; points_30d: number }>>(new Map());
@@ -55,14 +56,15 @@ export function HomePage() {
   const [divisionQuery, setDivisionQuery] = useState('');
   const [welcomeOpen, setWelcomeOpen] = useState(false);
 
-  // First-time visitors get a welcome dialog, opened after first paint so it never delays the page.
+  // First-time visitors get a short onboarding flow (once units have loaded), opened after first paint so it never delays the page.
   // Hover warming gets a fresh budget each time the directory is shown.
   useEffect(() => {
     resetIntentBudget();
   }, []);
 
   useEffect(() => {
-    if (!shouldShowWelcome()) return;
+    // Wait for the auth session so members with a unit skip the unit picker.
+    if (authLoading || !shouldShowWelcome()) return;
     let timer = 0;
     const cancel = afterPaint(() => {
       timer = window.setTimeout(() => setWelcomeOpen(true), 600);
@@ -71,18 +73,22 @@ export function HomePage() {
       cancel();
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [authLoading]);
 
   const closeWelcome = useCallback(() => {
     markWelcomeSeen();
     setWelcomeOpen(false);
   }, []);
 
+  // Esc, the X button and backdrop clicks hide the flow for this visit only; it is shown again next visit.
+  const dismissWelcome = useCallback(() => setWelcomeOpen(false), []);
+
   const findMyUnit = useCallback(() => {
     closeWelcome();
     const section = document.getElementById('units-directory');
     section?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    document.getElementById('home-search')?.focus({ preventScroll: true });
+    // Focus after the dialog unmounts, so its focus restore cannot override this.
+    window.setTimeout(() => document.getElementById('home-search')?.focus({ preventScroll: true }), 0);
   }, [closeWelcome]);
 
   const loadHome = useCallback(async () => {
@@ -168,9 +174,9 @@ export function HomePage() {
 
   return (
     <main className="pb-20">
-      {welcomeOpen && (
+      {welcomeOpen && !loading && units.length > 0 && (
         <Suspense fallback={null}>
-          <WelcomeDialog onClose={closeWelcome} onFindUnit={findMyUnit} />
+          <Onboarding units={rankedUnits} onClose={closeWelcome} onDismiss={dismissWelcome} onSkip={findMyUnit} />
         </Suspense>
       )}
       {/* Platform Hero */}
@@ -402,6 +408,7 @@ export function HomePage() {
           ) : units.length === 0 ? (
             <div className="mt-6">
               <EmptyState
+                illustration={<NoUnits />}
                 title="No units registered yet"
                 description="There are no SSF units published yet. Sign up with your email and create a unit to open the first hub."
                 action={
@@ -416,6 +423,7 @@ export function HomePage() {
           ) : filteredUnits.length === 0 ? (
             <div className="mt-6">
               <EmptyState
+                illustration={<NoResults />}
                 title="No units match your filter"
                 description="Clear your search text or choose All Districts to view registered units."
                 action={
