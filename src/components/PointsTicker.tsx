@@ -10,7 +10,9 @@ export function PointsTicker({ value, delta = 0, className = '' }: { value: numb
   const label = delta > 0 ? `+${delta}` : `${delta}`;
   return (
     <span className={`relative inline-block ${className}`}>
-      <RollingNumber value={value} />
+      <span key={reduced || delta === 0 ? 'static' : `pop:${value}`} className={!reduced && delta !== 0 ? (delta > 0 ? 'ssf-points-pop inline-block' : 'ssf-points-pop-down inline-block') : 'inline-block'}>
+        <RollingNumber value={value} />
+      </span>
       {delta !== 0 && (
         <>
           <span role="status" className="sr-only">

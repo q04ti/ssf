@@ -419,7 +419,7 @@ export function ProgramDetailSkeleton() {
 /** Unit page shell: header block and tab bar. Content goes in children. */
 export function UnitShellSkeleton({ children }: { children?: ReactNode }) {
   return (
-    <div className="relative isolate -mt-[var(--nav-h,0px)] min-h-screen overflow-x-clip pb-16 pt-[var(--nav-h,0px)]">
+    <div className="relative isolate -mt-[var(--nav-h,0px)] min-h-dvh overflow-x-clip pb-16 pt-[var(--nav-h,0px)]">
       <div
         aria-hidden="true"
         style={{

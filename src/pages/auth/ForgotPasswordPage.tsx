@@ -56,6 +56,10 @@ export function ForgotPasswordPage() {
                 <input
                   id="reset-email"
                   type="email"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

@@ -27,6 +27,7 @@ import { useSwipeTabs } from '../hooks/useSwipeTabs';
 import { api } from '../lib/api';
 import { invalidateUnitCache } from '../hooks/useUnit';
 import { getUnitAccentStyle, unitThemeClass } from '../lib/theme';
+import { useStatusBarTint } from '../lib/themeColor';
 import { ui } from '../lib/ui';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import type { Circular, UnitSummary } from '../types';
@@ -214,6 +215,7 @@ export function UnitShell({ unit, children, dockAction, dockStatus: dockActionSt
   const showJoinBar = !isProgramDetail && sectionPath !== 'admin' && ((!membership && !inAnotherUnit) || Boolean(joinMsg));
 
   const accentStyle = getUnitAccentStyle(unit.theme_colour);
+  useStatusBarTint(unit.theme_colour);
   const accentTint = accentStyle ? String((accentStyle as Record<string, string>)['--color-unit-accent-tint']) : null;
   const showDockJoin = !membership && !inAnotherUnit && sectionPath !== 'admin' && !isProgramDetail;
   const dockStatus = !isProgramDetail && sectionPath !== 'admin' ? joinMsg : null;
@@ -236,7 +238,7 @@ export function UnitShell({ unit, children, dockAction, dockStatus: dockActionSt
     atStart && atEnd ? {} : { WebkitMaskImage: fadeMask, maskImage: fadeMask };
 
   return (
-    <div className={`relative isolate -mt-[var(--nav-h,0px)] min-h-screen overflow-x-clip pb-16 pt-[var(--nav-h,0px)] ${unitThemeClass(accentStyle)}`} style={accentStyle}>
+    <div className={`relative isolate -mt-[var(--nav-h,0px)] min-h-dvh overflow-x-clip pb-16 pt-[var(--nav-h,0px)] ${unitThemeClass(accentStyle)}`} style={accentStyle}>
       {sectionPath !== 'admin' && <MoodBackground word={unit.name.split(/\s+/)[0] || unit.name} />}
       <section>
         <HeroSurface>

@@ -1,4 +1,5 @@
 import { Printer } from 'lucide-react';
+import { ShareButton } from '../components/ShareButton';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SiteLogo } from '../components/SiteLogo';
@@ -87,10 +88,13 @@ export function CertificatePage() {
         <Link to="/dashboard" className="inline-flex min-h-[44px] items-center sm:min-h-0 text-sm font-semibold text-ssf-green hover:underline">
           Back to Dashboard
         </Link>
-        <button type="button" onClick={() => window.print()} className={ui.btnPrimary}>
-          <Printer className="h-4 w-4" aria-hidden="true" />
-          Download / Print as PDF
-        </button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <ShareButton title="My SSF certificate" text="I earned my certificate on SSF Unit Hub." url={window.location.origin} />
+          <button type="button" onClick={() => window.print()} className={ui.btnPrimary}>
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            Download / Print as PDF
+          </button>
+        </div>
       </div>
 
       <div className="certificate-sheet rounded-xl border-2 border-ssf-green bg-white p-8 text-center sm:p-14 print:break-inside-avoid">

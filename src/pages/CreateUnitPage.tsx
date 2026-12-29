@@ -211,6 +211,9 @@ export function CreateUnitPage() {
                 <span className="pl-3.5 text-xs font-medium text-ssf-muted">/u/</span>
                 <input
                   id="unit-slug"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   type="text"
                   required
                   disabled={Boolean(editingRejected)}
@@ -300,6 +303,7 @@ export function CreateUnitPage() {
                 <input
                   id="unit-wa"
                   type="tel"
+                  inputMode="tel"
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
                   placeholder="WhatsApp number with country code"

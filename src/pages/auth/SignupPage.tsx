@@ -127,6 +127,8 @@ export function SignupPage() {
                   type="text"
                   required
                   value={fullName}
+                  autoComplete="name"
+                  autoCapitalize="words"
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Your full name"
                   className={`${ui.input} pl-10`}
@@ -143,6 +145,10 @@ export function SignupPage() {
                 <input
                   id="signup-email"
                   type="email"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -161,6 +167,8 @@ export function SignupPage() {
                 <input
                   id="signup-phone"
                   type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="Phone number"

@@ -102,7 +102,7 @@ export function UnitProgramsPage() {
           />
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div className="ssf-stagger grid gap-4">
           {upcomingVisible.map((p) => (
             <ProgramRsvp key={p.id} programId={p.id} gated>
             {({ info, ref }) => {
@@ -174,7 +174,7 @@ export function UnitProgramsPage() {
             </ProgramRsvp>
           ))}
           {pastVisible.length > 0 && (
-            <div className={`${ui.panel} divide-y divide-ssf-border !py-2`}>
+            <div className={`${ui.panel} ssf-stagger divide-y divide-ssf-border !py-2`}>
               {pastVisible.map((p) => (
                 <TimelineRow
                   key={p.id}

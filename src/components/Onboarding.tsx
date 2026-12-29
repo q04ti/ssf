@@ -132,7 +132,7 @@ export default function Onboarding({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="ssf-welcome-card relative flex h-full w-full flex-col overflow-y-auto bg-white p-5 sm:h-auto sm:max-h-[90vh] sm:max-w-md sm:rounded-2xl sm:border sm:border-ssf-border sm:p-7 sm:shadow-[0_24px_48px_-12px_rgba(17,24,39,0.35)]"
+        className="ssf-welcome-card relative flex h-full w-full flex-col overflow-y-auto bg-white p-5 sm:h-auto sm:max-h-[90dvh] sm:max-w-md sm:rounded-2xl sm:border sm:border-ssf-border sm:p-7 sm:shadow-[0_24px_48px_-12px_rgba(17,24,39,0.35)]"
       >
         <button
           type="button"
@@ -188,6 +188,7 @@ export default function Onboarding({
                 />
                 <input
                   type="search"
+                  enterKeyHint="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search by name, district or division"

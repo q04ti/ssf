@@ -243,6 +243,7 @@ export function UnitDock({
 
       <nav
         ref={barRef}
+        data-dock
         aria-label={label}
         className="ssf-dock ssf-glass ssf-unit-surface no-print fixed inset-x-[12px] bottom-[max(12px,env(safe-area-inset-bottom))] z-40 mx-auto h-14 max-w-md rounded-full border border-ssf-border p-1 shadow-[0_10px_28px_-10px_rgba(17,24,39,0.3)] max-[359px]:inset-x-[6px] sm:hidden"
       >

@@ -184,7 +184,7 @@ export function UnitCircularsPage() {
           />
         </div>
       ) : (
-        <div className={`${ui.panel} divide-y divide-ssf-border !py-2`}>
+        <div className={`${ui.panel} ssf-stagger divide-y divide-ssf-border !py-2`}>
           {filtered.map((c) => (
             <TimelineRow
               key={c.id}

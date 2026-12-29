@@ -1,6 +1,7 @@
 import FadeImage from '../../components/FadeImage';
 import { IconTile } from '../../components/Assets';
-import { Calendar, Check, CheckCircle2, Clock, MapPin, QrCode, Share2, Users } from 'lucide-react';
+import { Calendar, Check, CheckCircle2, Clock, MapPin, QrCode, Users } from 'lucide-react';
+import { ShareButton } from '../../components/ShareButton';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ProgramDetailSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
@@ -296,15 +297,12 @@ export function UnitProgramDetailPage() {
                   </span>
                 )}
 
-                <a
-                  href={getWhatsAppShareUrl(program, unit)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={ui.btnSecondary}
-                >
-                  <Share2 className="h-4 w-4 text-ssf-green" aria-hidden="true" />
-                  WhatsApp Share
-                </a>
+                <ShareButton
+                  title={program.title}
+                  text={`${program.title} | ${formatDate(program.date)} | ${program.venue} | ${unit.name}`}
+                  url={window.location.href}
+                  fallbackHref={getWhatsAppShareUrl(program, unit)}
+                />
               </div>
               <p role="status" className="sr-only">{rsvpNote}</p>
               {!user && (

@@ -46,7 +46,7 @@
   html {
     overflow-y: scroll;
     scrollbar-gutter: stable;
-    font-family: 'Inter', 'Noto Sans Malayalam', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Inter', 'Inter Fallback', 'Noto Sans Malayalam', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #FFFFFF;
     color: var(--ssf-muted);
   }
@@ -62,7 +62,7 @@
   h2,
   h3,
   .font-display {
-    font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
+    font-family: 'Inter', 'Inter Fallback', 'Noto Sans Malayalam', system-ui, sans-serif;
     letter-spacing: -0.025em;
     line-height: 1.15;
     color: var(--ssf-ink);
@@ -739,5 +739,106 @@ html[data-unit-surface] .ssf-nav-scrolled::after {
 @media (prefers-reduced-motion: no-preference) {
   .ssf-illustration {
     animation: ssf-fade-in 0.4s ease-out both;
+  }
+}
+
+/* ---- Mobile polish ---- */
+
+/* Fonts: a local face tuned to Inter's size, so text does not jump when Inter arrives. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Roboto');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+/* Landscape phones with a notch: keep content out of the cut-out. */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Press feel on touch: shrinks under the finger, springs back. Uses the scale property, so it never fights transforms. */
+@media (hover: none) and (pointer: coarse) {
+  button:not(:disabled),
+  [role='button'],
+  .ssf-press {
+    -webkit-tap-highlight-color: transparent;
+    transition-property: scale, background-color, border-color, color, box-shadow, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  button:not(:disabled):active,
+  [role='button']:active,
+  .ssf-press:active {
+    scale: 0.96;
+    transition-duration: 70ms;
+  }
+}
+
+/* Typing: the dock steps aside while the keyboard is open, and fields never hide under it. */
+html[data-kb-open] [data-dock] {
+  display: none;
+}
+html {
+  scroll-padding-bottom: 35dvh;
+}
+
+/* Lists fill in one by one. Opacity and a small rise, first ten only. */
+@keyframes ssf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ssf-stagger > * {
+  animation: ssf-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ssf-stagger > :nth-child(2) { animation-delay: 50ms; }
+.ssf-stagger > :nth-child(3) { animation-delay: 100ms; }
+.ssf-stagger > :nth-child(4) { animation-delay: 150ms; }
+.ssf-stagger > :nth-child(5) { animation-delay: 200ms; }
+.ssf-stagger > :nth-child(6) { animation-delay: 250ms; }
+.ssf-stagger > :nth-child(7) { animation-delay: 300ms; }
+.ssf-stagger > :nth-child(8) { animation-delay: 350ms; }
+.ssf-stagger > :nth-child(9) { animation-delay: 400ms; }
+.ssf-stagger > :nth-child(n + 10) { animation-delay: 450ms; }
+
+/* Points: the number pops with a glow, and the +N flies up bigger. */
+@keyframes ssf-points-pop {
+  0% { transform: scale(1); text-shadow: 0 0 0 transparent; }
+  35% { transform: scale(1.28); text-shadow: 0 0 14px color-mix(in srgb, var(--color-ssf-brand-green) 70%, transparent); }
+  100% { transform: scale(1); text-shadow: 0 0 0 transparent; }
+}
+@keyframes ssf-points-pop-down {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.88); }
+  100% { transform: scale(1); }
+}
+.ssf-points-pop { animation: ssf-points-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ssf-points-pop-down { animation: ssf-points-pop-down 500ms ease-out; }
+@keyframes ssf-points-float {
+  0% { opacity: 0; transform: translate(0, 10px) scale(0.6); }
+  18% { opacity: 1; transform: translate(4px, -4px) scale(1.2); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(10px, -34px) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ssf-stagger > *,
+  .ssf-points-pop,
+  .ssf-points-pop-down {
+    animation: none;
+  }
+  button:not(:disabled):active,
+  [role='button']:active,
+  .ssf-press:active {
+    scale: none;
   }
 }

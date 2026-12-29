@@ -357,6 +357,9 @@ export function HomePage() {
                   <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted max-sm:left-2 max-sm:top-2.5 max-sm:h-3.5 max-sm:w-3.5" aria-hidden="true" />
                   <input
                     id="home-search"
+                    inputMode="search"
+                    enterKeyHint="search"
+                    autoCorrect="off"
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
