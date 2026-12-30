@@ -842,3 +842,18 @@ html {
     scale: none;
   }
 }
+/* ---- Touch performance ---- */
+/* On phones the full-screen grain used mix-blend-mode, which makes the GPU re-blend the whole page on every
+   scroll frame. A plain overlay looks the same on the white page and costs far less. */
+@media (hover: none) and (pointer: coarse) {
+  body::before {
+    mix-blend-mode: normal;
+    opacity: 0.16;
+  }
+  /* Smaller blur radius: same frosted look, a fraction of the work. */
+  .ssf-glass,
+  .ssf-unit-surface {
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+  }
+}
