@@ -1,7 +1,8 @@
 import FadeImage from '../../components/FadeImage';
 import { IconTile } from '../../components/Assets';
-import { Calendar, Check, CheckCircle2, Clock, MapPin, QrCode, Users } from 'lucide-react';
+import { Calendar, CalendarPlus, Check, CheckCircle2, Clock, MapPin, QrCode, Users } from 'lucide-react';
 import { ShareButton } from '../../components/ShareButton';
+import { buildProgramIcs, downloadIcs } from '../../lib/calendarFile';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ProgramDetailSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
@@ -297,6 +298,17 @@ export function UnitProgramDetailPage() {
                   </span>
                 )}
 
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ics = buildProgramIcs(program, unit.name, window.location.href);
+                    if (ics) downloadIcs(ics, `.ics`);
+                  }}
+                  className={ui.btnSecondary}
+                >
+                  <CalendarPlus className="h-4 w-4 text-ssf-green" aria-hidden="true" />
+                  Add to calendar
+                </button>
                 <ShareButton
                   title={program.title}
                   text={`${program.title} | ${formatDate(program.date)} | ${program.venue} | ${unit.name}`}

@@ -1,4 +1,5 @@
-import { Award, Building2, Calendar, CalendarCheck, ClipboardCheck, Compass, FileBadge, FileText, MapPin, Megaphone, Plus, Trophy } from 'lucide-react';
+import { Award, Building2, Calendar, CalendarCheck, ClipboardCheck, Compass, FileBadge, FileText, MapPin, Megaphone, Plus, Share2, Trophy } from 'lucide-react';
+import { shareProgressCard } from '../lib/shareCard';
 import { IconTile } from '../components/Assets';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -306,6 +307,25 @@ export function DashboardPage() {
                     Download {approvedMembership.level} Certificate
                   </Link>
                 )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const colour = (approvedMembership.unit as { theme_colour?: string | null }).theme_colour;
+                    void shareProgressCard({
+                      name: user?.full_name ?? 'SSF member',
+                      unitName: approvedMembership.unit.name,
+                      district: approvedMembership.unit.district,
+                      points: approvedMembership.total_points,
+                      level: approvedMembership.level,
+                      streakWeeks: streak,
+                      accent: colour && colour.toLowerCase() !== '#059669' ? colour : '#17562A',
+                    });
+                  }}
+                  className="relative z-10 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/40 bg-white/15 px-4 py-2 text-xs font-semibold text-white hover:bg-white/25"
+                >
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Share my progress
+                </button>
                 <button
                   type="button"
                   disabled={leavingUnit}
