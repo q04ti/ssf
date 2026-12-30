@@ -43,7 +43,7 @@ async function compressImage(file: File): Promise<Blob> {
  * uploads straight to the B2 bucket, and returns the stable app URL to save with the record.
  * Throws an Error with a plain message on any failure.
  */
-export async function uploadUnitImage(file: File, unitId: string, kind: 'updates' | 'rewards'): Promise<string> {
+export async function uploadUnitImage(file: File, unitId: string, kind: 'updates' | 'rewards' | 'photos'): Promise<string> {
   const blob = await compressImage(file);
   const { data } = (await supabase?.auth.getSession()) ?? { data: { session: null } };
   const token = data.session?.access_token;
@@ -73,7 +73,7 @@ export async function uploadUnitImage(file: File, unitId: string, kind: 'updates
   return info.imageUrl;
 }
 
-const STORED_KEY_RE = /^units\/[0-9a-f-]{36}\/(updates|rewards)\/[0-9a-f-]{36}\.(jpg|png|webp)$/i;
+const STORED_KEY_RE = /^units\/[0-9a-f-]{36}\/(updates|rewards|photos)\/[0-9a-f-]{36}\.(jpg|png|webp)$/i;
 
 /**
  * Best-effort: deletes the B2 object behind a stored `/api/image?key=...` URL.

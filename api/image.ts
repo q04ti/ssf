@@ -1,4 +1,4 @@
-// GET /api/image?key=units/<unit>/<updates|rewards>/<uuid>.<ext>
+// GET /api/image?key=units/<unit>/<updates|rewards|photos>/<uuid>.<ext>
 // The bucket is private, so saved image URLs point here. This redirects to a short-lived
 // presigned GET URL. Keys are unguessable UUIDs and the key format is strictly validated.
 import { KEY_RE, VIEW_URL_TTL_SECONDS, getB2, presign } from './_lib/b2.js';

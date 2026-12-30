@@ -1,7 +1,7 @@
 // POST /api/upload-url
 // Header: Authorization: Bearer <supabase access token>
-// Body:   { unitId, kind: 'updates' | 'rewards', contentType, size }
-// Verifies the caller is an admin of that unit, then returns a short-lived presigned PUT URL.
+// Body:   { unitId, kind: 'updates' | 'rewards' | 'photos', contentType, size }
+// Verifies the caller is an admin of that unit (for 'photos', an approved member of it), then returns a short-lived presigned PUT URL.
 // The browser uploads the file straight to the private B2 bucket with that URL.
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -49,9 +49,16 @@ export async function POST(request: Request): Promise<Response> {
   });
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) return json({ error: 'Your session has expired. Sign in again.' }, 401);
-  const { data: isAdmin, error: adminError } = await supabase.rpc('is_unit_admin', { check_unit: unitId });
-  if (adminError) return json({ error: 'Could not verify unit admin access.' }, 502);
-  if (isAdmin !== true) return json({ error: 'Only admins of this unit can upload images.' }, 403);
+  if (kind === 'photos') {
+    // Program photo wall: any approved member of the unit may add photos.
+    const { data: isMember, error: memberError } = await supabase.rpc('is_unit_member', { check_unit: unitId });
+    if (memberError) return json({ error: 'Could not verify unit membership.' }, 502);
+    if (isMember !== true) return json({ error: 'Only members of this unit can add photos.' }, 403);
+  } else {
+    const { data: isAdmin, error: adminError } = await supabase.rpc('is_unit_admin', { check_unit: unitId });
+    if (adminError) return json({ error: 'Could not verify unit admin access.' }, 502);
+    if (isAdmin !== true) return json({ error: 'Only admins of this unit can upload images.' }, 403);
+  }
 
   const key = buildKey(unitId, kind as ImageKind, ALLOWED_TYPES[contentType]);
   const uploadUrl = await presign(b2, 'PUT', key, UPLOAD_URL_TTL_SECONDS, contentType);

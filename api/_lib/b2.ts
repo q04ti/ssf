@@ -11,12 +11,12 @@ export const MAX_UPLOAD_BYTES = 1_500_000; // 1.5 MB, client compresses well bel
 export const UPLOAD_URL_TTL_SECONDS = 120;
 export const VIEW_URL_TTL_SECONDS = 3600;
 
-export type ImageKind = 'updates' | 'rewards';
-export const IMAGE_KINDS: readonly ImageKind[] = ['updates', 'rewards'];
+export type ImageKind = 'updates' | 'rewards' | 'photos';
+export const IMAGE_KINDS: readonly ImageKind[] = ['updates', 'rewards', 'photos'];
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 export const UUID_RE = new RegExp(`^${UUID}$`, 'i');
-export const KEY_RE = new RegExp(`^units/${UUID}/(updates|rewards)/${UUID}\\.(jpg|png|webp)$`, 'i');
+export const KEY_RE = new RegExp(`^units/${UUID}/(updates|rewards|photos)/${UUID}\\.(jpg|png|webp)$`, 'i');
 
 interface B2Config {
   client: AwsClient;

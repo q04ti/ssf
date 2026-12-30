@@ -33,7 +33,20 @@ export async function POST(request: Request): Promise<Response> {
   if (userError || !userData.user) return json({ error: 'Your session has expired. Sign in again.' }, 401);
   const { data: isAdmin, error: adminError } = await supabase.rpc('is_unit_admin', { check_unit: unitId });
   if (adminError) return json({ error: 'Could not verify unit admin access.' }, 502);
-  if (isAdmin !== true) return json({ error: 'Only admins of this unit can delete images.' }, 403);
+  if (isAdmin !== true) {
+    // A member may delete the photo they added themselves to the photo wall.
+    let ownPhoto = false;
+    if (key.split('/')[2]?.toLowerCase() === 'photos') {
+      const { data: row } = await supabase
+        .from('program_photos')
+        .select('id')
+        .eq('image_url', `/api/image?key=${encodeURIComponent(key)}`)
+        .eq('uploaded_by', userData.user.id)
+        .maybeSingle();
+      ownPhoto = Boolean(row);
+    }
+    if (!ownPhoto) return json({ error: 'Only admins of this unit can delete images.' }, 403);
+  }
 
   let res: Response;
   try {

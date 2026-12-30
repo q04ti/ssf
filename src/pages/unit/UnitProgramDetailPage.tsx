@@ -2,6 +2,7 @@ import FadeImage from '../../components/FadeImage';
 import { IconTile } from '../../components/Assets';
 import { Calendar, CalendarPlus, Check, CheckCircle2, Clock, MapPin, QrCode, ScanLine, Users } from 'lucide-react';
 import { ShareButton } from '../../components/ShareButton';
+import { PhotoWall } from '../../components/PhotoWall';
 
 const QrScanner = lazy(() => import('../../components/QrScanner'));
 
@@ -417,6 +418,14 @@ export function UnitProgramDetailPage() {
               </Suspense>
             )}
           </section>
+
+          <PhotoWall
+            programId={program.id}
+            unitId={program.unit_id}
+            userId={user?.id ?? null}
+            canAdd={isApprovedMember}
+            isUnitAdmin={isApprovedMember && membership?.role === 'admin'}
+          />
 
           <section className={ui.panel}>
             <div className="flex items-center justify-between">
