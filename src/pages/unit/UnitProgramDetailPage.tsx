@@ -1,9 +1,22 @@
 import FadeImage from '../../components/FadeImage';
 import { IconTile } from '../../components/Assets';
-import { Calendar, CalendarPlus, Check, CheckCircle2, Clock, MapPin, QrCode, Users } from 'lucide-react';
+import { Calendar, CalendarPlus, Check, CheckCircle2, Clock, MapPin, QrCode, ScanLine, Users } from 'lucide-react';
 import { ShareButton } from '../../components/ShareButton';
+
+const QrScanner = lazy(() => import('../../components/QrScanner'));
+
+/** A venue QR holds either the plain code or a link ending in ?code=XXXX. */
+function codeFromScan(text: string): string {
+  try {
+    const fromUrl = new URL(text).searchParams.get('code');
+    if (fromUrl) return fromUrl.trim().toUpperCase();
+  } catch {
+    // Not a link: treat the text itself as the code.
+  }
+  return text.trim().toUpperCase();
+}
 import { buildProgramIcs, downloadIcs } from '../../lib/calendarFile';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ProgramDetailSkeleton, UnitShellSkeleton } from '../../components/Skeletons';
 import { ErrorNotice } from '../../components/StateViews';
@@ -47,6 +60,11 @@ export function UnitProgramDetailPage() {
   const [checkInMsg, setCheckInMsg] = useState<string | null>(null);
   const [checkInErr, setCheckInErr] = useState<string | null>(null);
   const [checkingIn, setCheckingIn] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const handleScan = useCallback((text: string) => {
+    setCheckInCode(codeFromScan(text));
+    setScanning(false);
+  }, []);
 
   const loadData = useCallback(async () => {
     if (!id || !unit?.id) {
@@ -361,9 +379,19 @@ export function UnitProgramDetailPage() {
             ) : (
               <form onSubmit={handleCheckInSubmit} className="mt-4 space-y-3">
                 <div>
-                  <label htmlFor="venue-checkin-code" className={ui.label}>
-                    Venue Code
-                  </label>
+                  <div className="flex items-center justify-between gap-3">
+                    <label htmlFor="venue-checkin-code" className={ui.label}>
+                      Venue Code
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setScanning(true)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-ssf-green hover:bg-ssf-green-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green"
+                    >
+                      <ScanLine className="h-4 w-4" aria-hidden="true" />
+                      Scan QR
+                    </button>
+                  </div>
                   <input
                     id="venue-checkin-code"
                     type="text"
@@ -383,6 +411,11 @@ export function UnitProgramDetailPage() {
 
             {checkInMsg && <p role="status" className="mt-2.5 text-xs font-medium text-ssf-green">{checkInMsg}</p>}
             {checkInErr && <p role="alert" className="mt-2.5 text-xs font-medium text-ssf-danger">{checkInErr}</p>}
+            {scanning && (
+              <Suspense fallback={null}>
+                <QrScanner onResult={handleScan} onClose={() => setScanning(false)} />
+              </Suspense>
+            )}
           </section>
 
           <section className={ui.panel}>
