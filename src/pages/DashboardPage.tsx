@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { Award, Building2, Calendar, CalendarCheck, ClipboardCheck, Compass, FileBadge, FileText, MapPin, Megaphone, Plus, Share2, Trophy } from 'lucide-react';
 import { shareProgressCard } from '../lib/shareCard';
 import { IconTile } from '../components/Assets';
@@ -170,7 +171,7 @@ export function DashboardPage() {
           !hasUnit && (
             <Link to="/create-unit" className={ui.btnPrimary}>
               <Plus className="h-4 w-4" aria-hidden="true" />
-              Create a Unit
+              {t('Create a Unit')}
             </Link>
           )
         }
@@ -248,7 +249,7 @@ export function DashboardPage() {
       {approvedMembership ? (
         <section>
           {user && <div className="mb-6"><PushToggle userId={user.id} /></div>}
-          <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Trophy} />My Unit and Points</h2>
+          <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Trophy} />{t('My Unit and Points')}</h2>
           <div className="mt-5 grid gap-8 lg:grid-cols-12">
             {/* Unit Card */}
             <div className="relative min-w-0 rounded-2xl bg-ssf-green p-6 text-white transition-transform duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 sm:p-7 lg:col-span-5">
@@ -275,7 +276,7 @@ export function DashboardPage() {
                   <p className="text-6xl font-bold tabular-nums text-white">
                     <PointsTicker value={approvedMembership.total_points} delta={pointsDelta} />
                   </p>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Verified Points</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-white/90">{t('Verified Points')}</p>
                 </div>
                 <Trophy className="h-9 w-9 text-white" aria-hidden="true" />
               </div>
@@ -287,7 +288,7 @@ export function DashboardPage() {
               )}
 
               <div className="mt-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-white/90">My Badges</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-white/90">{t('My Badges')}</p>
                 {approvedMembership.badges.length === 0 ? (
                   <p className="mt-1.5 text-xs text-white/85">Attend your first program to earn a badge.</p>
                 ) : (
@@ -326,7 +327,7 @@ export function DashboardPage() {
                   className="relative z-10 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/40 bg-white/15 px-4 py-2 text-xs font-semibold text-white hover:bg-white/25"
                 >
                   <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Share my progress
+                  {t('Share my progress')}
                 </button>
                 <button
                   type="button"
@@ -353,7 +354,7 @@ export function DashboardPage() {
                     to={`/u/${approvedMembership.unit.slug}/programs`}
                     className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline"
                   >
-                    All programs
+                    {t('All programs')}
                   </Link>
                 </div>
                 {unitPrograms.length === 0 ? (
@@ -464,7 +465,7 @@ export function DashboardPage() {
         </section>
       ) : !pendingMembership ? (
         <section>
-          <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Trophy} />My Unit and Points</h2>
+          <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Trophy} />{t('My Unit and Points')}</h2>
           <div className="mt-4">
             <EmptyState
               illustration={<NoUnits />}
@@ -476,7 +477,7 @@ export function DashboardPage() {
                     Browse all units
                   </Link>
                   <Link to="/create-unit" className={ui.btnPrimary}>
-                    Create a Unit
+                    {t('Create a Unit')}
                   </Link>
                 </div>
               }

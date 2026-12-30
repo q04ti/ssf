@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { WifiOff } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -48,11 +49,11 @@ export function ErrorNotice({
       role="alert"
       className="rounded-2xl border border-ssf-danger-border bg-ssf-danger-bg p-5 text-sm text-ssf-danger"
     >
-      <p className="font-semibold">Something went wrong</p>
+      <p className="font-semibold">{t('Something went wrong')}</p>
       <p className="mt-1 text-xs leading-relaxed text-ssf-muted">{message}</p>
       {onRetry && (
         <button type="button" onClick={onRetry} className={`${ui.btnSecondary} mt-3 text-xs`}>
-          Try again
+          {t('Try again')}
         </button>
       )}
     </div>

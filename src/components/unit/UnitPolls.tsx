@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Plus, Trash2, X } from 'lucide-react';
 import { IconTile } from '../Assets';
@@ -92,12 +93,12 @@ export function UnitPolls({ unitId, isMember, isAdmin }: UnitPollsProps) {
       <div className={`flex flex-wrap items-center justify-between gap-2 ${ui.sectionHeader}`}>
         <h2 id="polls-heading" className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink">
           <IconTile icon={BarChart3} />
-          Polls
+          {t('Polls')}
         </h2>
         {isAdmin && !composing && (
           <button type="button" onClick={() => setComposing(true)} className={`${ui.btnSecondary} text-xs`}>
             <Plus className="h-4 w-4" aria-hidden="true" />
-            New poll
+            {t('New poll')}
           </button>
         )}
       </div>
@@ -221,7 +222,7 @@ function Composer({
     <form onSubmit={submit} className="mt-4 space-y-3 rounded-2xl border border-ssf-border bg-ssf-subtle p-4">
       <div>
         <label htmlFor="poll-question" className={ui.label}>
-          Question
+          {t('Question')}
         </label>
         <input
           id="poll-question"
@@ -265,7 +266,7 @@ function Composer({
             className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-ssf-green hover:underline"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            Add option
+            {t('Add option')}
           </button>
         )}
       </div>
@@ -291,7 +292,7 @@ function Composer({
           {busy ? 'Creating...' : 'Post poll'}
         </button>
         <button type="button" onClick={onCancel} className={`${ui.btnSecondary} text-xs`}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>

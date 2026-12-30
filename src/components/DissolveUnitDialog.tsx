@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ui } from '../lib/ui';
@@ -115,7 +116,7 @@ export function DissolveUnitDialog({
             disabled={busy}
             className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-ssf-line-strong bg-white px-5 py-2.5 text-sm font-semibold text-ssf-ink transition hover:bg-ssf-subtle active:scale-[0.98] disabled:opacity-60"
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"

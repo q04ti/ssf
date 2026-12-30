@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { CheckCircle2, KeyRound } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -164,7 +165,7 @@ export function ResetPasswordPage() {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder={t('At least 6 characters')}
                   className={`${ui.input} pl-10`}
                 />
               </div>

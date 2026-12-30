@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { ui } from '../lib/ui';
@@ -75,7 +76,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="mt-3 flex flex-wrap gap-2">
             {!chunk && (
               <button type="button" onClick={() => this.setState({ error: null })} className={`${ui.btnSecondary} text-xs`}>
-                Try again
+                {t('Try again')}
               </button>
             )}
             <button type="button" onClick={() => window.location.reload()} className={`${ui.btnSecondary} text-xs`}>

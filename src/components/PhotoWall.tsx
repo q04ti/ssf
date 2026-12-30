@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, ChevronLeft, ChevronRight, Trash2, X } from 'lucide-react';
 import { IconTile } from './Assets';
@@ -78,7 +79,7 @@ export function PhotoWall({ programId, unitId, userId, canAdd, isUnitAdmin = fal
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <IconTile icon={Camera} />
-          <h3 className="text-lg font-bold text-ssf-ink">Photo Wall</h3>
+          <h3 className="text-lg font-bold text-ssf-ink">{t('Photo Wall')}</h3>
         </div>
         {canAdd && (
           <>

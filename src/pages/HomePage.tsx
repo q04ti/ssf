@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { Building2, ClipboardCheck, Info, Search, Users } from 'lucide-react';
 import { CountUp } from '../components/CountUp';
 import { HeroSurface, IconTile } from '../components/Assets';
@@ -195,7 +196,7 @@ export function HomePage() {
                   <SiteLogo size="lg" className="shrink-0 !h-20 sm:!h-36" />
                   <div className="min-w-0 sm:contents">
                     <p className={`${ui.eyebrow}`}>
-                      Sunni Students Federation, Kerala
+                      {t('Sunni Students Federation, Kerala')}
                     </p>
                     <KineticHeadline className="mt-2 break-words text-[28px] font-bold leading-[1.05] tracking-tight text-ssf-ink sm:mt-3 sm:text-6xl" />
                   </div>
@@ -209,7 +210,7 @@ export function HomePage() {
                   {hasUnit && activeUnit ? (
                     <>
                       <Link to="/dashboard" className={ui.btnPrimary}>
-                        Go to My Dashboard
+                        {t('Go to My Dashboard')}
                       </Link>
                       {activeUnit.status === 'approved' && (
                         <Link to={`/u/${activeUnit.slug}`} className={ui.btnSecondary}>
@@ -220,17 +221,17 @@ export function HomePage() {
                         href="#units-directory"
                         className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-ssf-green hover:underline"
                       >
-                        Browse Units
+                        {t('Browse Units')}
                       </a>
                     </>
                   ) : units.length > 0 ? (
                     <>
                       <a href="#units-directory" className={ui.btnPrimary}>
-                        Browse Units
+                        {t('Browse Units')}
                       </a>
                       {!user && (
                         <Link to="/auth/signup" className={ui.btnSecondary}>
-                          Sign up
+                          {t('Sign up')}
                         </Link>
                       )}
                     </>
@@ -238,7 +239,7 @@ export function HomePage() {
                     <>
                       {user ? (
                         <Link to="/dashboard" className={ui.btnSecondary}>
-                          My Dashboard
+                          {t('My Dashboard')}
                         </Link>
                       ) : (
                         <>
@@ -246,7 +247,7 @@ export function HomePage() {
                             Sign up to get started
                           </Link>
                           <Link to="/auth/login" className={ui.btnSecondary}>
-                            Log in
+                            {t('Log in')}
                           </Link>
                         </>
                       )}
@@ -263,19 +264,19 @@ export function HomePage() {
                 ) : units.length > 0 && (
                   <dl className="mt-5 grid grid-cols-3 gap-4 border-t border-ssf-border pt-4 sm:mt-12 sm:pt-6">
                     <div>
-                      <dt className="text-xs font-medium text-ssf-muted">Active units</dt>
+                      <dt className="text-xs font-medium text-ssf-muted">{t('Active units')}</dt>
                       <dd className="mt-1 text-2xl font-bold tabular-nums text-ssf-green sm:text-3xl">
                         <CountUp value={units.length} />
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-medium text-ssf-muted">Total members</dt>
+                      <dt className="text-xs font-medium text-ssf-muted">{t('Total members')}</dt>
                       <dd className="mt-1 text-2xl font-bold tabular-nums text-ssf-green sm:text-3xl">
                         <CountUp value={totalMembers} />
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-medium text-ssf-muted">Districts represented</dt>
+                      <dt className="text-xs font-medium text-ssf-muted">{t('Districts represented')}</dt>
                       <dd className="mt-1 text-2xl font-bold tabular-nums text-ssf-green sm:text-3xl">
                         <CountUp value={districtsCovered} />
                       </dd>
@@ -303,7 +304,7 @@ export function HomePage() {
                     {units.length === 0 ? 'Set up your unit committee hub' : 'How unit hubs work'}
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-ssf-muted">
-                    Every SSF unit runs its own independent page. District and division serve only as directory filters.
+                    {t('Every SSF unit runs its own independent page. District and division serve only as directory filters.')}
                   </p>
                   <ol className="mt-5 space-y-3.5 text-sm text-ssf-ink">
                     <li className="flex items-start gap-3 border-t border-ssf-divider pt-3.5">
@@ -335,7 +336,7 @@ export function HomePage() {
         <section id="units-directory" className="scroll-mt-20">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Building2} />Find Your SSF Unit</h2>
+              <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Building2} />{t('Find Your SSF Unit')}</h2>
               <p className="mt-1 text-[15px] text-ssf-muted">
                 {isFiltering
                   ? "Filter by district or division to open a unit's page."
@@ -351,7 +352,7 @@ export function HomePage() {
             <div className="mt-6 flex gap-2 sm:grid sm:grid-cols-12 sm:gap-3">
               <div className="min-w-0 flex-1 transition-[flex-grow] duration-300 focus-within:flex-[4] motion-reduce:transition-none sm:flex-none sm:transition-none sm:col-span-5">
                 <label htmlFor="home-search" className={`${ui.label} sr-only sm:not-sr-only`}>
-                  Unit Name
+                  {t('Unit Name')}
                 </label>
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted max-sm:left-2 max-sm:top-2.5 max-sm:h-3.5 max-sm:w-3.5" aria-hidden="true" />
@@ -363,14 +364,14 @@ export function HomePage() {
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search by unit name"
+                    placeholder={t('Search by unit name')}
                     className={`${ui.input} pl-9 max-sm:pl-7 max-sm:min-h-[44px] sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
                   />
                 </div>
               </div>
               <div className="min-w-0 flex-1 transition-[flex-grow] duration-300 focus-within:flex-[4] motion-reduce:transition-none sm:flex-none sm:transition-none sm:col-span-4">
                 <label htmlFor="home-district" className={`${ui.label} sr-only sm:not-sr-only`}>
-                  District
+                  {t('District')}
                 </label>
                 <select
                   id="home-district"
@@ -378,7 +379,7 @@ export function HomePage() {
                   onChange={(e) => setDistrict(e.target.value)}
                   className={`${ui.input} max-sm:min-h-[44px] sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
                 >
-                  <option value="All">All Districts</option>
+                  <option value="All">{t('All Districts')}</option>
                   {KERALA_DISTRICTS.map((d) => (
                     <option key={d} value={d}>
                       {d}
@@ -388,14 +389,14 @@ export function HomePage() {
               </div>
               <div className="min-w-0 flex-1 transition-[flex-grow] duration-300 focus-within:flex-[4] motion-reduce:transition-none sm:flex-none sm:transition-none sm:col-span-3">
                 <label htmlFor="home-division" className={`${ui.label} sr-only sm:not-sr-only`}>
-                  Division
+                  {t('Division')}
                 </label>
                 <input
                   id="home-division"
                   type="text"
                   value={divisionQuery}
                   onChange={(e) => setDivisionQuery(e.target.value)}
-                  placeholder="Division"
+                  placeholder={t('Division')}
                   className={`${ui.input} max-sm:min-h-[44px] sm:min-h-[36px] max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5 max-sm:text-xs max-sm:truncate`}
                 />
               </div>
@@ -417,7 +418,7 @@ export function HomePage() {
                 action={
                   !user ? (
                     <Link to="/auth/signup" className={ui.btnSecondary}>
-                      Sign up
+                      {t('Sign up')}
                     </Link>
                   ) : undefined
                 }

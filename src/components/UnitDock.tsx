@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { Download, Ellipsis, Search, Settings, UserPlus, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -304,7 +305,7 @@ export function UnitDock({
                 <span data-dock-icon className="inline-flex">
                   <Ellipsis className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span className={moreActive ? activeLabel : 'sr-only'}>More</span>
+                <span className={moreActive ? activeLabel : 'sr-only'}>{t('More')}</span>
               </button>
             </li>
             {showJoin && (
@@ -327,7 +328,7 @@ export function UnitDock({
         </div>
       </nav>
 
-      <BottomSheet open={moreOpen} onClose={closeMore} title="More">
+      <BottomSheet open={moreOpen} onClose={closeMore} title={t('More')}>
         <ul className="space-y-1">
           {sheetItems.map((item) => {
             const Icon = item.icon;
@@ -343,14 +344,14 @@ export function UnitDock({
           <li>
             <Link to={membersPath} onClick={closeMore} className={moreLink}>
               <Users className="h-5 w-5 text-ssf-green" aria-hidden="true" />
-              Members
+              {t('Members')}
             </Link>
           </li>
           {adminPath && (
             <li>
               <Link to={adminPath} onClick={closeMore} className={moreLink}>
                 <Settings className="h-5 w-5 text-ssf-green" aria-hidden="true" />
-                Unit Admin
+                {t('Unit Admin')}
               </Link>
             </li>
           )}
@@ -378,7 +379,7 @@ export function UnitDock({
                 className={`${moreLink} w-full text-left`}
               >
                 <Download className="h-5 w-5 text-ssf-green" aria-hidden="true" />
-                Install app
+                {t('Install app')}
               </button>
             </li>
           )}

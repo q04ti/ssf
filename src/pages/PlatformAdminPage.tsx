@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Ban, Building2, CheckCircle2, Clock, RefreshCw, Shield, XCircle } from 'lucide-react';
 import { IconTile } from '../components/Assets';
@@ -76,7 +77,7 @@ export function PlatformAdminPage() {
       <PageHeader
         variant="orbs"
         eyebrow="Platform"
-        title={<span className="inline-flex items-center gap-3"><Shield className="h-8 w-8 text-ssf-green" aria-hidden="true" />Platform Admin</span>}
+        title={<span className="inline-flex items-center gap-3"><Shield className="h-8 w-8 text-ssf-green" aria-hidden="true" />{t('Platform Admin')}</span>}
         subtitle="Approve new unit creations or suspend spam units."
       />
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">

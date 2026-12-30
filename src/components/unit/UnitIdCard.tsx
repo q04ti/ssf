@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { useState } from 'react';
 import { Award, MapPin, Users } from 'lucide-react';
 import { CountUp } from '../CountUp';
@@ -52,7 +53,7 @@ export function UnitIdCard({ unit, nextProgramDate, rank }: UnitIdCardProps) {
         >
           <span className="grid grid-cols-2 gap-3">
             <span>
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-ssf-muted">Members</span>
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-ssf-muted">{t('Members')}</span>
               <span className="block text-2xl font-extrabold tabular-nums text-ssf-ink">
                 <CountUp value={unit.member_count} />
               </span>
@@ -60,7 +61,7 @@ export function UnitIdCard({ unit, nextProgramDate, rank }: UnitIdCardProps) {
             <span>
               <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-ssf-muted">
                 <Award className="h-3 w-3" aria-hidden="true" />
-                Points
+                {t('Points')}
               </span>
               <span className="block text-2xl font-extrabold tabular-nums text-ssf-green">
                 <CountUp value={unit.total_points} />

@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { PageHeader } from '../components/PageHeader';
 import { CheckCircle2, RefreshCw } from 'lucide-react';
 import React, { useState } from 'react';
@@ -129,7 +130,7 @@ export function CreateUnitPage() {
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link to="/dashboard" className={ui.btnPrimary}>
-                Go to My Dashboard
+                {t('Go to My Dashboard')}
               </Link>
               {activeUnit.status === 'approved' && (
                 <Link to={`/u/${activeUnit.slug}`} className={ui.btnSecondary}>
@@ -168,7 +169,7 @@ export function CreateUnitPage() {
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-3">
                   <Link to="/dashboard" className={ui.btnPrimary}>
-                    Go to My Dashboard
+                    {t('Go to My Dashboard')}
                   </Link>
                   <Link to="/" className={ui.btnSecondary}>
                     Back to Home

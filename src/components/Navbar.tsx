@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { Building2, CirclePlus, Compass, LayoutDashboard, Download, LogOut, Search, Settings, Shield } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -114,8 +115,8 @@ export function Navbar() {
     const ok = await confirm({
       title: 'Log out?',
       message: 'Logging out signs you out of this unit hub. You can log back in any time.',
-      confirmLabel: 'Log out',
-      cancelLabel: 'Cancel',
+      confirmLabel: t('Log out'),
+      cancelLabel: t('Cancel'),
       variant: 'default',
     });
     if (!ok) return;
@@ -167,7 +168,7 @@ export function Navbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to={brandHref} className="flex items-center gap-3 drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" aria-label="SSF Unit Hub home">
           <SiteLogo size="sm" />
-          <span className="hidden text-sm font-medium text-ssf-muted sm:block">Unit Hub</span>
+          <span className="hidden text-sm font-medium text-ssf-muted sm:block">{t('Unit Hub')}</span>
         </Link>
 
         {/* Desktop navigation */}
@@ -175,14 +176,14 @@ export function Navbar() {
           {!inUnitMemberMode && (
             <>
               <NavLink to="/" end className={navLinkClass}>
-                Find Units
+                {t('Find Units')}
               </NavLink>
             </>
           )}
           {user ? (
             <>
               <NavLink to="/dashboard" className={navLinkClass}>
-                My Dashboard
+                {t('My Dashboard')}
               </NavLink>
 
               {inUnitMemberMode && activeUnit && activeUnit.status === 'approved' && (
@@ -197,14 +198,14 @@ export function Navbar() {
                   className={`${ui.btnPrimary} text-xs sm:text-sm`}
                 >
                   <Settings className="h-4 w-4" aria-hidden="true" />
-                  Committee Panel
+                  {t('Committee Panel')}
                 </Link>
               )}
 
               {user.is_platform_admin && (
                 <Link to="/admin" className={ui.btnSecondary}>
                   <Shield className="h-4 w-4 text-ssf-green" aria-hidden="true" />
-                  Platform Admin
+                  {t('Platform Admin')}
                 </Link>
               )}
               <button
@@ -212,7 +213,7 @@ export function Navbar() {
                 onClick={handleSignOut}
                 className="inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-ssf-muted hover:text-ssf-ink"
               >
-                Log out
+                {t('Log out')}
               </button>
             </>
           ) : authLoading ? (
@@ -220,7 +221,7 @@ export function Navbar() {
           ) : (
             <div className="flex items-center gap-2.5">
               <Link to="/auth/login" className={ui.btnSecondary}>
-                Log in
+                {t('Log in')}
               </Link>
               <Link to="/auth/signup" className={ui.btnPrimary}>
                 Join / Sign up
@@ -229,7 +230,7 @@ export function Navbar() {
           )}
           <button
             type="button"
-            aria-label="Search"
+            aria-label={t('Search')}
             aria-haspopup="dialog"
             onClick={openCommandSearch}
             className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ssf-ink drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]"
@@ -243,7 +244,7 @@ export function Navbar() {
         <div className="flex items-center md:hidden">
           <button
             type="button"
-            aria-label="Search"
+            aria-label={t('Search')}
             aria-haspopup="dialog"
             onClick={openCommandSearch}
             className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ssf-ink drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]"
@@ -259,7 +260,7 @@ export function Navbar() {
           <div className="mx-auto max-w-6xl px-3 pb-3 md:px-4">
             <nav
               id="nav-menu-panel"
-              aria-label="Menu"
+              aria-label={t('Menu')}
               className="nav-panel-in pointer-events-auto max-h-[calc(100dvh-5rem)] w-full overflow-y-auto rounded-2xl border border-ssf-border bg-white p-4 shadow-[0_12px_32px_-12px_rgba(17,24,39,0.22)] md:ml-auto md:w-[22rem]"
             >
               {user ? (
@@ -278,13 +279,13 @@ export function Navbar() {
                 </div>
               ) : (
                 <div className="pb-4">
-                  <p className="pb-3 text-sm text-ssf-muted">Log in to join programs and earn points.</p>
+                  <p className="pb-3 text-sm text-ssf-muted">{t('Log in to join programs and earn points.')}</p>
                   <div className="grid grid-cols-2 gap-2">
                     <Link to="/auth/login" className={ui.btnSecondary}>
-                      Log in
+                      {t('Log in')}
                     </Link>
                     <Link to="/auth/signup" className={ui.btnPrimary}>
-                      Sign up
+                      {t('Sign up')}
                     </Link>
                   </div>
                 </div>
@@ -294,17 +295,17 @@ export function Navbar() {
                 {!inUnitMemberMode && (
                   <NavLink to="/" end className={tileClass}>
                     <Compass className="h-5 w-5" aria-hidden="true" />
-                    <span className="w-full truncate">Find Units</span>
+                    <span className="w-full truncate">{t('Find Units')}</span>
                   </NavLink>
                 )}
                 <NavLink to="/create-unit" className={tileClass}>
                   <CirclePlus className="h-5 w-5" aria-hidden="true" />
-                  <span className="w-full truncate">Create a Unit</span>
+                  <span className="w-full truncate">{t('Create a Unit')}</span>
                 </NavLink>
                 {user && (
                   <NavLink to="/dashboard" className={tileClass}>
                     <LayoutDashboard className="h-5 w-5" aria-hidden="true" />
-                    <span className="w-full truncate">My Dashboard</span>
+                    <span className="w-full truncate">{t('My Dashboard')}</span>
                   </NavLink>
                 )}
                 {user && inUnitMemberMode && activeUnit && activeUnit.status === 'approved' && (
@@ -316,7 +317,7 @@ export function Navbar() {
                 {user && adminUnits.length === 1 && (
                   <NavLink to={`/u/${adminUnits[0].slug}/admin`} className={tileClass}>
                     <Settings className="h-5 w-5" aria-hidden="true" />
-                    <span className="w-full truncate">Committee Panel</span>
+                    <span className="w-full truncate">{t('Committee Panel')}</span>
                   </NavLink>
                 )}
                 <button
@@ -329,7 +330,7 @@ export function Navbar() {
                   className={tileClass({ isActive: false })}
                 >
                   <Search className="h-5 w-5" aria-hidden="true" />
-                  <span className="w-full truncate">Search</span>
+                  <span className="w-full truncate">{t('Search')}</span>
                 </button>
                 {canInstall && (
                   <button
@@ -341,7 +342,7 @@ export function Navbar() {
                     className={tileClass({ isActive: false })}
                   >
                     <Download className="h-5 w-5" aria-hidden="true" />
-                    <span className="w-full truncate">Install app</span>
+                    <span className="w-full truncate">{t('Install app')}</span>
                   </button>
                 )}
               </div>
@@ -353,14 +354,14 @@ export function Navbar() {
                   {user.is_platform_admin ? (
                     <Link to="/admin" className={quietClass}>
                       <Shield className="h-4 w-4" aria-hidden="true" />
-                      Platform Admin
+                      {t('Platform Admin')}
                     </Link>
                   ) : (
                     <span />
                   )}
                   <button type="button" onClick={handleSignOut} className={quietClass}>
                     <LogOut className="h-4 w-4" aria-hidden="true" />
-                    Log out
+                    {t('Log out')}
                   </button>
                 </div>
               )}

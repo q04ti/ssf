@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import FadeImage from '../../components/FadeImage';
 import { Avatar } from '../../components/Avatar';
 import { Award, Building2, Calendar, Check, CheckSquare, ClipboardList, FileText, Gift, Megaphone, Newspaper, Package, Pencil, Pin, PinOff, Plus, QrCode, Settings, ShieldAlert, Ticket, Trash2, UserPlus, Users, X } from 'lucide-react';
@@ -154,7 +155,7 @@ export function UnitAdminPage() {
       title: 'Dissolve this unit?',
       message: 'Are you sure? The unit, its programs, circulars, updates, rewards, points, memberships and images will be permanently deleted. This cannot be undone.',
       confirmLabel: 'Continue',
-      cancelLabel: 'Cancel',
+      cancelLabel: t('Cancel'),
       variant: 'danger',
     });
     if (!ok) return;
@@ -728,10 +729,10 @@ export function UnitAdminPage() {
   const tabs: Array<{ id: AdminTab; label: string; icon: typeof Users }> = [
     { id: 'overview', label: 'Overview & Feed', icon: Megaphone },
     { id: 'programs', label: 'Programs & Check-In', icon: Calendar },
-    { id: 'circulars', label: 'Circulars', icon: FileText },
+    { id: 'circulars', label: t('Circulars'), icon: FileText },
     { id: 'members', label: `Members (${pendingMembers.length} pending)`, icon: Users },
     { id: 'points', label: 'Points & Log', icon: Award },
-    { id: 'rewards', label: 'Rewards', icon: Gift },
+    { id: 'rewards', label: t('Rewards'), icon: Gift },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
@@ -890,7 +891,7 @@ export function UnitAdminPage() {
                   {uploading ? 'Uploading...' : editingUpdateId ? 'Save Changes' : 'Post to Unit Feed'}
                 </button>
                 <button type="button" onClick={resetUpdateForm} className={`${ui.btnSecondary} text-xs`}>
-                  Cancel
+                  {t('Cancel')}
                 </button>
               </div>
             </form>
@@ -1108,7 +1109,7 @@ export function UnitAdminPage() {
                       {editingProgId ? 'Save Changes' : 'Publish Program'}
                     </button>
                     <button type="button" onClick={closeProgramForm} className={`${ui.btnSecondary} text-xs`}>
-                      Cancel
+                      {t('Cancel')}
                     </button>
                   </div>
                 </div>
@@ -1263,7 +1264,7 @@ export function UnitAdminPage() {
                                     onClick={() => handleConfirmSubmission(sub.id)}
                                     className="min-h-[44px] sm:min-h-[36px] rounded-[8px] bg-ssf-green px-3 py-1 font-semibold text-white"
                                   >
-                                    Confirm
+                                    {t('Confirm')}
                                   </button>
                                   <button
                                     type="button"
@@ -1300,7 +1301,7 @@ export function UnitAdminPage() {
                             {marked ? (
                               <span className="inline-flex min-h-[40px] items-center gap-1 rounded-[8px] border border-ssf-border bg-ssf-subtle px-3 py-1.5 text-xs font-bold text-ssf-green">
                                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                Attended
+                                {t('Attended')}
                               </span>
                             ) : (
                               <button
@@ -1376,7 +1377,7 @@ export function UnitAdminPage() {
                   Publish Circular
                 </button>
                 <button type="button" onClick={() => setFormOpen('circular', false)} className={`${ui.btnSecondary} text-xs`}>
-                  Cancel
+                  {t('Cancel')}
                 </button>
               </div>
             </form>
@@ -1694,7 +1695,7 @@ export function UnitAdminPage() {
                   Award Points
                 </button>
                 <button type="button" onClick={() => setFormOpen('points', false)} className={`${ui.btnSecondary} text-xs`}>
-                  Cancel
+                  {t('Cancel')}
                 </button>
               </div>
             </form>
@@ -1801,7 +1802,7 @@ export function UnitAdminPage() {
                   {uploading ? 'Uploading...' : editingRewardId ? 'Save Changes' : 'Add Reward'}
                 </button>
                 <button type="button" onClick={resetRewardForm} className={ui.btnSecondary}>
-                  Cancel
+                  {t('Cancel')}
                 </button>
               </div>
             </form>
@@ -1905,7 +1906,7 @@ export function UnitAdminPage() {
             <h3 className="flex items-center gap-2.5 text-lg font-bold text-ssf-ink"><IconTile icon={Settings} />Unit Settings</h3>
             <div>
               <label htmlFor="set-name" className={ui.label}>
-                Unit Name
+                {t('Unit Name')}
               </label>
               <input id="set-name" type="text" required value={sName} onChange={(e) => setSName(e.target.value)} className={ui.input} />
             </div>
@@ -1964,7 +1965,7 @@ export function UnitAdminPage() {
                 Save Settings
               </button>
               <button type="button" onClick={() => setFormOpen('settings', false)} className={ui.btnSecondary}>
-                Cancel
+                {t('Cancel')}
               </button>
             </div>
           </form>

@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { Download, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -31,7 +32,7 @@ export function InstallCard() {
   if (!ready || !eligible || needRefresh) return null;
 
   return (
-    <div role="region" aria-label="Install app" className={pwaToastPlacement}>
+    <div role="region" aria-label={t('Install app')} className={pwaToastPlacement}>
       <div className="flex items-start gap-3 rounded-2xl border border-ssf-border bg-white p-3 pr-2 shadow-[0_12px_32px_-12px_rgba(17,24,39,0.28)]">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ssf-green-tint text-ssf-green">
           <Download className="h-5 w-5" aria-hidden="true" />

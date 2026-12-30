@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { Mail } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -49,7 +50,7 @@ export function ForgotPasswordPage() {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label htmlFor="reset-email" className={ui.label}>
-                Email
+                {t('Email')}
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
@@ -63,7 +64,7 @@ export function ForgotPasswordPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email address"
+                  placeholder={t('Email address')}
                   className={`${ui.input} pl-10`}
                 />
               </div>

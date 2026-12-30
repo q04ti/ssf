@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import { Bell, BellOff } from 'lucide-react';
 import { disablePush, enablePush, getPushState } from '../lib/push';
@@ -54,7 +55,7 @@ export function PushToggle({ userId }: { userId: string }) {
           {state === 'on' ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5" />}
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-bold text-ssf-ink">Phone alerts</p>
+          <p className="text-sm font-bold text-ssf-ink">{t('Phone alerts')}</p>
           <p className="text-xs text-ssf-muted">
             {state === 'on'
               ? 'On. You will hear about new programs, circulars and programs starting soon.'

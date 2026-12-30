@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -17,7 +18,7 @@ const TITLES = ['Pick your unit', 'See what it does', "You're in"];
 
 const FEATURES: Array<{ icon: LucideIcon; tone: 'green' | 'blue'; title: string; text: string }> = [
   { icon: CalendarCheck, tone: 'green', title: 'Programs and RSVP', text: 'See what your unit has planned and join programs in a tap.' },
-  { icon: FileText, tone: 'blue', title: 'Circulars', text: 'Read circulars and updates from your unit in one place.' },
+  { icon: FileText, tone: 'blue', title: t('Circulars'), text: 'Read circulars and updates from your unit in one place.' },
   { icon: Award, tone: 'green', title: 'Points and rewards', text: 'Earn points for taking part and redeem them for rewards.' },
 ];
 
@@ -272,7 +273,7 @@ export default function Onboarding({
                     </button>
                     {!user && (
                       <button type="button" onClick={() => go('/auth/signup')} className={ui.btnSecondary}>
-                        Sign up
+                        {t('Sign up')}
                       </button>
                     )}
                   </>

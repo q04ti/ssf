@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
@@ -215,10 +216,10 @@ export function UnitLeaderboardPage() {
           <table className="w-full text-left">
             <thead className="bg-ssf-subtle text-xs font-bold uppercase tracking-wider text-ssf-ink/80">
               <tr>
-                <th className="px-3 py-2.5 sm:px-5 sm:py-3.5">Rank</th>
-                <th className="px-2 py-2.5 sm:px-4 sm:py-3.5">Member</th>
-                <th className="hidden px-4 py-3.5 sm:table-cell">Attended</th>
-                <th className="px-3 py-2.5 text-right sm:px-5 sm:py-3.5">Points</th>
+                <th className="px-3 py-2.5 sm:px-5 sm:py-3.5">{t('Rank')}</th>
+                <th className="px-2 py-2.5 sm:px-4 sm:py-3.5">{t('Member')}</th>
+                <th className="hidden px-4 py-3.5 sm:table-cell">{t('Attended')}</th>
+                <th className="px-3 py-2.5 text-right sm:px-5 sm:py-3.5">{t('Points')}</th>
               </tr>
             </thead>
             <tbody ref={bodyRef} className="[&>tr:nth-child(even)]:bg-ssf-subtle">

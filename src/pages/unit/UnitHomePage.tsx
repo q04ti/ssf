@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import FadeImage from '../../components/FadeImage';
 import { Avatar } from '../../components/Avatar';
 import { ArrowRight, Award, Calendar, FileText, Gift, Info, MapPin, Megaphone, Newspaper, Pin, Trophy, Users } from 'lucide-react';
@@ -514,7 +515,7 @@ export function UnitHomePage() {
               <section className={ui.panel} aria-labelledby="announcements-heading">
                 <h2 id="announcements-heading" className={`flex items-center gap-2.5 text-xl font-bold text-ssf-ink ${ui.sectionHeader}`}>
                   <IconTile icon={Megaphone} />
-                  Announcements
+                  {t('Announcements')}
                 </h2>
                 <StoryCards label="Announcements" slides={announcementSlides} />
               </section>
@@ -603,7 +604,7 @@ export function UnitHomePage() {
           <Reveal>
           <section className={ui.panel} aria-labelledby="rewards-heading">
             <div className={`flex flex-wrap items-center justify-between gap-2 ${ui.sectionHeader}`}>
-              <h2 id="rewards-heading" className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Gift} />Rewards</h2>
+              <h2 id="rewards-heading" className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Gift} />{t('Rewards')}</h2>
               {isApprovedMember && (
                 <span className="text-sm font-semibold text-ssf-ink">
                   Your balance: <span className="tabular-nums text-ssf-green"><PointsTicker value={balance} delta={balanceDelta} /> pts</span>
@@ -627,7 +628,7 @@ export function UnitHomePage() {
                   to={`/auth/login?next=${encodeURIComponent(`/u/${unit.slug}`)}`}
                   className="font-semibold text-ssf-green hover:underline"
                 >
-                  Log in
+                  {t('Log in')}
                 </Link>
               </p>
             )}

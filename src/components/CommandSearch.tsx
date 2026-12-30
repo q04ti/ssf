@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { Calendar, ChevronRight, Clock, FileText, MapPin, Search, Trophy, Users, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -136,10 +137,10 @@ export default function CommandSearch({ onClose }: { onClose: () => void }) {
       if (slug) {
         const base = `/u/${slug}`;
         jump.push(
-          { id: 'jump-programs', label: 'Programs', to: `${base}/programs`, icon: Calendar, chip: true },
-          { id: 'jump-circulars', label: 'Circulars', to: `${base}/circulars`, icon: FileText, chip: true },
-          { id: 'jump-calendar', label: 'Calendar', to: `${base}/calendar`, icon: Calendar, chip: true },
-          { id: 'jump-leaderboard', label: 'Leaderboard', to: `${base}/leaderboard`, icon: Trophy, chip: true },
+          { id: 'jump-programs', label: t('Programs'), to: `${base}/programs`, icon: Calendar, chip: true },
+          { id: 'jump-circulars', label: t('Circulars'), to: `${base}/circulars`, icon: FileText, chip: true },
+          { id: 'jump-calendar', label: t('Calendar'), to: `${base}/calendar`, icon: Calendar, chip: true },
+          { id: 'jump-leaderboard', label: t('Leaderboard'), to: `${base}/leaderboard`, icon: Trophy, chip: true },
         );
       }
       out.push({ title: 'Jump to', items: jump });
@@ -168,7 +169,7 @@ export default function CommandSearch({ onClose }: { onClose: () => void }) {
           to: `/u/${slug}/programs/${p.id}`,
           icon: MapPin,
         }));
-      if (programItems.length) out.push({ title: 'Programs', items: programItems });
+      if (programItems.length) out.push({ title: t('Programs'), items: programItems });
       const circularItems = content.circulars
         .filter((c) => [c.title, c.category].some((v) => (v ?? '').toLowerCase().includes(q)))
         .slice(0, MAX_PER_GROUP)
@@ -179,7 +180,7 @@ export default function CommandSearch({ onClose }: { onClose: () => void }) {
           to: `/u/${slug}/circulars`,
           icon: FileText,
         }));
-      if (circularItems.length) out.push({ title: 'Circulars', items: circularItems });
+      if (circularItems.length) out.push({ title: t('Circulars'), items: circularItems });
     }
     return out;
   }, [query, units, content, slug, recent]);
@@ -251,7 +252,7 @@ export default function CommandSearch({ onClose }: { onClose: () => void }) {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Search"
+        aria-label={t('Search')}
         className="ssf-glass ssf-sheet relative flex h-[100dvh] w-full flex-col sm:h-auto sm:max-h-[min(34rem,72dvh)] sm:max-w-xl sm:rounded-2xl sm:border sm:border-ssf-border sm:[--glass-shadow:0_24px_60px_-20px_rgba(17,24,39,0.35)]"
       >
         <div className="flex items-center gap-2 border-b border-ssf-border px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:pt-2">

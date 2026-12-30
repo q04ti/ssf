@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import {
   Award,
   BarChart3,
@@ -179,12 +180,12 @@ export function UnitShell({ unit, children, dockAction, dockStatus: dockActionSt
   }, []);
 
   const navItems = [
-    { to: `/u/${unit.slug}`, label: 'Home', icon: Home, end: true },
-    { to: `/u/${unit.slug}/programs`, label: 'Programs', icon: Calendar, end: false },
-    { to: `/u/${unit.slug}/circulars`, label: 'Circulars', icon: FileText, end: false },
-    { to: `/u/${unit.slug}/calendar`, label: 'Calendar', icon: Calendar, end: false },
-    { to: `/u/${unit.slug}/leaderboard`, label: 'Leaderboard', icon: Trophy, end: false },
-    { to: `/u/${unit.slug}/members`, label: 'Members', icon: Users, end: false },
+    { to: `/u/${unit.slug}`, label: t('Home'), icon: Home, end: true },
+    { to: `/u/${unit.slug}/programs`, label: t('Programs'), icon: Calendar, end: false },
+    { to: `/u/${unit.slug}/circulars`, label: t('Circulars'), icon: FileText, end: false },
+    { to: `/u/${unit.slug}/calendar`, label: t('Calendar'), icon: Calendar, end: false },
+    { to: `/u/${unit.slug}/leaderboard`, label: t('Leaderboard'), icon: Trophy, end: false },
+    { to: `/u/${unit.slug}/members`, label: t('Members'), icon: Users, end: false },
   ];
 
   // Reads the SWR store only (no request). Re-evaluated whenever the shell re-renders, e.g. on navigation.
@@ -345,7 +346,7 @@ export function UnitShell({ unit, children, dockAction, dockStatus: dockActionSt
               {admin && (
                 <Link to={`/u/${unit.slug}/admin`} className={ui.btnPrimary}>
                   <Settings className="h-4 w-4" aria-hidden="true" />
-                  Unit Admin
+                  {t('Unit Admin')}
                 </Link>
               )}
             </div>

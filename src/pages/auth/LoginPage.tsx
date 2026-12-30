@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { KeyRound, Mail } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -60,9 +61,9 @@ export function LoginPage() {
   return (
     <AuthShell variant="ribbon" heading="Welcome back" blurb="Pick up where your unit left off.">
       <div className={`${ui.panel} sm:!p-8`}>
-        <h1 className="text-2xl font-bold text-ssf-ink">Log in</h1>
+        <h1 className="text-2xl font-bold text-ssf-ink">{t('Log in')}</h1>
         <p className="mt-1.5 text-sm text-ssf-muted">
-          Sign in to RSVP for unit programs, track your points, or manage your unit.
+          {t('Sign in to RSVP for unit programs, track your points, or manage your unit.')}
         </p>
 
         {error && (
@@ -82,7 +83,7 @@ export function LoginPage() {
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
             <label htmlFor="login-email" className={ui.label}>
-              Email
+              {t('Email')}
             </label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
@@ -96,7 +97,7 @@ export function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email address"
+                placeholder={t('Email address')}
                 className={`${ui.input} pl-10`}
               />
             </div>
@@ -105,10 +106,10 @@ export function LoginPage() {
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <label htmlFor="login-password" className="text-[13px] font-semibold text-ssf-ink">
-                Password
+                {t('Password')}
               </label>
               <Link to="/auth/forgot-password" className="inline-flex min-h-[44px] items-center sm:min-h-0 text-xs font-semibold text-ssf-green hover:underline">
-                Forgot password?
+                {t('Forgot password?')}
               </Link>
             </div>
             <div className="relative">
@@ -119,7 +120,7 @@ export function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password"
+                placeholder={t('Password')}
                 className={`${ui.input} pl-10`}
               />
             </div>
@@ -134,7 +135,7 @@ export function LoginPage() {
           <p>
             New here?{' '}
             <Link to="/auth/signup" className="font-semibold text-ssf-green hover:underline">
-              Create an account
+              {t('Create an account')}
             </Link>
           </p>
           <p>

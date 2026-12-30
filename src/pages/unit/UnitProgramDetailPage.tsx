@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import FadeImage from '../../components/FadeImage';
 import { IconTile } from '../../components/Assets';
 import { Calendar, CalendarPlus, Check, CheckCircle2, Clock, MapPin, QrCode, ScanLine, Users } from 'lucide-react';
@@ -326,7 +327,7 @@ export function UnitProgramDetailPage() {
                   className={ui.btnSecondary}
                 >
                   <CalendarPlus className="h-4 w-4 text-ssf-green" aria-hidden="true" />
-                  Add to calendar
+                  {t('Add to calendar')}
                 </button>
                 <ShareButton
                   title={program.title}
@@ -382,7 +383,7 @@ export function UnitProgramDetailPage() {
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <label htmlFor="venue-checkin-code" className={ui.label}>
-                      Venue Code
+                      {t('Venue Code')}
                     </label>
                     <button
                       type="button"
@@ -390,7 +391,7 @@ export function UnitProgramDetailPage() {
                       className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-ssf-green hover:bg-ssf-green-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green"
                     >
                       <ScanLine className="h-4 w-4" aria-hidden="true" />
-                      Scan QR
+                      {t('Scan QR')}
                     </button>
                   </div>
                   <input

@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { CheckCircle2, KeyRound, Mail, Phone, User } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -74,9 +75,9 @@ export function SignupPage() {
   return (
     <AuthShell variant="daisy" heading="Find your unit" blurb="Create an account to join programs and earn points.">
       <div className={`${ui.panel} sm:!p-8`}>
-        <h1 className="text-2xl font-bold text-ssf-ink">Create your account</h1>
+        <h1 className="text-2xl font-bold text-ssf-ink">{t('Create your account')}</h1>
         <p className="mt-1.5 text-sm text-ssf-muted">
-          Join your local SSF unit or register a new unit hub for your committee.
+          {t('Join your local SSF unit or register a new unit hub for your committee.')}
         </p>
 
         {error && (
@@ -90,7 +91,7 @@ export function SignupPage() {
         {confirmationSent ? (
           <div role="status" className="mt-6 rounded-xl border border-ssf-border bg-ssf-subtle p-5">
             <CheckCircle2 className="h-7 w-7 text-ssf-green" aria-hidden="true" />
-            <h2 className="mt-3 text-lg font-bold text-ssf-ink">Check your email</h2>
+            <h2 className="mt-3 text-lg font-bold text-ssf-ink">{t('Check your email')}</h2>
             <p className="mt-1 text-sm leading-relaxed text-ssf-muted">
               Your account has been created. Open the confirmation link sent to{' '}
               <strong className="text-ssf-ink">{email}</strong>, then log in to access your dashboard or create a unit.
@@ -102,7 +103,7 @@ export function SignupPage() {
             )}
             <div className="mt-5 flex flex-col gap-2.5">
               <Link to="/auth/login" className={`${ui.btnPrimary} w-full text-center`}>
-                Go to Log in
+                {t('Go to Log in')}
               </Link>
               <button
                 type="button"
@@ -118,7 +119,7 @@ export function SignupPage() {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label htmlFor="signup-name" className={ui.label}>
-                Full Name
+                {t('Full Name')}
               </label>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
@@ -130,7 +131,7 @@ export function SignupPage() {
                   autoComplete="name"
                   autoCapitalize="words"
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Your full name"
+                  placeholder={t('Your full name')}
                   className={`${ui.input} pl-10`}
                 />
               </div>
@@ -138,7 +139,7 @@ export function SignupPage() {
 
             <div>
               <label htmlFor="signup-email" className={ui.label}>
-                Email
+                {t('Email')}
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
@@ -152,7 +153,7 @@ export function SignupPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email address"
+                  placeholder={t('Email address')}
                   className={`${ui.input} pl-10`}
                 />
               </div>
@@ -171,7 +172,7 @@ export function SignupPage() {
                   autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="Phone number"
+                  placeholder={t('Phone number')}
                   className={`${ui.input} pl-10`}
                 />
               </div>
@@ -179,7 +180,7 @@ export function SignupPage() {
 
             <div>
               <label htmlFor="signup-password" className={ui.label}>
-                Password
+                {t('Password')}
               </label>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
@@ -193,7 +194,7 @@ export function SignupPage() {
                     setPasswordError(null);
                     setConfirmError(null);
                   }}
-                  placeholder="At least 6 characters"
+                  placeholder={t('At least 6 characters')}
                   className={`${ui.input} pl-10`}
                 />
               </div>
@@ -202,7 +203,7 @@ export function SignupPage() {
 
             <div>
               <label htmlFor="signup-confirm-password" className={ui.label}>
-                Confirm password
+                {t('Confirm password')}
               </label>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ssf-muted" aria-hidden="true" />
@@ -215,7 +216,7 @@ export function SignupPage() {
                     setConfirmPassword(e.target.value);
                     setConfirmError(null);
                   }}
-                  placeholder="Re-enter your password"
+                  placeholder={t('Re-enter your password')}
                   className={`${ui.input} pl-10`}
                 />
               </div>
@@ -231,7 +232,7 @@ export function SignupPage() {
         <p className="mt-5 text-center text-sm text-ssf-muted">
           Already have an account?{' '}
           <Link to="/auth/login" className="font-semibold text-ssf-green hover:underline">
-            Log in
+            {t('Log in')}
           </Link>
         </p>
       </div>
