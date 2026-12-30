@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AchievementBadge, LevelBadge, StreakBadge } from '../components/LevelBadge';
 import { PointsTicker } from '../components/PointsTicker';
+import { PushToggle } from '../components/PushToggle';
 import { usePointsDelta } from '../hooks/usePointsDelta';
 import { PageHeader } from '../components/PageHeader';
 import { DashboardSkeleton, PageHeaderSkeleton } from '../components/Skeletons';
@@ -246,6 +247,7 @@ export function DashboardPage() {
       {/* My Unit Summary */}
       {approvedMembership ? (
         <section>
+          {user && <div className="mb-6"><PushToggle userId={user.id} /></div>}
           <h2 className="flex items-center gap-2.5 text-xl font-bold text-ssf-ink"><IconTile icon={Trophy} />My Unit and Points</h2>
           <div className="mt-5 grid gap-8 lg:grid-cols-12">
             {/* Unit Card */}

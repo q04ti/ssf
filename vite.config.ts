@@ -13,7 +13,7 @@ export default defineConfig({
       injectRegister: false,
       strategies: 'generateSW',
       manifestFilename: 'manifest.webmanifest',
-      includeAssets: ['favicon.ico', 'favicon.png', 'favicon-96.png', 'apple-touch-icon.png', 'ssf-logo.png'],
+      includeAssets: ['favicon.ico', 'favicon.png', 'favicon-96.png', 'push-sw.js', 'apple-touch-icon.png', 'ssf-logo.png'],
       manifest: {
         name: 'SSF Unit Hub',
         short_name: 'SSF Unit Hub',
@@ -32,6 +32,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ['/push-sw.js'],
         globPatterns: ['**/*.{js,css,html,woff2,png,ico,svg,webmanifest}'],
         globIgnores: ['**/ssf-logo.jpg'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
