@@ -5,6 +5,20 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        // Stable vendor files stay cached across deploys, so a release only re-downloads app code.
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'vendor-react';
+          if (/[\\/]node_modules[\\/](react-router|react-router-dom)[\\/]/.test(id)) return 'vendor-router';
+          if (/[\\/]node_modules[\\/]@supabase[\\/]/.test(id)) return 'vendor-supabase';
+          return undefined;
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -34,7 +48,7 @@ export default defineConfig({
       workbox: {
         importScripts: ['/push-sw.js'],
         globPatterns: ['**/*.{js,css,html,woff2,png,ico,svg,webmanifest}'],
-        globIgnores: ['**/ssf-logo.jpg'],
+        globIgnores: ['**/ssf-logo.jpg', '**/jsQR-*.js'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         // clientsClaim stays off: the new worker takes over only after the user accepts the
@@ -46,6 +60,13 @@ export default defineConfig({
         // NEVER add routes for Supabase (*.supabase.co), /api/, auth endpoints or non-GET requests.
         // Only the static font and image routes below are intercepted; everything else goes to the network.
         runtimeCaching: [
+          {
+            // The QR decoder is only needed on the check-in screen. Fetch it then, keep it after.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/assets\/jsQR-[^/]+\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            method: 'GET',
+            options: { cacheName: 'lazy-vendor', expiration: { maxEntries: 4, maxAgeSeconds: 60 * 60 * 24 * 90 } },
+          },
           {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',
             handler: 'CacheFirst',
