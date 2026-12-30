@@ -857,3 +857,136 @@ html {
     backdrop-filter: blur(12px) saturate(1.4);
   }
 }
+/* ============================================================================
+ * Dark mode. Opt-in: html.dark is added only when the person picks Dark (or Auto on a dark phone).
+ * Screen only, so printed certificates stay on white paper.
+ * Approach: swap the color tokens, then fix the few places that used a token for two jobs.
+ * ========================================================================== */
+@media screen {
+  html.dark {
+    color-scheme: dark;
+    --color-ssf-white: #131c18;
+    --color-ssf-card: #131c18;
+    --color-ssf-subtle: #18241e;
+    --color-ssf-skeleton: #243029;
+    --color-ssf-ink: #eef3f0;
+    --color-ssf-muted: #b7c4bd;
+    --color-ssf-green: #4cbf68;
+    --color-ssf-green-dark: #6fd186;
+    --color-ssf-green-tint: #14271b;
+    --color-ssf-green-border: #25472f;
+    --color-ssf-brand-green: #4cbf68;
+    --color-ssf-brand-blue: #5aa9e6;
+    --color-ssf-blue: #5aa9e6;
+    --color-ssf-blue-dark: #86c0f0;
+    --color-ssf-blue-tint: #13222f;
+    --color-ssf-blue-border: #24425a;
+    --color-ssf-border: #27352e;
+    --color-ssf-divider: #1c2822;
+    --color-ssf-line-strong: #364a40;
+    --color-ssf-danger: #f87171;
+    --color-ssf-danger-border: #5b2323;
+    --color-ssf-danger-bg: #2a1517;
+    /* bg-white, border-white, ring-white and fill-white become the card surface. */
+    --color-white: #131c18;
+    --ssf-ink: #eef3f0;
+    --ssf-muted: #b7c4bd;
+    --ssf-accent: #4cbf68;
+    /* Solid fills (buttons, bars) keep a deep color so white text on them stays readable. */
+    --ssf-solid: #1f7a37;
+    --ssf-solid-dark: #17632c;
+    --ssf-solid-blue: #2a6fb0;
+    --ssf-solid-blue-dark: #215a90;
+    background-color: #0b110e;
+  }
+  html.dark[data-unit-surface] {
+    --unit-surface: #131c18 !important;
+  }
+  html.dark:root {
+    --unit-surface: #131c18;
+  }
+
+  /* Anything that says text-white sits on a colored surface (buttons, the green unit card, photo overlays):
+     keep white there, including its white/NN variants. */
+  html.dark [class*='text-white'] {
+    --color-white: #ffffff;
+  }
+
+  /* Unit accent pages: light version of the accent for text and lines, dark original for solid fills. */
+  html.dark .unit-themed {
+    --ssf-solid: var(--color-unit-accent);
+    --ssf-solid-dark: var(--color-unit-accent-dark);
+    --ssf-solid-blue: var(--color-unit-accent);
+    --ssf-solid-blue-dark: var(--color-unit-accent-dark);
+    --color-ssf-green: color-mix(in srgb, var(--color-unit-accent) 45%, #ffffff);
+    --color-ssf-green-dark: color-mix(in srgb, var(--color-unit-accent) 30%, #ffffff);
+    --color-ssf-green-tint: color-mix(in srgb, var(--color-unit-accent) 20%, #131c18);
+    --color-ssf-green-border: color-mix(in srgb, var(--color-unit-accent) 38%, #131c18);
+    --color-ssf-blue: var(--color-ssf-green);
+    --color-ssf-blue-dark: var(--color-ssf-green-dark);
+    --color-ssf-blue-tint: var(--color-ssf-green-tint);
+    --color-ssf-blue-border: var(--color-ssf-green-border);
+    --color-ssf-brand-green: var(--color-ssf-green);
+    --color-ssf-brand-blue: var(--color-ssf-green);
+  }
+
+  html.dark .bg-ssf-green { background-color: var(--ssf-solid); }
+  html.dark .bg-ssf-blue { background-color: var(--ssf-solid-blue); }
+  html.dark .bg-ssf-green-dark { background-color: var(--ssf-solid-dark); }
+  html.dark .bg-ssf-blue-dark { background-color: var(--ssf-solid-blue-dark); }
+  html.dark .hover\:bg-ssf-green:hover { background-color: var(--ssf-solid-dark); }
+  html.dark .hover\:bg-ssf-blue:hover { background-color: var(--ssf-solid-blue-dark); }
+  html.dark .hover\:bg-ssf-green-dark:hover { background-color: var(--ssf-solid-dark); }
+  html.dark .focus\:bg-ssf-green:focus { background-color: var(--ssf-solid); }
+  /* Small dots and meter bars: the bright green reads better than the deep one. */
+  html.dark .bg-ssf-green:not([class*='text-white']):not(button):not(a) {
+    background-color: var(--color-ssf-green);
+  }
+
+  /* Dimmed page behind dialogs and sheets must stay dark. */
+  html.dark .bg-ssf-ink\/50,
+  html.dark .bg-ssf-ink\/40 {
+    background-color: rgb(0 0 0 / 0.62);
+  }
+  html.dark .border-ssf-ink { border-color: var(--color-ssf-line-strong); }
+
+  /* Page texture: grain off (it would dim everything), grid softer. */
+  html.dark body::before { opacity: 0; }
+  html.dark body::after {
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  }
+  html.dark .ssf-skeleton {
+    background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.07) 50%, transparent 70%);
+  }
+  html.dark .ssf-glass {
+    background-color: rgba(19, 28, 24, 0.92);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--glass-shadow, 0 0 #0000);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    html.dark .ssf-glass { background-color: rgba(19, 28, 24, 0.78); }
+  }
+
+  /* The white halo behind the logo and menu buttons is for a light page. */
+  html.dark [class*='drop-shadow-[0_1px_2px_rgba(255,255,255'] { filter: none; }
+
+  /* Logo art has black lettering: give it a white tile so it never disappears. */
+  html.dark img[src$='ssf-logo.png'],
+  html.dark img[src$='ssf-wordmark.png'] {
+    background-color: #ffffff;
+    border-radius: 14px;
+    padding: 3px;
+  }
+
+  /* Photos and illustrations keep their own colors but lose a little glare. */
+  html.dark img:not([src$='ssf-logo.png']):not([src$='ssf-wordmark.png']) { filter: brightness(0.92); }
+  html.dark [class*='drop-shadow'] img { filter: none; }
+
+  /* Form controls. */
+  html.dark input,
+  html.dark select,
+  html.dark textarea { color-scheme: dark; }
+  html.dark ::placeholder { color: color-mix(in srgb, var(--color-ssf-muted) 70%, transparent); }
+  html.dark ::selection { background: #25472f; color: #ffffff; }
+}

@@ -1,3 +1,4 @@
+import { useIsDark } from '../../lib/colorScheme';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, RefObject } from 'react';
 import { Link } from 'react-router-dom';
@@ -336,6 +337,9 @@ const zoomBtn =
 
 /** Kerala district map with one dot per mapped unit. Loaded lazily from HomePage. */
 export default function KeralaMap({ units }: { units: UnitSummary[] }) {
+  const dark = useIsDark();
+  const GREEN = dark ? '#4CBF68' : SSF_GREEN;
+  const BLUE = dark ? '#5AA9E6' : SSF_BLUE;
   const svgRef = useRef<SVGSVGElement>(null);
   const reduced = useReducedMotion();
   const animate = useCanRunHeavyMotion();
@@ -419,7 +423,7 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
                 <path
                   key={d}
                   d={DISTRICT_PATHS[d]}
-                  fill="#fff"
+                  className="fill-ssf-card"
                   stroke="#BFE5C6"
                   strokeWidth={0.7 / s}
                   strokeLinejoin="round"
@@ -428,7 +432,7 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
                 />
               ))}
               {hoverDistrict && hoverDistrict !== selectedDistrict && (
-                <path d={DISTRICT_PATHS[hoverDistrict]} fill={SSF_GREEN} fillOpacity={0.1} pointerEvents="none" />
+                <path d={DISTRICT_PATHS[hoverDistrict]} fill={GREEN} fillOpacity={0.1} pointerEvents="none" />
               )}
               {selectedDistrict && (
                 <path d={DISTRICT_PATHS[selectedDistrict]} fill={selectedColour} fillOpacity={0.18} pointerEvents="none" />
@@ -436,7 +440,7 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
               <path
                 d={OUTLINE_PATH}
                 fill="none"
-                stroke={SSF_GREEN}
+                stroke={GREEN}
                 strokeWidth={1.4 / s}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -453,8 +457,7 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
                   textAnchor="middle"
                   fontSize={7 / Math.sqrt(s)}
                   fontWeight={600}
-                  fill="#374151"
-                  stroke="#fff"
+                  className="fill-ssf-muted stroke-ssf-card"
                   strokeWidth={2 / s}
                   paintOrder="stroke"
                 >
@@ -465,7 +468,7 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
 
             {dots.map(({ unit, x, y, tabbable, rank, nearest }, i) => {
               const active = unit.id === selectedId;
-              const fill = active ? selectedColour : i % 2 ? SSF_BLUE : SSF_GREEN;
+              const fill = active ? selectedColour : i % 2 ? BLUE : GREEN;
               return (
                 <g
                   key={unit.id}
@@ -484,7 +487,7 @@ export default function KeralaMap({ units }: { units: UnitSummary[] }) {
                   ) : (
                     <circle cx={x} cy={y} r={dotR * (active ? 2.4 : 1.7)} fill={fill} opacity={active ? 0.2 : 0.14} pointerEvents="none" />
                   )}
-                  <circle cx={x} cy={y} r={dotR * (active ? 1.4 : 1)} fill={fill} stroke="#fff" strokeWidth={1 / s} />
+                  <circle cx={x} cy={y} r={dotR * (active ? 1.4 : 1)} fill={fill} className="stroke-ssf-card" strokeWidth={1 / s} />
                 </g>
               );
             })}

@@ -10,6 +10,7 @@ import { Avatar } from './Avatar';
 import { useConfirm } from './ConfirmDialog';
 import { NavAuthSkeleton } from './Skeletons';
 import { SiteLogo } from './SiteLogo';
+import { AppearanceToggle } from './AppearanceToggle';
 
 export function Navbar() {
   const { user, loading: authLoading, memberships, activeUnit, hasUnit, signOut } = useAuth();
@@ -344,6 +345,8 @@ export function Navbar() {
                   </button>
                 )}
               </div>
+
+              <AppearanceToggle />
 
               {user && (
                 <div className="mt-4 flex items-center justify-between gap-2 border-t border-ssf-divider pt-3">

@@ -99,7 +99,7 @@ export function GraphPaperField({ units }: { units: UnitSummary[] }) {
     list.forEach((u, i) => {
       const [dx, dy] = warp(dotFraction(u.id, 1) * w, dotFraction(u.id, 2) * h);
       const near = strength > 0.01 ? Math.exp(-((Math.hypot(dx - px, dy - py) / RADIUS) ** 2)) * strength : 0;
-      ctx.fillStyle = i % 2 ? '#175283' : '#17562A';
+      const dark = document.documentElement.classList.contains('dark');      ctx.fillStyle = i % 2 ? (dark ? '#5AA9E6' : '#175283') : (dark ? '#4CBF68' : '#17562A');
       ctx.globalAlpha = 0.35 + 0.5 * near;
       ctx.beginPath();
       ctx.arc(dx, dy, 3 + 2 * near, 0, Math.PI * 2);
