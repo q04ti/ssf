@@ -5,7 +5,7 @@
  */
 export const ui = {
   btnPrimary:
-    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-ssf-green px-6 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-ssf-green-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green focus-visible:ring-offset-2',
+    'ssf-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-ssf-green px-6 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-ssf-green-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green focus-visible:ring-offset-2',
   btnSecondary:
     'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-ssf-blue bg-white px-5 py-2.5 text-sm font-semibold text-ssf-blue transition duration-200 active:scale-[0.98] hover:bg-ssf-blue-tint disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ssf-green focus-visible:ring-offset-2',
   btnDanger:
@@ -15,7 +15,7 @@ export const ui = {
   textarea:
     'w-full rounded-xl border border-ssf-line-strong bg-white px-3.5 py-2.5 text-sm text-ssf-ink placeholder:text-ssf-muted/70 transition focus:border-ssf-blue focus:outline-none focus:ring-2 focus:ring-ssf-blue/20',
   label: 'mb-1.5 block text-[13px] font-semibold text-ssf-ink',
-  panel: 'rounded-2xl border border-ssf-border bg-white p-5 sm:p-6',
+  panel: 'ssf-card rounded-2xl border border-ssf-border bg-white p-5 sm:p-6',
   /** Add to a panel that is a link or button, so only clickable cards lift on hover. */
   panelHover:
     'transition duration-200 hover:-translate-y-0.5 hover:border-ssf-green/40 hover:shadow-[0_1px_2px_rgba(17,24,39,0.06),0_10px_28px_-10px_rgba(17,24,39,0.20)] active:translate-y-0 active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100',

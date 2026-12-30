@@ -182,7 +182,7 @@ export function HomePage() {
       )}
       {/* Platform Hero */}
       <section>
-        <HeroSurface>
+        <HeroSurface className="ssf-aurora">
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:pb-24 sm:pt-24 lg:pb-14 lg:pt-20">
           {loadError ? (
             <ErrorNotice message={loadError} onRetry={() => void loadHome()} />
@@ -265,19 +265,19 @@ export function HomePage() {
                   <dl className="mt-5 grid grid-cols-3 gap-4 border-t border-ssf-border pt-4 sm:mt-12 sm:pt-6">
                     <div>
                       <dt className="text-xs font-medium text-ssf-muted">{t('Active units')}</dt>
-                      <dd className="mt-1 text-2xl font-bold tabular-nums text-ssf-green sm:text-3xl">
+                      <dd className="mt-1 text-2xl font-bold tabular-nums ssf-gradient-text sm:text-3xl">
                         <CountUp value={units.length} />
                       </dd>
                     </div>
                     <div>
                       <dt className="text-xs font-medium text-ssf-muted">{t('Total members')}</dt>
-                      <dd className="mt-1 text-2xl font-bold tabular-nums text-ssf-green sm:text-3xl">
+                      <dd className="mt-1 text-2xl font-bold tabular-nums ssf-gradient-text sm:text-3xl">
                         <CountUp value={totalMembers} />
                       </dd>
                     </div>
                     <div>
                       <dt className="text-xs font-medium text-ssf-muted">{t('Districts represented')}</dt>
-                      <dd className="mt-1 text-2xl font-bold tabular-nums text-ssf-green sm:text-3xl">
+                      <dd className="mt-1 text-2xl font-bold tabular-nums ssf-gradient-text sm:text-3xl">
                         <CountUp value={districtsCovered} />
                       </dd>
                     </div>

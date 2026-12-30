@@ -24,7 +24,7 @@ export function IconTile({
   return (
     <span
       aria-hidden="true"
-      className={`no-print inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${colours} ${className}`}
+      className={`ssf-tile no-print inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${colours} ${className}`}
     >
       <Icon className="h-5 w-5" />
     </span>
