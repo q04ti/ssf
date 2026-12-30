@@ -27,6 +27,7 @@ import { ProgramQuickView } from '../../components/unit/ProgramQuickView';
 import { UnitIdCard } from '../../components/unit/UnitIdCard';
 import { UnitRace } from '../../components/unit/UnitRace';
 import { useAuth } from '../../context/AuthContext';
+import { UnitPolls } from '../../components/unit/UnitPolls';
 import { hasSwrOrPending, peekSwr, preloadSwr, useSwr } from '../../hooks/useSwr';
 import { useUnit } from '../../hooks/useUnit';
 import { api } from '../../lib/api';
@@ -480,6 +481,7 @@ export function UnitHomePage() {
         <div className="min-w-0 space-y-10 lg:col-span-8">
           {!feedReady && <div aria-hidden="true" className="h-28 animate-pulse rounded-2xl bg-ssf-subtle motion-reduce:animate-none" />}
           {feedReady && pinnedItem && renderFeedItem(pinnedItem, true)}
+          <UnitPolls unitId={unit.id} isMember={isApprovedMember} isAdmin={isApprovedMember && membership?.role === 'admin'} />
           {!leaderboardReady && <div aria-hidden="true" className="h-28 animate-pulse rounded-2xl bg-ssf-subtle motion-reduce:animate-none" />}
           {memberOfMonth && (
             <Reveal className="rounded-2xl border border-ssf-border bg-white p-5 sm:p-6">
