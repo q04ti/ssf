@@ -1,4 +1,12 @@
 import { t } from '../../lib/i18n';
+import { Crown } from 'lucide-react';
+
+/** Soft gold, silver and bronze wash behind the top three rows, so the ranking reads at a glance on a phone. */
+const MEDAL_WASH: Record<number, string> = {
+  1: 'bg-gradient-to-r from-amber-300/25 via-amber-300/5 to-transparent',
+  2: 'bg-gradient-to-r from-slate-300/30 via-slate-300/5 to-transparent',
+  3: 'bg-gradient-to-r from-orange-300/25 via-orange-300/5 to-transparent',
+};
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AchievementBadge, LevelBadge } from '../../components/LevelBadge';
@@ -139,7 +147,7 @@ export function UnitLeaderboardPage() {
             type="button"
             onClick={() => setScope('month')}
             className={`min-h-[44px] sm:min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
-              scope === 'month' ? 'bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
+              scope === 'month' ? 'ssf-pill-active bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
             }`}
           >
             This Month
@@ -148,7 +156,7 @@ export function UnitLeaderboardPage() {
             type="button"
             onClick={() => setScope('all')}
             className={`min-h-[44px] sm:min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
-              scope === 'all' ? 'bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
+              scope === 'all' ? 'ssf-pill-active bg-ssf-blue text-white' : 'text-ssf-muted hover:text-ssf-ink'
             }`}
           >
             All Time
@@ -188,9 +196,9 @@ export function UnitLeaderboardPage() {
         <ol ref={podiumRef} className="hidden gap-3 sm:grid sm:grid-cols-3" aria-hidden="true">
           {entries.slice(0, 3).map((entry, i) => {
             const tones = [
-              'border-ssf-green bg-ssf-green-tint sm:order-2',
-              'border-ssf-border bg-white sm:order-1',
-              'border-ssf-border bg-white sm:order-3',
+              'border-amber-300/70 bg-gradient-to-b from-amber-300/25 via-ssf-card to-ssf-card shadow-[0_14px_34px_-14px_rgba(245,158,11,0.55)] sm:order-2',
+              'border-slate-300/80 bg-gradient-to-b from-slate-300/30 via-ssf-card to-ssf-card sm:order-1',
+              'border-orange-300/70 bg-gradient-to-b from-orange-300/25 via-ssf-card to-ssf-card sm:order-3',
             ];
             return (
               <li
@@ -227,7 +235,7 @@ export function UnitLeaderboardPage() {
                 <tr
                   key={entry.user_id}
                   data-flip={entry.user_id}
-                  className={`transition-colors hover:bg-ssf-blue-tint ${entry.user_id === user?.id ? '!bg-ssf-green/10' : ''}`}
+                  className={`transition-colors hover:bg-ssf-blue-tint ${entry.user_id === user?.id ? '!bg-ssf-green/10' : ''} ${MEDAL_WASH[entry.rank] ?? ''}`}
                 >
                   <td className="px-3 py-2 align-middle sm:px-5 sm:py-4 sm:align-top">
                     <RankBadge rank={entry.rank} />
@@ -239,6 +247,7 @@ export function UnitLeaderboardPage() {
                     </TierRing>
                     <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-2 sm:flex-wrap sm:gap-2.5">
+                      {entry.rank === 1 && <Crown className="h-4 w-4 shrink-0 text-amber-500 drop-shadow-[0_1px_2px_rgba(245,158,11,0.5)] sm:h-5 sm:w-5" aria-label="Rank 1" />}
                       <span
                         className={`min-w-0 line-clamp-2 break-words text-ssf-ink sm:line-clamp-none ${
                           entry.rank === 1 ? 'text-base font-extrabold sm:text-lg' : 'text-sm font-bold sm:text-base'

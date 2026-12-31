@@ -759,7 +759,7 @@ export function UnitAdminPage() {
                   onClick={() => setTab(t.id)}
                   className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
                     active
-                      ? 'bg-ssf-blue font-bold text-white '
+                      ? 'ssf-pill-active bg-ssf-blue font-bold text-white'
                       : 'text-ssf-ink hover:bg-white/70'
                   }`}
                 >
